@@ -336,12 +336,14 @@ function drawCmd(d){
 /* Hier : CA et clients ; si rien n'est noté, un gros bouton pour le faire */
 const v=(r,k)=>r&&typeof r[k]==="number"?r[k]:null;
 const add=(...a)=>{const x=a.filter(n=>n!=null);return x.length?x.reduce((s,n)=>s+n,0):null};
-const jca=r=>!r?null:v(r,"ca_jour")!=null?v(r,"ca_jour"):add(v(r,"ca_midi"),v(r,"ca_soir"));   // CA d'un jour (caisse)
+const nt=(x,d)=>x==null?null:Math.max(0,Math.round((x-(d||0))*100)/100);
+// CA d'un jour (caisse), sans les prestations comprises dans le ticket (presta_midi / presta_soir : elles sont comptées à part)
+const jca=r=>!r?null:v(r,"ca_jour")!=null?nt(v(r,"ca_jour"),(v(r,"presta_midi")||0)+(v(r,"presta_soir")||0)):add(nt(v(r,"ca_midi"),v(r,"presta_midi")),nt(v(r,"ca_soir"),v(r,"presta_soir")));
 function drawHier(month){
   $("#hier").style.padding="";
   $("#hierT").textContent=(VEILLE?"Hier, ":"Dernier service, ")+Y.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"});
   const r=(month||{})[YESTERDAY];
-  const ca=v(r,"ca_jour")!=null?v(r,"ca_jour"):add(v(r,"ca_midi"),v(r,"ca_soir"));   // total de la caisse s'il est noté
+  const ca=jca(r);   // total de la caisse s'il est noté
   const cl=add(v(r,"clients_midi_sp"),v(r,"clients_midi_emp"),v(r,"clients_midi"),v(r,"clients_soir_sp"),v(r,"clients_soir_emp"),v(r,"clients_soir"));
   $("#cHier").href="chiffres.html#j="+YESTERDAY;
   if(ca==null&&cl==null){$("#hier").innerHTML=`<div class="empty">Les chiffres ${VEILLE?"d'hier":"de "+Y.toLocaleDateString("fr-FR",{weekday:"long"})} ne sont pas encore notés.</div><div class="fill">✍️ Les noter maintenant</div>`;return}
