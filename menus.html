@@ -178,23 +178,24 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .qadd{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .qadd .btn{height:auto;min-height:46px;font-size:14px;padding:6px 8px;line-height:1.2}
 /* ===== Page devis (A4) : sobre et classique, logo et couleurs Double B ===== */
-.page.devis{background:#fff;color:#1d1b17;font-family:"Figtree",system-ui,sans-serif;--fs:1}
-.page.devis .content{position:absolute;top:52px;left:56px;right:56px;bottom:40px;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:calc(14px * var(--fs))}
+.page.devis{background:#fff;color:#1d1b17;font-family:"Figtree",system-ui,sans-serif;--fs:1;--sp:1}
+/* --fs = taille du texte, --sp = espacements : réglés par fit() pour que la feuille soit pleine et équilibrée quel que soit le nombre de lignes */
+.page.devis .content{position:absolute;top:52px;left:56px;right:56px;bottom:40px;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:calc(14px * var(--sp))}
 .devis .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-.devis .dh img{width:190px;height:auto}
+.devis .dh img{width:calc(190px * var(--fs));height:auto}
 .devis .dt{text-align:right}
-.devis .dt h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:40px;font-weight:700;letter-spacing:.04em;margin:0;line-height:1}
-.devis .dt div{font-size:13px;color:#6f695d;margin-top:6px;line-height:1.5}
+.devis .dt h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:calc(40px * var(--fs));font-weight:700;letter-spacing:.04em;margin:0;line-height:1}
+.devis .dt div{font-size:calc(13px * var(--fs));color:#6f695d;margin-top:6px;line-height:1.5}
 .devis .dt b{color:#1d1b17}
 .devis .band{height:4px;background:#f2a516;border-radius:2px}
-.devis .parties{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:12.5px;line-height:1.5}
-.devis .parties .box2{border:1px solid #e6e1d5;border-radius:10px;padding:10px 12px}
-.devis .parties h4{margin:0 0 4px;font-size:10.5px;text-transform:none;letter-spacing:0;color:#9a6a00}
-.devis .parties .nm{font-weight:700;font-size:14px}
-.devis .obj{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;background:#fdf6e6;border-radius:10px;padding:10px 12px}
+.devis .parties{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:calc(12.5px * var(--fs));line-height:1.5}
+.devis .parties .box2{border:1px solid #e6e1d5;border-radius:10px;padding:calc(10px * min(var(--sp),1.8)) 14px}
+.devis .parties h4{margin:0 0 4px;font-size:calc(10.5px * var(--fs));text-transform:none;letter-spacing:0;color:#9a6a00}
+.devis .parties .nm{font-weight:700;font-size:calc(14px * var(--fs))}
+.devis .obj{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:calc(13px * var(--fs));background:#fdf6e6;border-radius:10px;padding:calc(10px * min(var(--sp),1.8)) 14px}
 .devis .obj span b{font-weight:700}
 .devis table{width:100%;border-collapse:collapse;font-size:calc(13px * var(--fs))}
-.devis th{background:#1d1b17;color:#fff;font-size:11px;text-transform:none;letter-spacing:0;padding:8px 10px;text-align:right}
+.devis th{background:#1d1b17;color:#fff;font-size:calc(11px * var(--fs));text-transform:none;letter-spacing:0;padding:calc(8px * min(var(--sp),1.5)) 10px;text-align:right}
 .devis th:first-child{text-align:left;border-radius:8px 0 0 0} .devis th:last-child{border-radius:0 8px 0 0}
 .devis table{table-layout:fixed}
 .devis th:nth-child(1){width:46%}.devis th:nth-child(2){width:9%}.devis th:nth-child(3){width:17%}.devis th:nth-child(4){width:9%}.devis th:nth-child(5){width:19%}
@@ -202,21 +203,21 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .devis td:nth-child(n+2){white-space:nowrap}
 .devis td:first-child{overflow-wrap:anywhere}
 .devis .parties .box2{min-width:0;overflow-wrap:anywhere}
-.devis td{padding:calc(8px * var(--fs)) 10px;border-bottom:1px solid #eee7d8;text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+.devis td{padding:calc(8px * min(var(--sp),2.2)) 10px;border-bottom:1px solid #eee7d8;text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
 .devis td:first-child{text-align:left}
 .devis td.vide{color:#b7ae9c;text-align:center;font-style:italic}
 .devis .tot{display:flex;justify-content:flex-end}
 .devis .tot table{width:300px}
-.devis .tot td{border:0;padding:4px 10px;font-size:13px;white-space:nowrap}
+.devis .tot td{border:0;padding:calc(4px * min(var(--sp),1.8)) 10px;font-size:calc(13px * var(--fs));white-space:nowrap}
 .devis .tot td:first-child{white-space:normal}
-.devis .tot table{width:340px}
-.devis .tot tr.big td{background:#f2a516;color:#2a1d00;font-weight:700;font-size:16px;padding:9px 10px}
+.devis .tot table{width:calc(340px * var(--fs))}
+.devis .tot tr.big td{background:#f2a516;color:#2a1d00;font-weight:700;font-size:calc(16px * var(--fs));padding:calc(9px * min(var(--sp),1.5)) 10px}
 .devis .tot tr.big td:first-child{border-radius:8px 0 0 8px} .devis .tot tr.big td:last-child{border-radius:0 8px 8px 0}
 .devis .tot tr.ac td{font-weight:600;padding-top:8px}
-.devis .cond{text-align:left;font-size:11.5px;color:#4a453d;line-height:1.55;white-space:pre-line}
+.devis .cond{text-align:left;font-size:calc(11.5px * var(--fs));color:#4a453d;line-height:1.55;white-space:pre-line}
 .devis .sign{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:auto}
-.devis .sign div{border:1px dashed #cfc6b3;border-radius:10px;height:92px;padding:8px 10px;font-size:11.5px;color:#6f695d}
-.devis .foot{font-size:9.5px;color:#8a8273;text-align:center;line-height:1.5;border-top:1px solid #eee7d8;padding-top:8px}
+.devis .sign div{border:1px dashed #cfc6b3;border-radius:10px;height:calc(92px * min(var(--sp),1.6));padding:8px 10px;font-size:calc(11.5px * var(--fs));color:#6f695d}
+.devis .foot{font-size:calc(9.5px * min(var(--fs),1.1));color:#8a8273;text-align:center;line-height:1.5;border-top:1px solid #eee7d8;padding-top:8px}
 .modal{position:fixed;inset:0;background:rgba(10,8,4,.6);display:grid;place-items:center;z-index:20;padding:20px}
 .modal .box{background:var(--surface);border-radius:18px;padding:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .modal img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
@@ -840,6 +841,14 @@ function show(){page();if(TAB==="menu")secsUI();undoUI()}
 function fit(){ // la plus grande taille de texte qui tienne sur la page
   const page=$("#thePage");if(!page)return;const content=page.querySelector(".content");
   if(page.classList.contains("forf"))return;
+  if(page.classList.contains("devis")){ // devis : on remplit la feuille (texte un peu plus grand, puis plus d'air), ou on resserre s'il y a beaucoup de lignes
+    const over=()=>content.scrollHeight>content.clientHeight+1;
+    const set=(f,s)=>{page.style.setProperty("--fs",f.toFixed(3));page.style.setProperty("--sp",s.toFixed(3))};
+    let f=1,s=1;set(f,s);
+    if(over()){while(over()&&f>0.55){f-=0.03;s=f;set(f,s)}return}
+    while(f<1.2){set(f+0.02,f+0.02);if(over()){set(f,s);break}f+=0.02;s=f}
+    while(s<2.6){set(f,s+0.05);if(over()){set(f,s);break}s+=0.05}
+    return}
   let fs=1;page.style.setProperty("--fs",fs);
   while(content.scrollHeight>content.clientHeight+1&&fs>0.5){fs-=0.03;page.style.setProperty("--fs",fs.toFixed(2))}
 }
