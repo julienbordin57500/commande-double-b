@@ -296,7 +296,7 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .dz-empty{padding:26px 18px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:18px;font-weight:600;line-height:1.5}
 .dz-set{align-self:center;border:0;background:transparent;color:var(--muted);font-weight:600;padding:12px;text-decoration:underline;text-underline-offset:3px}
 .dz-top{display:flex;align-items:center;gap:10px;margin-top:14px;max-width:680px}
-.dz-back,.dz-more{flex:none;width:46px;height:46px;border-radius:15px;border:1px solid var(--line);background:var(--surface);font-size:26px;font-weight:600;line-height:1;display:grid;place-items:center;color:var(--fg);padding:0}
+.dz-back,.dz-more,.dz-gear{flex:none;width:46px;height:46px;border-radius:15px;border:1px solid var(--line);background:var(--surface);font-size:26px;font-weight:600;line-height:1;display:grid;place-items:center;color:var(--fg);padding:0}
 .dz-name{flex:1;min-width:0}
 .dz-name b{display:block;font-family:var(--display);font-size:22px;font-weight:700;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dz-name small{display:block;color:var(--muted);font-weight:600;font-size:13.5px;margin-top:2px}
@@ -344,6 +344,9 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
 .fz-card>div{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}.fz-card>div span{color:var(--muted);font-weight:600}.fz-card>div b{text-align:right;font-variant-numeric:tabular-nums}
 .fz-acts{display:flex;flex-direction:column;gap:8px}
 #fNext{grid-template-columns:1fr}
+.dz-steps.s5{grid-template-columns:repeat(5,1fr)}
+.dz-gear{font-size:22px}
+#dosFac{margin-top:0}
 #fac .dz-top{margin-top:14px}
 .devis .tot tr.tt td{font-weight:700;border-top:1px solid #eee7d8;padding-top:calc(7px * min(var(--sp),1.8))}
 .facture .paid{align-self:flex-end;border:2px solid #1e7a43;color:#1e7a43;border-radius:10px;padding:6px 14px;font-weight:700;font-size:calc(13px * var(--fs));transform:rotate(-2deg)}
@@ -356,7 +359,7 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
 <div class="wrap">
   <div class="pbar" id="pbar"></div><script src="profil.js"></script>
   <header class="top">
-    <div class="titles"><h1>Devis &amp; menus</h1><p>Un dossier par client : le menu, le devis et le mail au même endroit.</p></div>
+    <div class="titles"><h1>Devis &amp; menus</h1></div><button type="button" class="dz-gear" id="hGear" aria-label="Réglages">⚙︎</button>
   </header>
 
   <!-- Accueil : les dossiers -->
@@ -369,14 +372,12 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
       <button type="button" data-f="fini" aria-pressed="false">Terminés</button>
     </div>
     <div class="dz-list" id="hList"><span class="sk big"></span><span class="sk"></span><span class="sk"></span></div>
-    <button type="button" class="dz-set" id="hSet"><span aria-hidden="true">⚙︎</span> Réglages : forfaits apéritifs</button>
     </div>
     <div class="home-in" id="hFac" hidden>
       <div class="fz-sum" id="fSum"></div>
       <button type="button" class="dz-new" id="fNew"><span class="plus" aria-hidden="true">＋</span><span><b>Nouvelle facture</b><small>Sans dossier : client de passage, extra…</small></span></button>
       <div class="dz-filt" id="fFilt" role="group" aria-label="Filtrer"><button type="button" data-f="due" aria-pressed="true">À encaisser</button><button type="button" data-f="all" aria-pressed="false">Toutes</button></div>
       <div class="dz-list" id="fList"></div>
-      <button type="button" class="dz-set" id="fBankB"><span aria-hidden="true">⚙︎</span> Coordonnées bancaires sur les factures</button>
     </div>
   </section>
 
@@ -387,11 +388,11 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
       <div class="dz-name"><b id="fName">Facture</b><small id="fInfo"></small></div>
       <button type="button" class="dz-more" id="fMore" aria-label="Plus d'actions">⋯</button>
     </div>
-    <div class="grid">
+    <div id="fBody"><div class="grid">
       <section class="panel" id="fPanel"></section>
       <section class="preview"><div class="stage" id="fStage"><div class="scaler" id="fScaler"></div></div><div class="pvbar"><p class="editnote">Aperçu au format A4.</p></div></section>
     </div>
-    <div class="dz-next" id="fNext"><button class="btn" type="button" id="fGo">Valider la facture</button></div>
+    <div class="dz-next" id="fNext"><button class="btn" type="button" id="fGo">Valider la facture</button></div></div>
   </section>
 
   <!-- Un dossier -->
@@ -406,7 +407,9 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
       <button type="button" data-step="menu"><i>2</i>Menu</button>
       <button type="button" data-step="devis"><i>3</i>Devis</button>
       <button type="button" data-step="send"><i>4</i>Envoyer</button>
+      <button type="button" data-step="facture" hidden><i>5</i>Facture</button>
     </nav>
+    <div id="dosFac" hidden></div>
 
     <div class="grid">
       <!-- 1. Client -->
@@ -466,9 +469,9 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
           <div id="dLignes" class="dl"></div>
           <button class="btn soft" type="button" data-qa="libre">＋ Ajouter une ligne</button>
           <button class="lnk" type="button" id="dRecalc" style="align-self:center">↺ Recalculer les lignes Menu et Apéritif</button>
+          <details class="more" id="dOpt"><summary>Options du devis <em id="dOptT"></em></summary>
           <div class="field"><span class="lbl">Demander un acompte ?</span><div class="seg s2" id="dAc"><button type="button" data-v="0">Non</button><button type="button" data-v="1">Oui</button></div></div>
           <div class="field" id="dAcF" hidden><label for="dAcompte">Acompte demandé</label><div class="euro"><input id="dAcompte" inputmode="numeric" value="30"><span>%</span></div></div>
-          <details class="more"><summary>Validité et conditions</summary>
             <div class="field"><label for="dValid">Validité du devis</label><div class="euro"><input id="dValid" inputmode="numeric" value="30"><span style="font-size:12px">jours</span></div></div>
             <div class="field"><label for="dDate">Date du devis</label><input id="dDate" type="date"></div>
             <div class="field"><label for="dCond">Conditions</label><textarea id="dCond" style="min-height:90px"></textarea></div>
@@ -488,9 +491,11 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
           <label><input type="checkbox" id="sMenu" checked> Le menu</label>
           <label><input type="checkbox" id="sDevis"> Le devis</label>
           <label><input type="checkbox" id="sForf"> Forfaits apéritifs</label></div></div>
+        <details class="more" id="sMore"><summary>Réglages du mail <em id="sMoreT"></em></summary>
         <div class="field"><span class="lbl">Style du message</span><div class="seg" id="sTon" role="group" aria-label="Style du message"><button type="button" data-v="classique">Classique</button><button type="button" data-v="chaleureux">Chaleureux</button><button type="button" data-v="court">Court</button></div></div>
         <div class="field" id="sConfF"><span class="lbl">Pour confirmer, le client…</span><div class="seg" id="sConf" role="group" aria-label="Façon de confirmer"><button type="button" data-v="signe">Renvoie le devis signé</button><button type="button" data-v="ecrit">Répond au mail</button><button type="button" data-v="deux">L'un ou l'autre</button></div></div>
         <div class="field"><label for="sObj">Objet</label><input id="sObj" maxlength="120"></div>
+        </details>
         <div class="field"><label for="sTxt">Message</label><textarea id="sTxt" spellcheck="true" lang="fr" style="min-height:300px;font-size:15px"></textarea></div>
         <div class="dz-links"><button class="lnk" type="button" id="sRe" hidden>↺ Réécrire le message</button><button class="lnk" type="button" id="sCopy">Copier le message</button></div>
       </section>
@@ -1197,19 +1202,24 @@ function syncLignes(){if(DEVIS.off)return;const pers=n2(CLI.pers)||"",f=readF(),
 }
 
 /* En-tête du dossier et étapes */
-const STEPS=["client","menu","devis","send"];
+const STEPS=["client","menu","devis","send","facture"];
 const NEXT={client:"Suivant : le menu ›",menu:"Suivant : le devis ›",devis:"Suivant : envoyer ›",send:"✉️ Envoyer au client"};
 const dCourte=iso=>{if(!iso)return "";const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})};
-function headUI(){$("#dName").textContent=CLI.nom||CLI.mail||"Nouveau dossier";
+function fStepUI(){const b=$('#steps [data-step="facture"]');if(!b)return;
+  const on=STATUT==="accepte"||STEP==="facture"||!!(CUR&&FROWS&&FROWS.some(x=>x.dossier_id===CUR&&x.kind==="facture"));b.hidden=!on;$("#steps").classList.toggle("s5",on)}
+function headUI(){fStepUI();$("#dName").textContent=CLI.nom||CLI.mail||"Nouveau dossier";
   $("#dInfo").textContent=[dCourte(CLI.jour),CLI.serv==="soir"?"soir":CLI.serv==="midi"?"midi":"",n2(CLI.pers)?n2(CLI.pers)+" pers.":""].filter(Boolean).join(" · ")||"Commence par le client";
   document.querySelectorAll("#steps [data-step]").forEach((b,i)=>{const cur=b.dataset.step===STEP,done=STEPS.indexOf(STEP)>i;
     b.setAttribute("aria-current",cur?"step":"false");b.classList.toggle("done",done);b.querySelector("i").textContent=done?"✓":String(i+1)})}
 function go(step){
-  STEP=step;$("#fac").hidden=true;$("#home").hidden=step!=="home";document.querySelector("header.top").hidden=step!=="home";$("#dos").hidden=step==="home";
+  if(STEP==="facture"&&step!=="facture")fSaveNow();
+  const inF=step==="facture";
+  STEP=step;$("#fac").hidden=true;$("#dosFac").hidden=!inF;$("#dos > .grid").hidden=inF;$("#dSv").hidden=inF;$("#home").hidden=step!=="home";document.querySelector("header.top").hidden=step!=="home";$("#dos").hidden=step==="home";
   for(const k of ["client","menu","devis","send"])$("#panel-"+k).hidden=k!==step;$("#panel-forfaits").hidden=step!=="reglages";
-  $("#steps").hidden=step==="reglages";$("#next").hidden=step==="reglages";$("#dMore").hidden=step==="reglages";
+  $("#steps").hidden=step==="reglages";$("#next").hidden=step==="reglages"||inF;$("#dMore").hidden=step==="reglages";
   if(step==="home"){loadHome();setTab(HTAB);scrollTo(0,0);return}
   if(step==="reglages"){$("#dName").textContent="Réglages";$("#dInfo").textContent="Forfaits apéritifs";TAB="forfaits";$("#preview").hidden=false;$("#pvSw").hidden=true;$("#editnote").textContent="Aperçu au format A4.";show();scrollTo(0,0);return}
+  if(inF){$("#dMore").hidden=false;headUI();fDossier();return}
   syncAuto();
   if(step==="devis"){syncLignes();fillDevisForm();devisUI()}
   if(step==="send")sendUI();
@@ -1240,6 +1250,7 @@ function devisUI(){const on=!DEVIS.off;$("#dBody").hidden=!on;
   $("#dOn").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="1")===on)));
   $("#dAper").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((DEVIS.aper||"")===b.dataset.v)));
   $("#dAc").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="1")===!!DEVIS.acOn)));$("#dAcF").hidden=!DEVIS.acOn;
+  $("#dOptT").textContent=(DEVIS.acOn?`acompte ${String(n2(DEVIS.acompte)||30).replace(".",",")} %`:"sans acompte")+` · valable ${n2(DEVIS.valid)||30} jours`;
   $("#dNumT").textContent=on&&DEVIS.num?"n° "+DEVIS.num:""}
 $("#dAc").onclick=e=>{const b=e.target.closest("button");if(!b)return;DEVIS.acOn=b.dataset.v==="1";if(DEVIS.acOn&&!n2(DEVIS.acompte)){DEVIS.acompte=30;$("#dAcompte").value=30}
   saveDevis();devisUI();if(TAB==="devis")show()};
@@ -1253,6 +1264,7 @@ function sendState(){return {to:$("#sTo").value.trim(),nom:CLI.nom,jour:CLI.jour
   menu:$("#sMenu").checked,devis:$("#sDevis").checked,forf:$("#sForf").checked}}
 function redoMail(){const s=sendState();$("#sObj").value=mailObjet(s);if(!SEDIT)$("#sTxt").value=mailTexte(s);
   $("#sConfF").hidden=!s.devis;
+  $("#sMoreT").textContent=[{classique:"classique",chaleureux:"chaleureux",court:"court"}[MOPT.ton],s.devis?{signe:"devis signé",ecrit:"réponse au mail",deux:"signé ou par mail"}[MOPT.conf]:""].filter(Boolean).join(" · ");
   for(const [id,k] of [["#sTon","ton"],["#sConf","conf"]])$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===MOPT[k])))}
 for(const [id,k] of [["#sTon","ton"],["#sConf","conf"]])$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;
   MOPT[k]=b.dataset.v;store.set("menus2b-mailopts",MOPT);SEDIT=false;$("#sRe").hidden=true;redoMail()};   // un choix réécrit le message
@@ -1260,11 +1272,11 @@ function sendUI(){if(!$("#sTo").value)$("#sTo").value=CLI.mail||"";
   $("#sMenu").checked=!menuVide();$("#sMenu").disabled=menuVide();$("#sDevis").checked=avecDevis();$("#sDevis").disabled=!avecDevis();
   redoMail();statUI()}
 const jj=s=>{const d=new Date(s);return isNaN(d)?"":d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})};
-function statUI(){const el=$("#sStat");
+function statUI(){const el=$("#sStat");fStepUI();
   if(STATUT==="brouillon"){el.hidden=true;return}el.hidden=false;
   el.innerHTML=STATUT==="envoye"?`<span>✉️ Envoyé${ENVOYE?" le "+esc(jj(ENVOYE)):""}. La réponse ?</span><div class="r"><button class="btn soft" type="button" data-st="accepte">✅ Accepté</button><button class="btn soft" type="button" data-st="refuse">Refusé</button></div>`
-    :STATUT==="accepte"?`<span>✅ Accepté par le client</span><button class="btn" type="button" data-fac>🧾 Faire la facture</button>`:`<span>Refusé par le client</span>`}
-$("#sStat").addEventListener("click",e=>{if(e.target.closest("[data-fac]"))factureDuDossier()});
+    :STATUT==="accepte"?`<span>✅ Accepté par le client</span><button class="btn" type="button" data-fac>🧾 La facture ›</button>`:`<span>Refusé par le client</span>`}
+$("#sStat").addEventListener("click",e=>{if(e.target.closest("[data-fac]"))go("facture")});
 $("#sStat").addEventListener("click",async e=>{const b=e.target.closest("[data-st]");if(!b||!CUR)return;
   try{await rpc("proposition_suivi",{p_id:CUR,p_action:b.dataset.st});STATUT=b.dataset.st;statUI();toast("Noté")}catch{toast("Pas de connexion : réessaie")}});
 $("#panel-send").addEventListener("input",e=>{if(e.target.id==="sTxt"){SEDIT=true;$("#sRe").hidden=false}});
@@ -1337,7 +1349,11 @@ async function newDossier(pre){await flushSaves();loadDossier(null);
   if(pre){Object.assign(CLI,pre);store.set("menus2b-client",CLI);fillClient()}
   go("client");setTimeout(()=>{if(!CLI.nom)$("#cNom").focus()},350)}
 $("#hNew").onclick=()=>newDossier();
-$("#hSet").onclick=()=>go("reglages");
+$("#hGear").onclick=()=>{const m=fModal(`<div style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0;font-family:var(--display)">Réglages</h3>
+    <button class="btn soft" type="button" data-g="forf" style="justify-content:flex-start">🥂 Forfaits apéritifs (prix et boissons)</button>
+    <button class="btn soft" type="button" data-g="bank" style="justify-content:flex-start">🏦 Coordonnées bancaires sur les factures</button>
+    <button class="btn" type="button" data-x>Fermer</button></div>`);
+  m.addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;m.remove();if(b.dataset.g==="forf")go("reglages");else fBankModal()})};
 
 /* Accueil : la liste */
 let FILT="cours",ROWS=null;
@@ -1345,15 +1361,19 @@ const STC={brouillon:["bro","À finir"],envoye:["env","Envoyé"],accepte:["acc",
 const ini=n=>{const w=String(n||"").replace(/^(mme|mlle|m\.|mr|madame|monsieur|mademoiselle)\s+/i,"").split(/[^\p{L}\d]+/u).filter(Boolean);return ((w[0]||"?")[0]+((w[1]||"")[0]||"")).toUpperCase()};
 function card(r){const nom=r.client||r.titre||"Sans nom";
   const det=[dCourte(r.jour),r.pers?r.pers+" pers.":""].filter(Boolean).join(" · ");
-  const prix=+r.montant>0?eurD(+r.montant):r.prix?String(r.prix).replace(".",",")+" €/pers.":"";
+  const prix=facDe(r.id)&&+facDe(r.id).montant>0?eurD(+facDe(r.id).montant):+r.montant>0?eurD(+r.montant):r.prix?String(r.prix).replace(".",",")+" €/pers.":"";
   const rel=r.statut==="envoye"&&r.relance_le&&new Date(r.relance_le)<=new Date();
-  const st=rel?["rel","🔔 À relancer"]:r.statut==="envoye"?["env","Envoyé le "+jj(r.envoye_le)]:STC[r.statut]||STC.brouillon;
+  const fa=facDe(r.id),T=todayISO();
+  const st=fa&&fa.statut==="payee"?["acc","Payé ✓"]:fa&&fa.statut==="emise"?(fa.echeance&&fa.echeance<T?["rel","Facture en retard"]:["env","Facturé · à encaisser"])
+    :fa?["acc","Accepté · facture à finir"]:rel?["rel","🔔 À relancer"]:r.statut==="envoye"?["env","Envoyé le "+jj(r.envoye_le)]:STC[r.statut]||STC.brouillon;
   return `<button type="button" class="dz-card" data-o="${esc(r.id)}"><span class="av" aria-hidden="true">${esc(ini(nom))}</span>
     <span class="t"><b>${esc(nom)}</b><small>${esc(det||r.titre||"")}</small><span class="dz-pill ${st[0]}">${esc(st[1])}</span></span><span class="m">${esc(prix)}</span></button>`}
-function drawHome(){if(!ROWS)return;const fini=r=>r.statut==="accepte"||r.statut==="refuse";
+// Terminé = refusé, facture payée, ou accepté sans facture une fois l'événement passé (réglé sur place)
+const facDe=id=>FROWS&&FROWS.find(x=>x.dossier_id===id&&x.kind==="facture");
+function drawHome(){if(!ROWS)return;const T=todayISO(),fini=r=>{const fa=facDe(r.id);return r.statut==="refuse"||(fa&&fa.statut==="payee")||(r.statut==="accepte"&&!fa&&r.jour&&r.jour<T)};
   const xs=ROWS.filter(r=>FILT==="fini"?fini(r):!fini(r)).sort((a,b)=>FILT==="fini"?0:(a.jour||"9999").localeCompare(b.jour||"9999"));
   $("#hList").innerHTML=xs.length?xs.map(card).join(""):`<div class="dz-empty">${FILT==="fini"?"Aucun dossier terminé pour l'instant.":"Aucun dossier en cours.<br>Appuie sur « Nouveau dossier client » pour commencer."}</div>`}
-async function loadHome(){if(ROWS)drawHome();try{ROWS=await rpc("propositions_liste",{p_kind:"dossier"})||[];drawHome()}catch{if(!ROWS)$("#hList").innerHTML=`<div class="dz-empty">Pas de connexion pour l'instant.</div>`}}
+async function loadHome(){if(ROWS)drawHome();try{const [d,f]=await Promise.all([rpc("propositions_liste",{p_kind:"dossier"}),rpc("factures_liste").catch(()=>FROWS)]);ROWS=d||[];FROWS=f||FROWS;drawHome()}catch{if(!ROWS)$("#hList").innerHTML=`<div class="dz-empty">Pas de connexion pour l'instant.</div>`}}
 document.querySelector(".dz-filt").onclick=e=>{const b=e.target.closest("button");if(!b)return;FILT=b.dataset.f;
   document.querySelectorAll(".dz-filt button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));drawHome()};
 $("#hList").onclick=e=>{const c=e.target.closest("[data-o]");if(c)openDossier(c.dataset.o)};
@@ -1366,7 +1386,7 @@ $("#dMore").onclick=()=>{
     <button class="btn soft" type="button" data-a="dup">⧉ Dupliquer pour un autre client</button>
     ${menuVide()?"":`<button class="btn soft" type="button" data-a="mpdf">⬇︎ Télécharger le menu (PDF)</button><button class="btn soft" type="button" data-a="mpng">⬇︎ Menu en image (réseaux sociaux)</button>`}
     ${avecDevis()?`<button class="btn soft" type="button" data-a="dpdf">⬇︎ Télécharger le devis (PDF)</button>`:""}
-    ${CUR?`<button class="btn soft" type="button" data-a="fac">🧾 Faire la facture</button>`:""}
+    ${CUR?`<button class="btn soft" type="button" data-a="fac">🧾 La facture</button>`:""}
     ${CUR&&STATUT!=="accepte"?`<button class="btn soft" type="button" data-a="acc">✅ Marquer accepté</button>`:""}
     ${CUR&&STATUT!=="refuse"?`<button class="btn soft" type="button" data-a="ref">Marquer refusé</button>`:""}
     ${CUR?`<button class="btn soft" type="button" data-a="del" style="color:var(--danger)">Supprimer ce dossier</button>`:""}
@@ -1375,7 +1395,7 @@ $("#dMore").onclick=()=>{
     if(a==="x"){m.remove();return}
     if(a==="mpdf")return dl("menu","pdf",b);if(a==="mpng")return dl("menu","png",b);if(a==="dpdf")return dl("devis","pdf",b);
     m.remove();
-    if(a==="fac")return factureDuDossier();
+    if(a==="fac")return go("facture");
     if(a==="dup"){await flushSaves();if(CUR)openDossier(CUR,true);else toast("Rien à dupliquer pour l'instant");return}
     if(a==="acc"||a==="ref"){try{await rpc("proposition_suivi",{p_id:CUR,p_action:a==="acc"?"accepte":"refuse"});STATUT=a==="acc"?"accepte":"refuse";statUI();toast("Noté")}catch{toast("Pas de connexion : réessaie")}return}
     if(a==="del"){if(!confirm(`Supprimer le dossier « ${CLI.nom||"sans nom"} » ? Il disparaîtra pour toute l'équipe.`))return;
@@ -1428,7 +1448,7 @@ function facturePage(d,row){
   </div></div>`;
 }
 function fShow(){$("#fScaler").innerHTML=facturePage(FD,FROW);fit($("#facPage"));fScale()}
-function fScale(){const st=$("#fStage");if(!st||$("#fac").hidden)return;const k=Math.min(1,(st.clientWidth-28)/794);$("#fScaler").style.transform=`scale(${k})`;st.style.height=(1123*k+28)+"px"}
+function fScale(){const st=$("#fStage");if(!st||!st.offsetParent)return;const k=Math.min(1,(st.clientWidth-28)/794);$("#fScaler").style.transform=`scale(${k})`;st.style.height=(1123*k+28)+"px"}
 addEventListener("resize",fScale);
 const fLater=()=>{clearTimeout(FPT);FPT=setTimeout(fShow,250)};
 function fHead(){const av=FD.kind==="avoir",t=fTot(FD);$("#fName").textContent=(av?"Avoir ":"Facture ")+(FROW&&FROW.num||"brouillon");
@@ -1455,7 +1475,8 @@ function fPanelUI(){const d=FD,av=d.kind==="avoir",t=fTot(d);
       <div class="field"><span class="lbl">Lignes</span><div id="fxL" class="dl"></div><button class="btn soft" type="button" id="fxAdd">＋ Ajouter une ligne</button></div>
       ${av?"":`<div class="field"><label for="fxAc">Acompte déjà versé (€)</label><input id="fxAc" data-k="acompte" inputmode="decimal" placeholder="0,00"></div>
       <div class="field"><span class="lbl">Paiement</span><div class="seg" id="fxDel"><button type="button" data-v="0">À réception</button><button type="button" data-v="15">Sous 15 jours</button><button type="button" data-v="30">Sous 30 jours</button></div></div>`}
-      <div class="field"><label for="fxNote">Petit mot en bas (facultatif)</label><textarea id="fxNote" data-k="note" rows="2" placeholder="ex. Merci pour votre confiance !"></textarea></div>`;
+      <div class="field"><label for="fxNote">Petit mot en bas (facultatif)</label><textarea id="fxNote" data-k="note" rows="2" placeholder="ex. Merci pour votre confiance !"></textarea></div>
+      <button class="lnk" type="button" data-fa="del" style="align-self:center;color:var(--danger)">Supprimer ce brouillon</button>`;
     $("#fPanel").querySelectorAll("[data-k]").forEach(el=>el.value=d[el.dataset.k]??"");fLinesUI();fDelUI();
   }else{const r=FROW,ech=fEch(),late=r.statut==="emise"&&!av&&ech&&ech<todayISO();
     const pill=r.statut==="payee"?["acc",av?"Remboursé":"Payée"]:av?["ref","Avoir"]:late?["rel","En retard"]:["env","À payer"];
@@ -1477,7 +1498,7 @@ function fDelUI(){const g=$("#fxDel");if(g)g.querySelectorAll("button").forEach(
 function fChamps(){const t=fTot(FD),av=FD.kind==="avoir";return {kind:FD.kind,client:FD.nom||"",jour:FD.jour||"",echeance:"",montant:String(av?-t.ttc:t.ttc),reste:String(av?-t.ttc:t.reste),data:FD,dossier_id:FD.dossier_id||"",avoir_de:FD.avoir_de||"",par:PROF}}
 function fQueue(){clearTimeout(FT);FT=setTimeout(fSaveNow,700)}
 function fSaveNow(){clearTimeout(FT);FT=null;if(!FD||!fBrou())return FQ;
-  FQ=FQ.then(async()=>{try{const r=await rpc("facture_enregistrer",{p_id:FID,p_champs:fChamps()});FID=r.id;FROWS=null}catch{toast("Pas enregistré : vérifie la connexion")}});return FQ}
+  FQ=FQ.then(async()=>{try{const r=await rpc("facture_enregistrer",{p_id:FID,p_champs:fChamps()});FID=r.id;if(FROWS&&!FROWS.some(x=>x.id===r.id))FROWS.push({id:r.id,kind:FD.kind,dossier_id:FD.dossier_id||null,statut:"brouillon",client:FD.nom})}catch{toast("Pas enregistré : vérifie la connexion")}});return FQ}
 function fChanged(){fHead();fQueue();fLater()}
 $("#fPanel").addEventListener("input",e=>{const el=e.target,row=el.closest("[data-fi]");
   if(row){const i=+row.dataset.fi,l=FD.lignes[i],k=el.dataset.lk;if(!k||k==="off"||k==="tva")return;l[k]=el.value;
@@ -1490,10 +1511,13 @@ $("#fPanel").addEventListener("click",e=>{const x=e.target.closest("[data-fx]");
   if(e.target.closest("#fxAdd")){FD.lignes.push({d:"",q:"",pu:"",tva:10});fLinesUI();fChanged();const t=$(`#fxL [data-fi="${FD.lignes.length-1}"] textarea`);t&&t.focus();return}
   const dl=e.target.closest("#fxDel button");if(dl){FD.delai=+dl.dataset.v;fDelUI();fChanged();return}
   const a=e.target.closest("[data-fa]");if(!a)return;const k=a.dataset.fa;
-  if(k==="pay")fPay();else if(k==="unpay")fSuivi("impayee");else if(k==="pdf")fDl(a);else if(k==="avoir")fAvoir()});
+  if(k==="pay")fPay();else if(k==="unpay")fSuivi("impayee");else if(k==="pdf")fDl(a);else if(k==="avoir")fAvoir();else if(k==="del"&&confirm("Supprimer ce brouillon ?"))fDel()});
 function fModal(html){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="box">${html}</div>`;document.body.appendChild(m);
   m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-x]"))m.remove()});return m}
-async function fView(){$("#home").hidden=true;$("#dos").hidden=true;document.querySelector("header.top").hidden=true;$("#fac").hidden=false;
+let FIN=false;   // true = facture affichée comme 5e étape du dossier
+async function fView(inDos){FIN=!!inDos;(FIN?$("#dosFac"):$("#fac")).appendChild($("#fBody"));
+  if(FIN){$("#fac").hidden=true;$("#dosFac").hidden=false}
+  else{$("#home").hidden=true;$("#dos").hidden=true;document.querySelector("header.top").hidden=true;$("#fac").hidden=false}
   fPanelUI();scrollTo(0,0);if(!BANK){await fBank();fShow()}}
 function fNew(pre){FID=null;FROW=null;FD=Object.assign(fBlank(),pre||{});fView()}
 async function fOpen(id){try{const r=await rpc("facture_lire",{p_id:id});if(!r){toast("Facture introuvable");return}FID=id;FROW=r;FD=Object.assign(fBlank(),r.data||{});fView()}
@@ -1540,13 +1564,19 @@ function fSend(){const av=FD.kind==="avoir";
     const b=e.target;b.disabled=true;b.innerHTML='<span class="spin"></span> Préparation du PDF…';let f;
     try{f=await fPdf()}catch{toast("Pas de connexion : le PDF a besoin d'internet");b.disabled=false;b.textContent="Préparer l'envoi";return}
     m.remove();shareMail(to,obj,txt,[f],()=>{rpc("facture_suivi",{p_id:FID,p_action:"envoye",p_contact:to}).then(fRefresh).catch(()=>{})})}}
-async function factureDuDossier(){await flushSaves();if(!CUR){toast("Le dossier n'est pas encore enregistré : réessaie dans un instant");return}
-  try{const xs=await rpc("factures_liste")||[];const ex=xs.find(x=>x.dossier_id===CUR&&x.kind==="facture");if(ex){fOpen(ex.id);toast("Ce dossier a déjà sa facture");return}}catch{toast("Pas de connexion : réessaie");return}
-  const t=devisTotals(),dv=!DEVIS.off;
-  fNew({nom:CLI.nom||"",adr:CLI.adr||"",mail:CLI.mail||"",objet:dv?DEVIS.objet||"":"",jour:CLI.jour||"",pers:CLI.pers||"",
-    lignes:dv?DEVIS.lignes.map(l=>({d:l.d,q:l.q,pu:l.pu,tva:l.tva,off:!!l.off})):[],
-    acompte:dv&&DEVIS.acOn&&n2(DEVIS.acompte)?String(Math.round(t.ttc*n2(DEVIS.acompte))/100).replace(".",","):"",ref:dv?DEVIS.num||"":"",dossier_id:CUR});
+// Étape 5 du dossier : sa facture (rouverte si elle existe, sinon préparée depuis le devis)
+async function fDossier(){await flushSaves();await fSaveNow();
+  if(!CUR){toast("Le dossier n'est pas encore enregistré : réessaie dans un instant");go("send");return}
+  let ex;try{FROWS=await rpc("factures_liste")||[];ex=FROWS.find(x=>x.dossier_id===CUR&&x.kind==="facture")}catch{toast("Pas de connexion : réessaie");go("send");return}
+  if(STEP!=="facture")return;
+  if(ex){try{const r=await rpc("facture_lire",{p_id:ex.id});FID=ex.id;FROW=r;FD=Object.assign(fBlank(),r.data||{})}catch{toast("Pas de connexion : réessaie");return}fView(true);return}
+  if(FD&&!FID&&FD.dossier_id===CUR&&FD.kind==="facture"){fView(true);return}   // brouillon pas encore parti
+  FID=null;FROW=null;FD=Object.assign(fBlank(),preDossier());fView(true);
   toast("Facture préparée depuis le devis : vérifie le nombre de convives et l'acompte reçu")}
+function preDossier(){const t=devisTotals(),dv=!DEVIS.off;
+  return {nom:CLI.nom||"",adr:CLI.adr||"",mail:CLI.mail||"",objet:dv?DEVIS.objet||"":"",jour:CLI.jour||"",pers:CLI.pers||"",
+    lignes:dv?DEVIS.lignes.map(l=>({d:l.d,q:l.q,pu:l.pu,tva:l.tva,off:!!l.off})):[],
+    acompte:dv&&DEVIS.acOn&&n2(DEVIS.acompte)?String(Math.round(t.ttc*n2(DEVIS.acompte))/100).replace(".",","):"",ref:dv?DEVIS.num||"":"",dossier_id:CUR}}
 $("#fGo").onclick=()=>fBrou()?fValider():fSend();
 $("#fBack").onclick=async()=>{await fSaveNow();go("home");setTab("fac")};
 $("#fMore").onclick=()=>{const br=fBrou(),av=FD.kind==="avoir";
@@ -1557,8 +1587,10 @@ $("#fMore").onclick=()=>{const br=fBrou(),av=FD.kind==="avoir";
     <button class="btn" type="button" data-x>Fermer</button></div>`);
   m.addEventListener("click",async e=>{const b=e.target.closest("[data-m]");if(!b)return;const k=b.dataset.m;
     if(k==="pdf")return fDl(b);m.remove();if(k==="avoir")return fAvoir();
-    if(k==="del"){if(!confirm("Supprimer ce brouillon ?"))return;clearTimeout(FT);await FQ;
-      try{if(FID)await rpc("facture_supprimer",{p_id:FID});FID=null;FD=null;FROWS=null;toast("Brouillon supprimé");go("home");setTab("fac")}catch{toast("Pas supprimé : vérifie la connexion")}}})};
+    if(k==="del"){if(!confirm("Supprimer ce brouillon ?"))return;
+      fDel()}})};
+async function fDel(){clearTimeout(FT);await FQ;
+  try{if(FID)await rpc("facture_supprimer",{p_id:FID});FID=null;FD=null;FROWS=null;toast("Brouillon supprimé");if(FIN)go("send");else{go("home");setTab("fac")}}catch{toast("Pas supprimé : vérifie la connexion")}}
 /* Accueil : onglets Dossiers / Factures */
 function setTab(t){HTAB=t;store.set("menus2b-htab",t);$("#hDos").hidden=t!=="dos";$("#hFac").hidden=t!=="fac";
   $("#hTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===t)));if(t==="fac")loadFac()}
@@ -1577,17 +1609,17 @@ function drawFac(){const T=todayISO(),due=r=>r.statut==="emise"&&r.kind==="factu
     const mt=Math.abs(+(due(r)?r.reste:r.montant)||0);
     return `<button type="button" class="dz-card" data-fo="${esc(r.id)}"><span class="av" aria-hidden="true">${esc(av?"A":ini(r.client))}</span>
       <span class="t"><b>${esc(r.client||"Sans nom")}</b><small>${esc(det)}</small><span class="dz-pill ${p[0]}">${p[1]}</span></span><span class="m">${av?"− ":""}${esc(eurD(mt))}</span></button>`}).join("")
-    :`<div class="dz-empty">${FFILT==="all"?"Aucune facture pour l'instant.":"Rien à encaisser."}<br>Une facture se fait depuis un dossier accepté (bouton « Faire la facture »), ou avec « Nouvelle facture ».</div>`}
+    :`<div class="dz-empty">${FFILT==="all"?"Aucune facture pour l'instant.":"Rien à encaisser."}<br>Une facture se fait depuis un dossier accepté (étape 5 « Facture »), ou avec « Nouvelle facture ».</div>`}
 $("#fList").onclick=e=>{const c=e.target.closest("[data-fo]");if(c)fOpen(c.dataset.fo)};
 $("#fFilt").onclick=e=>{const b=e.target.closest("button");if(!b)return;FFILT=b.dataset.f;$("#fFilt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));drawFac()};
 $("#fNew").onclick=()=>fNew();
-$("#fBankB").onclick=async()=>{await fBank();const m=fModal(`<h3 style="margin:0;font-family:var(--display)">Coordonnées bancaires</h3>
+async function fBankModal(){await fBank();const m=fModal(`<h3 style="margin:0;font-family:var(--display)">Coordonnées bancaires</h3>
     <p class="hint">Imprimées en bas de chaque facture pour les paiements par virement. Elles restent dans la base de l'appli, jamais dans son code.</p>
     <div class="field"><label for="bkI">IBAN</label><input id="bkI" autocomplete="off" placeholder="FR76 …"></div>
     <div class="row2"><div class="field"><label for="bkB">BIC</label><input id="bkB" autocomplete="off"></div><div class="field"><label for="bkN">Banque</label><input id="bkN" autocomplete="off"></div></div>
     <button class="btn" type="button" data-ok>Enregistrer</button><button class="btn soft" type="button" data-x>Annuler</button>`);
   m.querySelector("#bkI").value=BANK&&BANK.iban||"";m.querySelector("#bkB").value=BANK&&BANK.bic||"";m.querySelector("#bkN").value=BANK&&BANK.banque||"";
-  m.querySelector("[data-ok]").onclick=async()=>{try{BANK=await rpc("facture_reglages",{p_iban:m.querySelector("#bkI").value.trim().toUpperCase(),p_bic:m.querySelector("#bkB").value.trim().toUpperCase(),p_banque:m.querySelector("#bkN").value.trim()});m.remove();toast("Enregistré")}catch{toast("Pas enregistré : vérifie la connexion")}}};
+  m.querySelector("[data-ok]").onclick=async()=>{try{BANK=await rpc("facture_reglages",{p_iban:m.querySelector("#bkI").value.trim().toUpperCase(),p_bic:m.querySelector("#bkB").value.trim().toUpperCase(),p_banque:m.querySelector("#bkN").value.trim()});m.remove();toast("Enregistré")}catch{toast("Pas enregistré : vérifie la connexion")}}}
 
 /* Démarrage */
 const ch=store.get("menus2b-champs");
