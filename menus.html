@@ -229,6 +229,11 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .devis .foot{font-size:calc(9.5px * min(var(--fs),1.1));color:#8a8273;text-align:center;line-height:1.5;border-top:1px solid #eee7d8;padding-top:8px}
 .modal{position:fixed;inset:0;background:rgba(10,8,4,.6);display:grid;place-items:center;z-index:20;padding:20px}
 .modal .box{background:var(--surface);border-radius:18px;padding:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.modal .cpy{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--sunken);border-radius:14px;padding:8px 8px 8px 14px}
+.modal .cpy span{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.modal .cpy .btn{flex:none;width:auto;min-height:44px;padding:0 16px}
+.modal .cpy .btn.ok{background:#dcf3e4;color:#1e7a43}
+@media (prefers-color-scheme:dark){.modal .cpy .btn.ok{background:#123222;color:#7ddca4}}
 .modal img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:600;font-size:15px;z-index:30;max-width:calc(100% - 32px)}
 @media (max-width:400px){.titles h1{font-size:25px}header.top .logo{width:92px;height:54px}}
@@ -1222,6 +1227,9 @@ $("#panel-send").addEventListener("input",e=>{if(e.target.id==="sTxt"){SEDIT=tru
 $("#panel-send").addEventListener("change",e=>{if(e.target.type==="checkbox")redoMail()});
 $("#sRe").onclick=()=>{SEDIT=false;$("#sRe").hidden=true;redoMail()};
 $("#sCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#sTxt").value);toast("Message copié")}catch{$("#sTxt").select();toast("Sélectionné : copie-le")}};
+// copie dans le presse-papier, avec un repli pour les vieux navigateurs (doit partir d'un toucher)
+async function copier(t){try{await navigator.clipboard.writeText(t);return true}catch{}
+  try{const i=document.createElement("textarea");i.value=t;i.setAttribute("readonly","");i.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(i);i.select();i.setSelectionRange(0,t.length);const ok=document.execCommand("copy");i.remove();return ok}catch{return false}}
 async function doSend(){
   const r=sendState(),obj=$("#sObj").value.trim(),txt=$("#sTxt").value;
   if(r.to&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(r.to)){toast("L'adresse mail semble incomplète");$("#sTo").focus();return}
@@ -1238,10 +1246,15 @@ async function doSend(){
   if(tel&&navigator.canShare&&(!files.length||navigator.canShare({files}))){
     // le téléphone demande un nouveau toucher après la préparation des PDF
     const m=document.createElement("div");m.className="modal";
-    m.innerHTML=`<div class="box"><h3 style="margin:0;font-family:var(--display)">✉️ Tout est prêt</h3><p class="hint">Appuie sur « Envoyer », choisis Mail ou Outlook : le message et ${files.length>1?"les PDF sont":files.length?"le PDF est":"tout est"} déjà dedans.${r.to?` L'adresse <b>${esc(r.to)}</b> est copiée : colle-la dans « À ».`:""}</p>
+    m.innerHTML=`<div class="box"><h3 style="margin:0;font-family:var(--display)">✉️ Tout est prêt</h3>
+      ${r.to?`<div class="cpy"><span>${esc(r.to)}</span><button class="btn soft" type="button" data-cp>Copier</button></div>
+      <p class="hint" style="margin:0">1. Copie l'adresse. 2. Appuie sur « Envoyer », choisis Outlook ou Mail. 3. Colle l'adresse dans « À » : le message et ${files.length>1?"les PDF sont":files.length?"le PDF est":"tout est"} déjà dedans.</p>`
+        :`<p class="hint">Appuie sur « Envoyer », choisis Mail ou Outlook : le message et ${files.length>1?"les PDF sont":files.length?"le PDF est":"tout est"} déjà dedans.</p>`}
       <button class="btn" type="button" data-s>Envoyer</button><button class="btn soft" type="button" data-c>Fermer</button></div>`;
     document.body.appendChild(m);
     m.querySelector("[data-c]").onclick=()=>m.remove();
+    const cp=m.querySelector("[data-cp]");
+    if(cp)cp.onclick=async()=>{const ok=await copier(r.to);cp.textContent=ok?"✓ Copiée":"Copier";cp.classList.toggle("ok",ok);toast(ok?"Adresse copiée : colle-la dans « À »":"Copie impossible : appuie longuement sur l'adresse")};
     m.querySelector("[data-s]").onclick=()=>{if(r.to&&navigator.clipboard)navigator.clipboard.writeText(r.to).catch(()=>{});
       navigator.share(Object.assign({title:obj,text:txt},files.length?{files}:{})).then(()=>{noter();m.remove()}).catch(e=>{if(e.name!=="AbortError")toast("Le partage n'a pas marché, réessaie")})};
     return;
