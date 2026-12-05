@@ -180,7 +180,10 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .dline input,.dline select{height:50px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 10px;width:100%;min-width:0;font-size:16px;color:var(--fg)}
 .dline .in{position:relative}.dline .in input{padding-right:24px}.dline .in span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--muted);text-transform:none}
 .dline .x{flex:none;width:50px;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:22px;line-height:1}
-.dline .tot{font-size:14px;color:var(--muted);text-align:right;font-weight:600}.dline .tot b{color:var(--fg)}
+.dline .tot{font-size:14px;color:var(--muted);text-align:right;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}.dline .tot b{color:var(--fg)}
+.dline .tot label.off{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--fg);cursor:pointer;min-height:44px}
+.dline .tot label.off input{width:22px;height:22px;min-width:22px;padding:0;accent-color:#f2a516}
+.devis .offert{color:#9a6a00}.devis td s{color:#9b927f}
 .qadd{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .qadd .btn{height:auto;min-height:46px;font-size:14px;padding:6px 8px;line-height:1.2}
 /* ===== Page devis (A4) : sobre et classique, logo et couleurs Double B ===== */
@@ -922,14 +925,14 @@ const n2=v=>{const x=parseFloat(String(v??"").replace(/\s|€/g,"").replace(",",
 const eurD=v=>new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}).format(v)+" €";
 const dateFR=s=>{if(!s)return "";const [y,m,d]=s.split("-");return `${d}/${m}/${y}`};
 function devisTotals(){let ttc=0;const tva={10:0,20:0,5.5:0};
-  DEVIS.lignes.forEach(l=>{const t=n2(l.q)*n2(l.pu);ttc+=t;const r=+l.tva||10;tva[r]=(tva[r]||0)+(t-t/(1+r/100))});
+  DEVIS.lignes.forEach(l=>{if(l.off)return;const t=n2(l.q)*n2(l.pu);ttc+=t;const r=+l.tva||10;tva[r]=(tva[r]||0)+(t-t/(1+r/100))});
   const tv=Object.values(tva).reduce((a,b)=>a+b,0);return {ttc,ht:ttc-tv,tva}}
 function devisPage(dv){
   const t=devisTotals();const ac=t.ttc*n2(dv.acompte)/100;
   let cond=dv.cond||(dv.acOn?COND_DEF:COND_DEF.replace(" et d'un acompte de {a} % du montant TTC",""));
   if(!dv.cond&&window.MOPT&&MOPT.conf!=="signe")cond=cond.replace("du devis signé",MOPT.conf==="ecrit"?"de votre accord écrit (réponse par mail)":"du devis signé ou de votre accord écrit par mail");
   cond=cond.replace("{v}",n2(dv.valid)||30).replace("{a}",n2(dv.acompte)||30);
-  const rows=dv.lignes.length?dv.lignes.map(l=>`<tr><td>${esc(l.d||"—")}</td><td>${esc(String(l.q||""))}</td><td>${n2(l.pu)?eurD(n2(l.pu)):""}</td><td>${esc(String(l.tva||10)).replace(".",",")} %</td><td><b>${eurD(n2(l.q)*n2(l.pu))}</b></td></tr>`).join("")
+  const rows=dv.lignes.length?dv.lignes.map(l=>`<tr><td>${esc(l.d||"—")}</td><td>${esc(String(l.q||""))}</td><td>${n2(l.pu)?(l.off?`<s>${eurD(n2(l.pu))}</s>`:eurD(n2(l.pu))):""}</td><td>${esc(String(l.tva||10)).replace(".",",")} %</td><td>${l.off?`<b class="offert">Offert</b>`:`<b>${eurD(n2(l.q)*n2(l.pu))}</b>`}</td></tr>`).join("")
     :`<tr><td colspan="5" class="vide">Ajoute des lignes : menu, forfait apéritif, boissons…</td></tr>`;
   const tvaRows=Object.entries(t.tva).filter(([,v])=>v>0.004).map(([r,v])=>`<tr><td>TVA ${String(r).replace(".",",")} %</td><td>${eurD(v)}</td></tr>`).join("");
   return `<div class="page devis" id="thePage"><div class="content">
@@ -957,7 +960,7 @@ function linesUI(){
       <label><span class="t">Prix TTC</span><div class="in"><input data-k="pu" inputmode="decimal" value="${esc(String(l.pu??"").replace(".",","))}" placeholder="0,00"><span>€</span></div></label>
       <label><span class="t">TVA</span><select data-k="tva"><option value="10"${+l.tva===10?" selected":""}>10 %</option><option value="20"${+l.tva===20?" selected":""}>20 %</option><option value="5.5"${+l.tva===5.5?" selected":""}>5,5 %</option></select></label>
     </div>
-    <div class="tot">Total ligne : <b data-lt="${i}">${eurD(n2(l.q)*n2(l.pu))}</b></div></div>`).join("")||`<p class="hint">Aucune ligne pour l'instant : utilise les boutons ci-dessous.</p>`;
+    <div class="tot"><label class="off"><input type="checkbox" data-off="${i}"${l.off?" checked":""}> Offert</label><span>Total ligne : <b data-lt="${i}">${l.off?"Offert":eurD(n2(l.q)*n2(l.pu))}</b></span></div></div>`).join("")||`<p class="hint">Aucune ligne pour l'instant : utilise les boutons ci-dessous.</p>`;
   requestAnimationFrame(growAll);
 }
 function growAll(){document.querySelectorAll("#dLignes textarea").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"})}
@@ -969,8 +972,11 @@ function fillDevisForm(){
 }
 const DMAP={dNum:"num",dDate:"date",dClient:"client",dAdr:"adr",dObjet:"objet",dJour:"jour",dPers:"pers",dAcompte:"acompte",dValid:"valid",dCond:"cond"};
 Object.keys(DMAP).forEach(id=>$("#"+id).addEventListener("input",()=>{DEVIS[DMAP[id]]=$("#"+id).value;saveDevis();clearTimeout(saveDevis.t);saveDevis.t=setTimeout(()=>{if(TAB==="devis")show()},250)}));
-$("#dLignes").addEventListener("input",e=>{const r=e.target.closest("[data-li]");if(!r)return;if(e.target.tagName==="TEXTAREA"){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+2+"px"}const i=+r.dataset.li,l=DEVIS.lignes[i];l[e.target.dataset.k]=e.target.value;if(l.auto){l.man=l.auto;delete l.auto}/* retouchée à la main : on n'y touche plus */const lt=r.querySelector(`[data-lt="${i}"]`);if(lt)lt.textContent=eurD(n2(l.q)*n2(l.pu));saveDevis();clearTimeout(saveDevis.t);saveDevis.t=setTimeout(()=>show(),250)});
-$("#dLignes").addEventListener("change",e=>{const r=e.target.closest("[data-li]");if(!r||e.target.tagName!=="SELECT")return;DEVIS.lignes[+r.dataset.li].tva=e.target.value;saveDevis();show()});
+$("#dLignes").addEventListener("input",e=>{const r=e.target.closest("[data-li]");if(!r)return;if(e.target.tagName==="TEXTAREA"){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+2+"px"}const i=+r.dataset.li,l=DEVIS.lignes[i];l[e.target.dataset.k]=e.target.value;if(l.auto){l.man=l.auto;delete l.auto}/* retouchée à la main : on n'y touche plus */const lt=r.querySelector(`[data-lt="${i}"]`);if(lt)lt.textContent=l.off?"Offert":eurD(n2(l.q)*n2(l.pu));saveDevis();clearTimeout(saveDevis.t);saveDevis.t=setTimeout(()=>show(),250)});
+$("#dLignes").addEventListener("change",e=>{const r=e.target.closest("[data-li]");if(!r)return;
+  if(e.target.dataset.off!=null){const i=+r.dataset.li,l=DEVIS.lignes[i];l.off=e.target.checked;if(l.auto){l.man=l.auto;delete l.auto}   // ligne offerte : gardée telle quelle, comptée 0 €
+    const lt=r.querySelector(`[data-lt="${i}"]`);if(lt)lt.textContent=l.off?"Offert":eurD(n2(l.q)*n2(l.pu));saveDevis();show();return}
+  if(e.target.tagName!=="SELECT")return;DEVIS.lignes[+r.dataset.li].tva=e.target.value;saveDevis();show()});
 $("#dLignes").addEventListener("click",e=>{const x=e.target.closest("[data-lx]");if(!x)return;const l=DEVIS.lignes[+x.dataset.lx],k=l&&(l.auto||l.man);
   if(k==="aper")DEVIS.aper="";else if(k){DEVIS.noAuto=DEVIS.noAuto||{};DEVIS.noAuto[k]=1}   // supprimée : elle ne revient pas toute seule
   DEVIS.lignes.splice(+x.dataset.lx,1);saveDevis();linesUI();if(typeof devisUI==="function")devisUI();show()});
