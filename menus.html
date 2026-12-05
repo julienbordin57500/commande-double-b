@@ -437,6 +437,8 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
           <label><input type="checkbox" id="sMenu" checked> Le menu</label>
           <label><input type="checkbox" id="sDevis"> Le devis</label>
           <label><input type="checkbox" id="sForf"> Forfaits apéritifs</label></div></div>
+        <div class="field"><span class="lbl">Style du message</span><div class="seg" id="sTon" role="group" aria-label="Style du message"><button type="button" data-v="classique">Classique</button><button type="button" data-v="chaleureux">Chaleureux</button><button type="button" data-v="court">Court</button></div></div>
+        <div class="field" id="sConfF"><span class="lbl">Pour confirmer, le client…</span><div class="seg" id="sConf" role="group" aria-label="Façon de confirmer"><button type="button" data-v="signe">Renvoie le devis signé</button><button type="button" data-v="ecrit">Répond au mail</button><button type="button" data-v="deux">L'un ou l'autre</button></div></div>
         <div class="field"><label for="sObj">Objet</label><input id="sObj" maxlength="120"></div>
         <div class="field"><label for="sTxt">Message</label><textarea id="sTxt" spellcheck="true" lang="fr" style="min-height:300px;font-size:15px"></textarea></div>
         <div class="dz-links"><button class="lnk" type="button" id="sRe" hidden>↺ Réécrire le message</button><button class="lnk" type="button" id="sCopy">Copier le message</button></div>
@@ -924,7 +926,9 @@ function devisTotals(){let ttc=0;const tva={10:0,20:0,5.5:0};
   const tv=Object.values(tva).reduce((a,b)=>a+b,0);return {ttc,ht:ttc-tv,tva}}
 function devisPage(dv){
   const t=devisTotals();const ac=t.ttc*n2(dv.acompte)/100;
-  const cond=(dv.cond||(dv.acOn?COND_DEF:COND_DEF.replace(" et d'un acompte de {a} % du montant TTC",""))).replace("{v}",n2(dv.valid)||30).replace("{a}",n2(dv.acompte)||30);
+  let cond=dv.cond||(dv.acOn?COND_DEF:COND_DEF.replace(" et d'un acompte de {a} % du montant TTC",""));
+  if(!dv.cond&&window.MOPT&&MOPT.conf!=="signe")cond=cond.replace("du devis signé",MOPT.conf==="ecrit"?"de votre accord écrit (réponse par mail)":"du devis signé ou de votre accord écrit par mail");
+  cond=cond.replace("{v}",n2(dv.valid)||30).replace("{a}",n2(dv.acompte)||30);
   const rows=dv.lignes.length?dv.lignes.map(l=>`<tr><td>${esc(l.d||"—")}</td><td>${esc(String(l.q||""))}</td><td>${n2(l.pu)?eurD(n2(l.pu)):""}</td><td>${esc(String(l.tva||10)).replace(".",",")} %</td><td><b>${eurD(n2(l.q)*n2(l.pu))}</b></td></tr>`).join("")
     :`<tr><td colspan="5" class="vide">Ajoute des lignes : menu, forfait apéritif, boissons…</td></tr>`;
   const tvaRows=Object.entries(t.tva).filter(([,v])=>v>0.004).map(([r,v])=>`<tr><td>TVA ${String(r).replace(".",",")} %</td><td>${eurD(v)}</td></tr>`).join("");
@@ -1043,20 +1047,42 @@ const apero=()=>(MENU&&MENU.formule||FORM)==="apero";
 const aperoTitre=()=>CLI.serv==="midi"?"Apéritif déjeunatoire":"Apéritif dînatoire";
 const quoi=()=>apero()?aperoTitre().toLowerCase():traiteur()?"prestation traiteur":"repas";   // « votre … »
 function mailObjet(s){return `Votre ${quoi()}${s.jour?" du "+jourTxt(s.jour):""}${traiteur()?" – Double B":" au Double B"}`}
+/* Style du mail (Classique / Chaleureux / Court) et façon de confirmer (devis signé / réponse au mail / les deux) : choix gardés sur le téléphone */
+var MOPT=Object.assign({ton:"classique",conf:"deux"},store.get("menus2b-mailopts")||{});
+function confTxt(){const A=DEVIS.acOn?(n2(DEVIS.acompte)||30):0,c=MOPT.conf;
+  if(c==="signe")return `Pour confirmer la réservation, il vous suffit de nous retourner le devis signé${A?`, accompagné d'un acompte de ${A} %`:""}.`;
+  const ac=A?` La réservation sera définitive à réception d'un acompte de ${A} %.`:"";
+  if(c==="ecrit")return `Pour confirmer la réservation, il vous suffit de répondre à ce mail en nous indiquant que vous acceptez le devis.${ac}`;
+  return `Pour confirmer la réservation, il vous suffit de nous retourner le devis signé, ou tout simplement de répondre à ce mail en nous indiquant que vous l'acceptez.${ac}`}
 function mailTexte(s){
+  const T=MOPT.ton,court=T==="court",chaud=T==="chaleureux";
   const quand=[s.jour?"du "+jourTxt(s.jour):"",s.serv==="soir"?"au soir":s.serv==="midi"?"midi":""].filter(Boolean).join(" ");
   const prix=priceNum(MENU.prix),pers=n2(s.pers),f=s.menu?MENU.formule:"",bo=s.boiss==="hors"?", hors boissons":s.boiss==="comp"?", boissons comprises":"";
-  const L=[`Bonjour${s.nom?" "+s.nom:""},`,
-    traiteur()?`Merci beaucoup pour votre demande, nous serons ravis de préparer votre ${quoi()}${quand?" "+quand:""}${apero()?" en prestation traiteur":""}.`
-      :`Merci beaucoup pour votre demande, nous serons ravis de vous accueillir au Double B pour votre ${quoi()}${quand?" "+quand:""}.`];
-  if(s.menu)L.push(`Vous trouverez en pièce jointe notre proposition ${apero()?"d'"+aperoTitre().toLowerCase():"de menu"}${prix?`, au prix de ${prix} € par personne${bo}`:""}.`);
-  if(s.devis){const t=devisTotals();L.push(`${s.menu?"Vous trouverez également":"Vous trouverez en pièce jointe"} notre devis n° ${DEVIS.num}${t.ttc?`, d'un montant de ${eurD(t.ttc)} TTC`:""}. Pour confirmer la réservation, il vous suffit de nous le retourner signé${DEVIS.acOn?`, accompagné d'un acompte de ${n2(DEVIS.acompte)||30} %`:""}.`)}
-  if(s.forf)L.push("Je vous joins aussi nos forfaits apéritifs, si vous souhaitez ajouter un apéritif.");
+  const q=quand?" "+quand:"",prop=apero()?"d'"+aperoTitre().toLowerCase():"de menu";
+  const L=[`Bonjour${s.nom?" "+s.nom:""},`];
+  if(court)L.push(`Merci pour votre demande pour votre ${quoi()}${q}.`);
+  else if(chaud)L.push(traiteur()?`Un grand merci pour votre demande ! Toute l'équipe du Double B sera ravie de préparer votre ${quoi()}${q}${apero()?" en prestation traiteur":""}.`
+      :`Un grand merci pour votre demande ! Toute l'équipe du Double B sera ravie de vous accueillir pour votre ${quoi()}${q}.`);
+  else L.push(traiteur()?`Merci beaucoup pour votre demande, nous serons ravis de préparer votre ${quoi()}${q}${apero()?" en prestation traiteur":""}.`
+      :`Merci beaucoup pour votre demande, nous serons ravis de vous accueillir au Double B pour votre ${quoi()}${q}.`);
+  if(s.menu)L.push(court?`Ci-joint notre proposition ${prop}${prix?` : ${prix} € par personne${bo}`:""}.`
+    :chaud?`Vous trouverez en pièce jointe la proposition ${prop} que nous avons préparée pour vous${prix?`, au prix de ${prix} € par personne${bo}`:""}.`
+    :`Vous trouverez en pièce jointe notre proposition ${prop}${prix?`, au prix de ${prix} € par personne${bo}`:""}.`);
+  if(s.devis){const t=devisTotals();
+    L.push((court?`${s.menu?"Ci-joint également":"Ci-joint"} notre devis n° ${DEVIS.num}${t.ttc?` (${eurD(t.ttc)} TTC)`:""}.`
+      :`${s.menu?"Vous trouverez également":"Vous trouverez en pièce jointe"} notre devis n° ${DEVIS.num}${t.ttc?`, d'un montant de ${eurD(t.ttc)} TTC`:""}.`)+" "+confTxt())}
+  if(s.forf)L.push(court?"Ci-joint aussi nos forfaits apéritifs.":chaud?"Je vous joins aussi nos forfaits apéritifs, si l'envie vous prend de commencer par un petit apéritif.":"Je vous joins aussi nos forfaits apéritifs, si vous souhaitez ajouter un apéritif.");
   const gp=pers?`votre groupe de ${pers} personnes`:"votre groupe";
-  if(f==="unique")L.push(`Pour que tout se passe au mieux pour ${gp}, nous servons un menu unique à toute la table : je vous laisse choisir ensemble ${choixTxt()} parmi les propositions, et ce même menu sera servi à chacun de vos convives.`);
-  if(f==="choix")L.push(`Chaque convive pourra choisir ${choixTxt()} parmi les propositions : il vous suffira de me transmettre les choix de chacun quelques jours avant.`);
-  L.push((f==="unique"?"Il vous suffit de me répondre avec vos choix, et je m'occupe du reste. ":"")+"N'hésitez pas à me signaler une allergie ou un régime particulier, nous adapterons avec plaisir.");
-  L.push(traiteur()?"Au plaisir de vous régaler,":"Au plaisir de vous recevoir,",signe());
+  if(court){
+    if(f==="unique")L.push(`Menu unique pour toute la table : merci de me transmettre le menu que vous aurez choisi ensemble (${choixTxt()} parmi les propositions).`);
+    if(f==="choix")L.push(`Chaque convive choisit ${choixTxt()} parmi les propositions : merci de me transmettre les choix quelques jours avant.`);
+    L.push("Allergie ou régime particulier : n'hésitez pas à me le signaler.","Bien cordialement,",signe());
+  }else{
+    if(f==="unique")L.push(`Pour que tout se passe au mieux pour ${gp}, nous servons un menu unique à toute la table : je vous laisse choisir ensemble ${choixTxt()} parmi les propositions, et ce même menu sera servi à chacun de vos convives.`);
+    if(f==="choix")L.push(`Chaque convive pourra choisir ${choixTxt()} parmi les propositions : il vous suffira de me transmettre les choix de chacun quelques jours avant.`);
+    L.push((f==="unique"?"Il vous suffit de me répondre avec vos choix, et je m'occupe du reste. ":"")+(chaud?"Et bien sûr, n'hésitez pas à me signaler une allergie ou un régime particulier : nous adapterons avec plaisir. Je reste disponible pour toute question ou pour ajuster la proposition à vos envies.":"N'hésitez pas à me signaler une allergie ou un régime particulier, nous adapterons avec plaisir."));
+    L.push(traiteur()?(chaud?"Au plaisir de vous régaler très bientôt,":"Au plaisir de vous régaler,"):(chaud?"Au plaisir de vous recevoir très bientôt,":"Au plaisir de vous recevoir,"),signe());
+  }
   return L.join("\n\n");
 }
 async function pdfOf(which){const old=TAB,hd=$("#preview").hidden;$("#preview").hidden=false;TAB=which;page();
@@ -1171,7 +1197,11 @@ $("#dAper").onclick=e=>{const b=e.target.closest("button");if(!b)return;DEVIS.ap
 /* 4. Envoyer */
 function sendState(){return {to:$("#sTo").value.trim(),nom:CLI.nom,jour:CLI.jour,pers:CLI.pers,serv:CLI.serv,boiss:CLI.boiss,
   menu:$("#sMenu").checked,devis:$("#sDevis").checked,forf:$("#sForf").checked}}
-function redoMail(){const s=sendState();$("#sObj").value=mailObjet(s);if(!SEDIT)$("#sTxt").value=mailTexte(s)}
+function redoMail(){const s=sendState();$("#sObj").value=mailObjet(s);if(!SEDIT)$("#sTxt").value=mailTexte(s);
+  $("#sConfF").hidden=!s.devis;
+  for(const [id,k] of [["#sTon","ton"],["#sConf","conf"]])$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===MOPT[k])))}
+for(const [id,k] of [["#sTon","ton"],["#sConf","conf"]])$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  MOPT[k]=b.dataset.v;store.set("menus2b-mailopts",MOPT);SEDIT=false;$("#sRe").hidden=true;redoMail()};   // un choix réécrit le message
 function sendUI(){if(!$("#sTo").value)$("#sTo").value=CLI.mail||"";
   $("#sMenu").checked=!menuVide();$("#sMenu").disabled=menuVide();$("#sDevis").checked=avecDevis();$("#sDevis").disabled=!avecDevis();
   redoMail();statUI()}
