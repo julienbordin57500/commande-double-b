@@ -329,6 +329,25 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
 .dz-menu .btn{justify-content:flex-start}
 .pvsw{margin-bottom:8px}
 #panel-client,#panel-menu,#panel-devis,#panel-send{animation:dzIn .25s ease-out}
+/* Factures (2026-12-05) */
+.home-in{display:flex;flex-direction:column;gap:12px}
+.dz-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--sunken);border:1px solid var(--line);border-radius:16px}
+.dz-tabs button{height:46px;border:0;border-radius:12px;background:transparent;font-family:var(--display);font-weight:700;font-size:16px;color:var(--muted)}
+.dz-tabs button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.fz-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fz-sum>div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fz-sum small{color:var(--muted);font-weight:600;font-size:13px}
+.fz-sum b{font-family:var(--display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.fz-sum span{color:var(--muted);font-size:12.5px;font-weight:600}.fz-sum em{font-style:normal;color:#b23c17}
+.fz-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--sunken)}
+.fz-card .dz-pill{align-self:flex-start;margin:0}
+.fz-card>div{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}.fz-card>div span{color:var(--muted);font-weight:600}.fz-card>div b{text-align:right;font-variant-numeric:tabular-nums}
+.fz-acts{display:flex;flex-direction:column;gap:8px}
+#fNext{grid-template-columns:1fr}
+#fac .dz-top{margin-top:14px}
+.devis .tot tr.tt td{font-weight:700;border-top:1px solid #eee7d8;padding-top:calc(7px * min(var(--sp),1.8))}
+.facture .paid{align-self:flex-end;border:2px solid #1e7a43;color:#1e7a43;border-radius:10px;padding:6px 14px;font-weight:700;font-size:calc(13px * var(--fs));transform:rotate(-2deg)}
+.facture .foot{margin-top:auto}
 @keyframes dzIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){#panel-client,#panel-menu,#panel-devis,#panel-send{animation:none}}
 </style>
@@ -342,6 +361,8 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
 
   <!-- Accueil : les dossiers -->
   <section id="home" class="home">
+    <div class="dz-tabs" id="hTabs" role="group" aria-label="Rubrique"><button type="button" data-t="dos" aria-pressed="true">Dossiers clients</button><button type="button" data-t="fac" aria-pressed="false">Factures</button></div>
+    <div class="home-in" id="hDos">
     <button type="button" class="dz-new" id="hNew"><span class="plus" aria-hidden="true">＋</span><span><b>Nouveau dossier client</b><small>Repas, privatisation ou traiteur</small></span></button>
     <div class="dz-filt" role="group" aria-label="Filtrer">
       <button type="button" data-f="cours" aria-pressed="true">En cours</button>
@@ -349,6 +370,28 @@ details.more summary em{font-style:normal;color:var(--muted);font-weight:600}
     </div>
     <div class="dz-list" id="hList"><span class="sk big"></span><span class="sk"></span><span class="sk"></span></div>
     <button type="button" class="dz-set" id="hSet"><span aria-hidden="true">⚙︎</span> Réglages : forfaits apéritifs</button>
+    </div>
+    <div class="home-in" id="hFac" hidden>
+      <div class="fz-sum" id="fSum"></div>
+      <button type="button" class="dz-new" id="fNew"><span class="plus" aria-hidden="true">＋</span><span><b>Nouvelle facture</b><small>Sans dossier : client de passage, extra…</small></span></button>
+      <div class="dz-filt" id="fFilt" role="group" aria-label="Filtrer"><button type="button" data-f="due" aria-pressed="true">À encaisser</button><button type="button" data-f="all" aria-pressed="false">Toutes</button></div>
+      <div class="dz-list" id="fList"></div>
+      <button type="button" class="dz-set" id="fBankB"><span aria-hidden="true">⚙︎</span> Coordonnées bancaires sur les factures</button>
+    </div>
+  </section>
+
+  <!-- Une facture ou un avoir -->
+  <section id="fac" hidden>
+    <div class="dz-top">
+      <button type="button" class="dz-back" id="fBack" aria-label="Retour aux factures">‹</button>
+      <div class="dz-name"><b id="fName">Facture</b><small id="fInfo"></small></div>
+      <button type="button" class="dz-more" id="fMore" aria-label="Plus d'actions">⋯</button>
+    </div>
+    <div class="grid">
+      <section class="panel" id="fPanel"></section>
+      <section class="preview"><div class="stage" id="fStage"><div class="scaler" id="fScaler"></div></div><div class="pvbar"><p class="editnote">Aperçu au format A4.</p></div></section>
+    </div>
+    <div class="dz-next" id="fNext"><button class="btn" type="button" id="fGo">Valider la facture</button></div>
   </section>
 
   <!-- Un dossier -->
@@ -856,8 +899,8 @@ function page(){
   fit();scale();
 }
 function show(){page();if(TAB==="menu")secsUI();undoUI()}
-function fit(){ // la plus grande taille de texte qui tienne sur la page
-  const page=$("#thePage");if(!page)return;const content=page.querySelector(".content");
+function fit(pg){ // la plus grande taille de texte qui tienne sur la page
+  const page=pg||$("#thePage");if(!page)return;const content=page.querySelector(".content");
   if(page.classList.contains("forf"))return;
   if(page.classList.contains("devis")){ // devis : on remplit la feuille (texte un peu plus grand, puis plus d'air), ou on resserre s'il y a beaucoup de lignes
     const over=()=>content.scrollHeight>content.clientHeight+1;
@@ -929,8 +972,8 @@ let DEVIS=store.get("menus2b-devis")||blankDevis();
 const n2=v=>{const x=parseFloat(String(v??"").replace(/\s|€/g,"").replace(",","."));return isNaN(x)?0:x};
 const eurD=v=>new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}).format(v)+" €";
 const dateFR=s=>{if(!s)return "";const [y,m,d]=s.split("-");return `${d}/${m}/${y}`};
-function devisTotals(){let ttc=0;const tva={10:0,20:0,5.5:0};
-  DEVIS.lignes.forEach(l=>{if(l.off)return;const t=n2(l.q)*n2(l.pu);ttc+=t;const r=+l.tva||10;tva[r]=(tva[r]||0)+(t-t/(1+r/100))});
+function devisTotals(ls){let ttc=0;const tva={10:0,20:0,5.5:0};
+  (ls||DEVIS.lignes).forEach(l=>{if(l.off)return;const t=n2(l.q)*n2(l.pu);ttc+=t;const r=+l.tva||10;tva[r]=(tva[r]||0)+(t-t/(1+r/100))});
   const tv=Object.values(tva).reduce((a,b)=>a+b,0);return {ttc,ht:ttc-tv,tva}}
 function devisPage(dv){
   const t=devisTotals();const ac=t.ttc*n2(dv.acompte)/100;
@@ -1001,10 +1044,10 @@ function prefillFromEvent(){let p=null;try{p=JSON.parse(localStorage.getItem("de
   if(!p)return false;CUR.devis=null;DEVIS=blankDevis();Object.assign(DEVIS,{evt:p.evt||"",client:p.client||"",adr:p.adr||"",objet:p.objet||"",jour:p.jour||"",pers:p.pers??""});saveDevis();return true}
 
 /* ---------- Export PDF / image ---------- */
-async function capture(){
+async function capture(src){
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
-  const src=$("#thePage");const holder=document.createElement("div");
+  src=src||$("#thePage");const holder=document.createElement("div");
   holder.style.cssText="position:fixed;left:-10000px;top:0;width:794px;height:1123px";
   const clone=src.cloneNode(true);clone.querySelectorAll("[contenteditable]").forEach(n=>n.removeAttribute("contenteditable"));
   holder.appendChild(clone);document.body.appendChild(holder);
@@ -1162,10 +1205,10 @@ function headUI(){$("#dName").textContent=CLI.nom||CLI.mail||"Nouveau dossier";
   document.querySelectorAll("#steps [data-step]").forEach((b,i)=>{const cur=b.dataset.step===STEP,done=STEPS.indexOf(STEP)>i;
     b.setAttribute("aria-current",cur?"step":"false");b.classList.toggle("done",done);b.querySelector("i").textContent=done?"✓":String(i+1)})}
 function go(step){
-  STEP=step;$("#home").hidden=step!=="home";document.querySelector("header.top").hidden=step!=="home";$("#dos").hidden=step==="home";
+  STEP=step;$("#fac").hidden=true;$("#home").hidden=step!=="home";document.querySelector("header.top").hidden=step!=="home";$("#dos").hidden=step==="home";
   for(const k of ["client","menu","devis","send"])$("#panel-"+k).hidden=k!==step;$("#panel-forfaits").hidden=step!=="reglages";
   $("#steps").hidden=step==="reglages";$("#next").hidden=step==="reglages";$("#dMore").hidden=step==="reglages";
-  if(step==="home"){loadHome();scrollTo(0,0);return}
+  if(step==="home"){loadHome();setTab(HTAB);scrollTo(0,0);return}
   if(step==="reglages"){$("#dName").textContent="Réglages";$("#dInfo").textContent="Forfaits apéritifs";TAB="forfaits";$("#preview").hidden=false;$("#pvSw").hidden=true;$("#editnote").textContent="Aperçu au format A4.";show();scrollTo(0,0);return}
   syncAuto();
   if(step==="devis"){syncLignes();fillDevisForm();devisUI()}
@@ -1220,7 +1263,8 @@ const jj=s=>{const d=new Date(s);return isNaN(d)?"":d.toLocaleDateString("fr-FR"
 function statUI(){const el=$("#sStat");
   if(STATUT==="brouillon"){el.hidden=true;return}el.hidden=false;
   el.innerHTML=STATUT==="envoye"?`<span>✉️ Envoyé${ENVOYE?" le "+esc(jj(ENVOYE)):""}. La réponse ?</span><div class="r"><button class="btn soft" type="button" data-st="accepte">✅ Accepté</button><button class="btn soft" type="button" data-st="refuse">Refusé</button></div>`
-    :STATUT==="accepte"?`<span>✅ Accepté par le client</span>`:`<span>Refusé par le client</span>`}
+    :STATUT==="accepte"?`<span>✅ Accepté par le client</span><button class="btn" type="button" data-fac>🧾 Faire la facture</button>`:`<span>Refusé par le client</span>`}
+$("#sStat").addEventListener("click",e=>{if(e.target.closest("[data-fac]"))factureDuDossier()});
 $("#sStat").addEventListener("click",async e=>{const b=e.target.closest("[data-st]");if(!b||!CUR)return;
   try{await rpc("proposition_suivi",{p_id:CUR,p_action:b.dataset.st});STATUT=b.dataset.st;statUI();toast("Noté")}catch{toast("Pas de connexion : réessaie")}});
 $("#panel-send").addEventListener("input",e=>{if(e.target.id==="sTxt"){SEDIT=true;$("#sRe").hidden=false}});
@@ -1230,6 +1274,29 @@ $("#sCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#sTxt")
 // copie dans le presse-papier, avec un repli pour les vieux navigateurs (doit partir d'un toucher)
 async function copier(t){try{await navigator.clipboard.writeText(t);return true}catch{}
   try{const i=document.createElement("textarea");i.value=t;i.setAttribute("readonly","");i.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(i);i.select();i.setSelectionRange(0,t.length);const ok=document.execCommand("copy");i.remove();return ok}catch{return false}}
+// Fenêtre d'envoi commune (dossier et facture) : téléphone = feuille de partage (texte + PDF) avec l'adresse à copier ; ordinateur = PDF téléchargés + mailto
+function shareMail(to,obj,txt,files,noter){
+  const tel=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+  if(tel&&navigator.canShare&&(!files.length||navigator.canShare({files}))){
+    // le téléphone demande un nouveau toucher après la préparation des PDF
+    const m=document.createElement("div");m.className="modal";
+    m.innerHTML=`<div class="box"><h3 style="margin:0;font-family:var(--display)">✉️ Tout est prêt</h3>
+      ${to?`<div class="cpy"><span>${esc(to)}</span><button class="btn soft" type="button" data-cp>Copier</button></div>
+      <p class="hint" style="margin:0">1. Copie l'adresse. 2. Appuie sur « Envoyer », choisis Outlook ou Mail. 3. Colle l'adresse dans « À » : le message et ${files.length>1?"les PDF sont":files.length?"le PDF est":"tout est"} déjà dedans.</p>`
+        :`<p class="hint">Appuie sur « Envoyer », choisis Mail ou Outlook : le message et ${files.length>1?"les PDF sont":files.length?"le PDF est":"tout est"} déjà dedans.</p>`}
+      <button class="btn" type="button" data-s>Envoyer</button><button class="btn soft" type="button" data-c>Fermer</button></div>`;
+    document.body.appendChild(m);
+    m.querySelector("[data-c]").onclick=()=>m.remove();
+    const cp=m.querySelector("[data-cp]");
+    if(cp)cp.onclick=async()=>{const ok=await copier(to);cp.textContent=ok?"✓ Copiée":"Copier";cp.classList.toggle("ok",ok);toast(ok?"Adresse copiée : colle-la dans « À »":"Copie impossible : appuie longuement sur l'adresse")};
+    m.querySelector("[data-s]").onclick=()=>{if(to&&navigator.clipboard)navigator.clipboard.writeText(to).catch(()=>{});
+      navigator.share(Object.assign({title:obj,text:txt},files.length?{files}:{})).then(()=>{noter();m.remove()}).catch(e=>{if(e.name!=="AbortError")toast("Le partage n'a pas marché, réessaie")})};
+    return;
+  }
+  noter();files.forEach(f=>saveLink(f,f.name));
+  location.href=`mailto:${encodeURIComponent(to).replace("%40","@")}?subject=${encodeURIComponent(obj)}&body=${encodeURIComponent(txt)}`;
+  toast(files.length?"Mail ouvert : joins le PDF qui vient d'être téléchargé":"Mail ouvert");
+}
 async function doSend(){
   const r=sendState(),obj=$("#sObj").value.trim(),txt=$("#sTxt").value;
   if(r.to&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(r.to)){toast("L'adresse mail semble incomplète");$("#sTo").focus();return}
@@ -1242,26 +1309,7 @@ async function doSend(){
   btn.disabled=false;btn.textContent=NEXT.send;
   const noter=()=>{flushSaves().then(()=>{if(!CUR)return;rpc("proposition_suivi",{p_id:CUR,p_action:"envoye",p_contact:r.to}).then(()=>{STATUT="envoye";ENVOYE=new Date().toISOString();statUI()}).catch(()=>{})})};
   saveNow();
-  const tel=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
-  if(tel&&navigator.canShare&&(!files.length||navigator.canShare({files}))){
-    // le téléphone demande un nouveau toucher après la préparation des PDF
-    const m=document.createElement("div");m.className="modal";
-    m.innerHTML=`<div class="box"><h3 style="margin:0;font-family:var(--display)">✉️ Tout est prêt</h3>
-      ${r.to?`<div class="cpy"><span>${esc(r.to)}</span><button class="btn soft" type="button" data-cp>Copier</button></div>
-      <p class="hint" style="margin:0">1. Copie l'adresse. 2. Appuie sur « Envoyer », choisis Outlook ou Mail. 3. Colle l'adresse dans « À » : le message et ${files.length>1?"les PDF sont":files.length?"le PDF est":"tout est"} déjà dedans.</p>`
-        :`<p class="hint">Appuie sur « Envoyer », choisis Mail ou Outlook : le message et ${files.length>1?"les PDF sont":files.length?"le PDF est":"tout est"} déjà dedans.</p>`}
-      <button class="btn" type="button" data-s>Envoyer</button><button class="btn soft" type="button" data-c>Fermer</button></div>`;
-    document.body.appendChild(m);
-    m.querySelector("[data-c]").onclick=()=>m.remove();
-    const cp=m.querySelector("[data-cp]");
-    if(cp)cp.onclick=async()=>{const ok=await copier(r.to);cp.textContent=ok?"✓ Copiée":"Copier";cp.classList.toggle("ok",ok);toast(ok?"Adresse copiée : colle-la dans « À »":"Copie impossible : appuie longuement sur l'adresse")};
-    m.querySelector("[data-s]").onclick=()=>{if(r.to&&navigator.clipboard)navigator.clipboard.writeText(r.to).catch(()=>{});
-      navigator.share(Object.assign({title:obj,text:txt},files.length?{files}:{})).then(()=>{noter();m.remove()}).catch(e=>{if(e.name!=="AbortError")toast("Le partage n'a pas marché, réessaie")})};
-    return;
-  }
-  noter();files.forEach(f=>saveLink(f,f.name));
-  location.href=`mailto:${encodeURIComponent(r.to).replace("%40","@")}?subject=${encodeURIComponent(obj)}&body=${encodeURIComponent(txt)}`;
-  toast(files.length?"Mail ouvert : joins le PDF qui vient d'être téléchargé":"Mail ouvert");
+  shareMail(r.to,obj,txt,files,noter);
 }
 
 /* Aperçu de l'étape Envoyer : menu ou devis */
@@ -1318,6 +1366,7 @@ $("#dMore").onclick=()=>{
     <button class="btn soft" type="button" data-a="dup">⧉ Dupliquer pour un autre client</button>
     ${menuVide()?"":`<button class="btn soft" type="button" data-a="mpdf">⬇︎ Télécharger le menu (PDF)</button><button class="btn soft" type="button" data-a="mpng">⬇︎ Menu en image (réseaux sociaux)</button>`}
     ${avecDevis()?`<button class="btn soft" type="button" data-a="dpdf">⬇︎ Télécharger le devis (PDF)</button>`:""}
+    ${CUR?`<button class="btn soft" type="button" data-a="fac">🧾 Faire la facture</button>`:""}
     ${CUR&&STATUT!=="accepte"?`<button class="btn soft" type="button" data-a="acc">✅ Marquer accepté</button>`:""}
     ${CUR&&STATUT!=="refuse"?`<button class="btn soft" type="button" data-a="ref">Marquer refusé</button>`:""}
     ${CUR?`<button class="btn soft" type="button" data-a="del" style="color:var(--danger)">Supprimer ce dossier</button>`:""}
@@ -1326,6 +1375,7 @@ $("#dMore").onclick=()=>{
     if(a==="x"){m.remove();return}
     if(a==="mpdf")return dl("menu","pdf",b);if(a==="mpng")return dl("menu","png",b);if(a==="dpdf")return dl("devis","pdf",b);
     m.remove();
+    if(a==="fac")return factureDuDossier();
     if(a==="dup"){await flushSaves();if(CUR)openDossier(CUR,true);else toast("Rien à dupliquer pour l'instant");return}
     if(a==="acc"||a==="ref"){try{await rpc("proposition_suivi",{p_id:CUR,p_action:a==="acc"?"accepte":"refuse"});STATUT=a==="acc"?"accepte":"refuse";statUI();toast("Noté")}catch{toast("Pas de connexion : réessaie")}return}
     if(a==="del"){if(!confirm(`Supprimer le dossier « ${CLI.nom||"sans nom"} » ? Il disparaîtra pour toute l'équipe.`))return;
@@ -1337,6 +1387,207 @@ $("#dMore").onclick=()=>{
 /* Hauteur de la barre du bas de l'appli : le gros bouton reste juste au-dessus */
 function bnh(){const n=document.querySelector(".bnav");document.documentElement.style.setProperty("--bnh",(n?Math.max(0,innerHeight-n.getBoundingClientRect().top):0)+"px")}   // barre flottante : hauteur + marge du bas
 addEventListener("resize",bnh);setTimeout(bnh,300);
+
+/* ---------- Factures et avoirs (2026-12-05) ----------
+   Onglet « Factures » de l'accueil. Un brouillon se modifie librement (enregistré tout seul) ; « Valider » donne le n° suivant
+   (F-AAAA-NNN, avoirs A-AAAA-NNN, côté serveur, sans trou) et verrouille : ensuite on envoie, on marque payée, ou on fait un avoir. */
+let FROWS=null,FFILT="due",FID=null,FROW=null,FD=null,BANK=null,HTAB=store.get("menus2b-htab")||"dos",FQ=Promise.resolve(),FT=null,FPT=null;
+const fBlank=()=>({kind:"facture",nom:"",adr:"",mail:"",objet:"",jour:"",pers:"",lignes:[],acompte:"",delai:0,note:"",ref:"",avoirNum:"",avoir_de:"",dossier_id:""});
+function fTot(d){const t=devisTotals(d.lignes||[]),ac=d.kind==="avoir"?0:n2(d.acompte);return {...t,ac,reste:t.ttc-ac}}
+const plusJ=(iso,j)=>{const [y,m,dd]=iso.split("-").map(Number),x=new Date(y,m-1,dd+j);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+const fEch=()=>FROW&&FROW.echeance?FROW.echeance:+FD.delai?plusJ(todayISO(),+FD.delai):"";
+const MOYENS={especes:"espèces",cb:"carte bancaire",cheque:"chèque",virement:"virement"};
+const fBrou=()=>!FROW||FROW.statut==="brouillon";
+function facturePage(d,row){
+  const t=fTot(d),av=d.kind==="avoir",st=row&&row.statut||"brouillon",ech=fEch();
+  const rows=(d.lignes||[]).length?d.lignes.map(l=>`<tr><td>${esc(l.d||"—")}</td><td>${esc(String(l.q||""))}</td><td>${n2(l.pu)?(l.off?`<s>${eurD(n2(l.pu))}</s>`:eurD(n2(l.pu))):""}</td><td>${esc(String(l.tva||10)).replace(".",",")} %</td><td>${l.off?`<b class="offert">Offert</b>`:`<b>${eurD(n2(l.q)*n2(l.pu))}</b>`}</td></tr>`).join("")
+    :`<tr><td colspan="5" class="vide">Ajoute des lignes : menu, boissons, extras…</td></tr>`;
+  const tvaRows=Object.entries(t.tva).filter(([,v])=>v>0.004).map(([r,v])=>`<tr><td>TVA ${String(r).replace(".",",")} %</td><td>${eurD(v)}</td></tr>`).join("");
+  const big=av?`<tr class="big"><td>Total de l'avoir TTC</td><td>${eurD(t.ttc)}</td></tr>`
+    :t.ac>0?`<tr class="tt"><td>Total TTC</td><td>${eurD(t.ttc)}</td></tr><tr><td>Acompte déjà versé</td><td>− ${eurD(t.ac)}</td></tr><tr class="big"><td>Reste à payer</td><td>${eurD(t.reste)}</td></tr>`
+    :`<tr class="big"><td>Net à payer TTC</td><td>${eurD(t.ttc)}</td></tr>`;
+  const bank=BANK&&BANK.iban?`Virement : IBAN ${BANK.iban}${BANK.bic?" · BIC "+BANK.bic:""}${BANK.banque?" ("+BANK.banque+")":""}.`:"";
+  const cond=(av?[`Avoir établi sur la facture n° ${d.avoirNum||"—"}.`,"Ce montant vous sera remboursé ou déduit de votre prochaine facture.",d.note]
+    :[ech?`Paiement au plus tard le ${dateFR(ech)}.`:"Paiement à réception de la facture.","Moyens de paiement acceptés : espèces, carte bancaire, chèque ou virement.",bank,
+      "Pas d'escompte pour paiement anticipé. En cas de retard de paiement : pénalités au taux de trois fois le taux d'intérêt légal et indemnité forfaitaire de 40 € pour frais de recouvrement (clients professionnels).",d.note]).filter(Boolean).join("\n");
+  const obj=[d.objet?`<span>Objet : <b>${esc(d.objet)}</b></span>`:"",d.jour?`<span>Date de la prestation : <b>${esc(dateFR(d.jour))}</b></span>`:"",n2(d.pers)?`<span>Nombre de personnes : <b>${esc(String(d.pers))}</b></span>`:"",
+    d.ref&&!av?`<span>Devis n° <b>${esc(d.ref)}</b></span>`:"",av&&d.avoirNum?`<span>Sur la facture n° <b>${esc(d.avoirNum)}</b></span>`:""].join("")||"<span>Prestation Double B</span>";
+  return `<div class="page devis facture" id="facPage"><div class="content">
+    <div class="dh"><img src="logo-hd.png" alt="Double B"><div class="dt"><h2>${av?"AVOIR":"FACTURE"}</h2><div>N° <b>${esc(row&&row.num||"brouillon")}</b><br>Date : <b>${esc(dateFR(row&&row.emise_le||todayISO()))}</b>${av?"":`<br>${ech?`Échéance : <b>${esc(dateFR(ech))}</b>`:"Payable à réception"}`}</div></div></div>
+    <div class="band"></div>
+    <div class="parties">
+      <div class="box2"><h4>Restaurant</h4><div class="nm">Double B</div>59 avenue Foch, 57730 Folschviller<br>06 13 10 05 03 · doubleb57500@outlook.fr</div>
+      <div class="box2"><h4>Client</h4><div class="nm">${esc(d.nom||"—")}</div>${esc(d.adr||"").replace(/\n/g,"<br>")}</div>
+    </div>
+    <div class="obj">${obj}</div>
+    <table><thead><tr><th>Désignation</th><th>Qté</th><th>Prix unit. TTC</th><th>TVA</th><th>Total TTC</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="tot"><table><tbody><tr><td>Total HT</td><td>${eurD(t.ht)}</td></tr>${tvaRows}${big}</tbody></table></div>
+    ${st==="payee"?`<div class="paid">${av?"Remboursé":"Payée"} le ${esc(dateFR(row.payee_le))}${row.moyen?" · "+esc(MOYENS[row.moyen]||row.moyen):""}</div>`:""}
+    <div class="cond">${esc(cond)}</div>
+    <div class="foot">DOUBLE B — SAS au capital de 10 000 € — Siège : 12 rue des Loriots, 57500 Saint-Avold — RCS Sarreguemines 915 267 595<br>SIRET 915 267 595 00022 — TVA intracommunautaire FR32915267595</div>
+  </div></div>`;
+}
+function fShow(){$("#fScaler").innerHTML=facturePage(FD,FROW);fit($("#facPage"));fScale()}
+function fScale(){const st=$("#fStage");if(!st||$("#fac").hidden)return;const k=Math.min(1,(st.clientWidth-28)/794);$("#fScaler").style.transform=`scale(${k})`;st.style.height=(1123*k+28)+"px"}
+addEventListener("resize",fScale);
+const fLater=()=>{clearTimeout(FPT);FPT=setTimeout(fShow,250)};
+function fHead(){const av=FD.kind==="avoir",t=fTot(FD);$("#fName").textContent=(av?"Avoir ":"Facture ")+(FROW&&FROW.num||"brouillon");
+  $("#fInfo").textContent=[FD.nom,eurD(av?t.ttc:t.reste)].filter(Boolean).join(" · ")}
+function fLinesUI(){$("#fxL").innerHTML=FD.lignes.map((l,i)=>`<div class="dline" data-fi="${i}">
+    <div class="r1"><label><span class="t">Désignation</span><textarea data-lk="d" rows="1" maxlength="160" placeholder="ex. Menu, boissons, café…">${esc(l.d||"")}</textarea></label>
+      <button class="x" type="button" data-fx="${i}" aria-label="Supprimer la ligne">×</button></div>
+    <div class="r2">
+      <label><span class="t">Qté</span><input data-lk="q" inputmode="decimal" value="${esc(String(l.q??""))}" placeholder="0"></label>
+      <label><span class="t">Prix TTC</span><div class="in"><input data-lk="pu" inputmode="decimal" value="${esc(String(l.pu??"").replace(".",","))}" placeholder="0,00"><span>€</span></div></label>
+      <label><span class="t">TVA</span><select data-lk="tva"><option value="10"${+l.tva===10||!l.tva?" selected":""}>10 %</option><option value="20"${+l.tva===20?" selected":""}>20 %</option><option value="5.5"${+l.tva===5.5?" selected":""}>5,5 %</option></select></label>
+    </div>
+    <div class="tot"><label class="off"><input type="checkbox" data-lk="off"${l.off?" checked":""}> Offert</label><span>Total ligne : <b data-flt="${i}">${l.off?"Offert":eurD(n2(l.q)*n2(l.pu))}</b></span></div></div>`).join("")||`<p class="hint">Aucune ligne pour l'instant.</p>`;
+  $("#fxL").querySelectorAll("textarea").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"})}
+function fPanelUI(){const d=FD,av=d.kind==="avoir",t=fTot(d);
+  if(fBrou()){
+    $("#fPanel").innerHTML=`<h2>${av?"L'avoir":"La facture"} <small>brouillon</small></h2>
+      <p class="hint">Tant qu'elle n'est pas validée, tu peux tout changer (c'est enregistré tout seul). Une fois validée, elle reçoit son numéro et ne se modifie plus.</p>
+      <div class="field"><label for="fxNom">Client</label><input id="fxNom" data-k="nom" placeholder="Nom, ou nom de la société" autocomplete="off"></div>
+      <div class="field"><label for="fxAdr">Adresse</label><textarea id="fxAdr" data-k="adr" rows="2" placeholder="Obligatoire pour une société, facultative pour un particulier"></textarea></div>
+      <div class="field"><label for="fxMail">Mail</label><input id="fxMail" data-k="mail" type="email" inputmode="email" autocomplete="off" placeholder="pour lui envoyer la facture"></div>
+      <div class="field"><label for="fxObj">Objet</label><input id="fxObj" data-k="objet" placeholder="ex. Repas d'anniversaire au restaurant"></div>
+      <div class="row2"><div class="field"><label for="fxJour">Date de la prestation</label><input id="fxJour" type="date" data-k="jour"></div><div class="field"><label for="fxPers">Personnes</label><input id="fxPers" data-k="pers" inputmode="numeric" placeholder="nombre réel"></div></div>
+      <div class="field"><span class="lbl">Lignes</span><div id="fxL" class="dl"></div><button class="btn soft" type="button" id="fxAdd">＋ Ajouter une ligne</button></div>
+      ${av?"":`<div class="field"><label for="fxAc">Acompte déjà versé (€)</label><input id="fxAc" data-k="acompte" inputmode="decimal" placeholder="0,00"></div>
+      <div class="field"><span class="lbl">Paiement</span><div class="seg" id="fxDel"><button type="button" data-v="0">À réception</button><button type="button" data-v="15">Sous 15 jours</button><button type="button" data-v="30">Sous 30 jours</button></div></div>`}
+      <div class="field"><label for="fxNote">Petit mot en bas (facultatif)</label><textarea id="fxNote" data-k="note" rows="2" placeholder="ex. Merci pour votre confiance !"></textarea></div>`;
+    $("#fPanel").querySelectorAll("[data-k]").forEach(el=>el.value=d[el.dataset.k]??"");fLinesUI();fDelUI();
+  }else{const r=FROW,ech=fEch(),late=r.statut==="emise"&&!av&&ech&&ech<todayISO();
+    const pill=r.statut==="payee"?["acc",av?"Remboursé":"Payée"]:av?["ref","Avoir"]:late?["rel","En retard"]:["env","À payer"];
+    const li=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+    $("#fPanel").innerHTML=`<h2>${av?"Avoir":"Facture"} ${esc(r.num)}</h2>
+      <div class="fz-card"><span class="dz-pill ${pill[0]}">${pill[1]}</span>
+        ${li("Client",esc(d.nom||"—"))}${li("Date",esc(dateFR(r.emise_le)))}${li(av?"Montant de l'avoir":"Total TTC",eurD(t.ttc))}
+        ${!av&&t.ac>0?li("Acompte déjà versé","− "+eurD(t.ac))+li("Reste à payer",eurD(t.reste)):""}
+        ${!av?li("Échéance",ech?esc(dateFR(ech)):"à réception"):""}
+        ${r.statut==="payee"?li(av?"Remboursé le":"Payée le",esc(dateFR(r.payee_le))+(r.moyen?" · "+esc(MOYENS[r.moyen]||r.moyen):"")):""}
+        ${r.envoye_le?li("Envoyée le",esc(new Date(r.envoye_le).toLocaleDateString("fr-FR"))):""}</div>
+      <div class="fz-acts">${r.statut==="payee"?`<button class="btn soft" type="button" data-fa="unpay">Annuler « ${av?"remboursé":"payée"} »</button>`:`<button class="btn soft" type="button" data-fa="pay">✅ Marquer ${av?"remboursé":"payée"}</button>`}
+        <button class="btn soft" type="button" data-fa="pdf">⬇︎ Télécharger le PDF</button>
+        ${av?"":`<button class="btn soft" type="button" data-fa="avoir">Faire un avoir (corriger ou annuler)</button>`}</div>
+      <p class="hint">Une ${av?"facture ou un avoir validé":"facture validée"} ne se modifie plus et ne se supprime pas (c'est la loi). Pour corriger une erreur : un avoir, puis une nouvelle facture.</p>`;
+  }
+  $("#fGo").textContent=fBrou()?`Valider ${av?"l'avoir":"la facture"}`:"✉️ Envoyer au client";fHead();fShow()}
+function fDelUI(){const g=$("#fxDel");if(g)g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===(+FD.delai||0))))}
+function fChamps(){const t=fTot(FD),av=FD.kind==="avoir";return {kind:FD.kind,client:FD.nom||"",jour:FD.jour||"",echeance:"",montant:String(av?-t.ttc:t.ttc),reste:String(av?-t.ttc:t.reste),data:FD,dossier_id:FD.dossier_id||"",avoir_de:FD.avoir_de||"",par:PROF}}
+function fQueue(){clearTimeout(FT);FT=setTimeout(fSaveNow,700)}
+function fSaveNow(){clearTimeout(FT);FT=null;if(!FD||!fBrou())return FQ;
+  FQ=FQ.then(async()=>{try{const r=await rpc("facture_enregistrer",{p_id:FID,p_champs:fChamps()});FID=r.id;FROWS=null}catch{toast("Pas enregistré : vérifie la connexion")}});return FQ}
+function fChanged(){fHead();fQueue();fLater()}
+$("#fPanel").addEventListener("input",e=>{const el=e.target,row=el.closest("[data-fi]");
+  if(row){const i=+row.dataset.fi,l=FD.lignes[i],k=el.dataset.lk;if(!k||k==="off"||k==="tva")return;l[k]=el.value;
+    if(el.tagName==="TEXTAREA"){el.style.height="auto";el.style.height=el.scrollHeight+2+"px"}
+    const lt=row.querySelector(`[data-flt="${i}"]`);if(lt)lt.textContent=l.off?"Offert":eurD(n2(l.q)*n2(l.pu));fChanged();return}
+  if(el.dataset.k){FD[el.dataset.k]=el.value;fChanged()}});
+$("#fPanel").addEventListener("change",e=>{const el=e.target,row=el.closest("[data-fi]");if(!row)return;const i=+row.dataset.fi,l=FD.lignes[i];
+  if(el.dataset.lk==="tva")l.tva=el.value;else if(el.dataset.lk==="off"){l.off=el.checked;const lt=row.querySelector(`[data-flt="${i}"]`);if(lt)lt.textContent=l.off?"Offert":eurD(n2(l.q)*n2(l.pu))}else return;fChanged()});
+$("#fPanel").addEventListener("click",e=>{const x=e.target.closest("[data-fx]");if(x){FD.lignes.splice(+x.dataset.fx,1);fLinesUI();fChanged();return}
+  if(e.target.closest("#fxAdd")){FD.lignes.push({d:"",q:"",pu:"",tva:10});fLinesUI();fChanged();const t=$(`#fxL [data-fi="${FD.lignes.length-1}"] textarea`);t&&t.focus();return}
+  const dl=e.target.closest("#fxDel button");if(dl){FD.delai=+dl.dataset.v;fDelUI();fChanged();return}
+  const a=e.target.closest("[data-fa]");if(!a)return;const k=a.dataset.fa;
+  if(k==="pay")fPay();else if(k==="unpay")fSuivi("impayee");else if(k==="pdf")fDl(a);else if(k==="avoir")fAvoir()});
+function fModal(html){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="box">${html}</div>`;document.body.appendChild(m);
+  m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-x]"))m.remove()});return m}
+async function fView(){$("#home").hidden=true;$("#dos").hidden=true;document.querySelector("header.top").hidden=true;$("#fac").hidden=false;
+  fPanelUI();scrollTo(0,0);if(!BANK){await fBank();fShow()}}
+function fNew(pre){FID=null;FROW=null;FD=Object.assign(fBlank(),pre||{});fView()}
+async function fOpen(id){try{const r=await rpc("facture_lire",{p_id:id});if(!r){toast("Facture introuvable");return}FID=id;FROW=r;FD=Object.assign(fBlank(),r.data||{});fView()}
+  catch{toast("Pas de connexion : réessaie")}}
+async function fBank(){try{BANK=await rpc("facture_reglages",{})||{}}catch{}}
+async function fRefresh(){try{FROW=await rpc("facture_lire",{p_id:FID});FD=Object.assign(fBlank(),FROW.data||{});FROWS=null;fPanelUI()}catch{toast("Pas de connexion : réessaie")}}
+async function fSuivi(action,extra){try{await rpc("facture_suivi",Object.assign({p_id:FID,p_action:action},extra||{}));await fRefresh();toast(action==="payee"?"C'est noté : payée":action==="impayee"?"Remis à payer":"Noté")}catch{toast("Pas de connexion : réessaie")}}
+function fPay(){const av=FD.kind==="avoir";let mo="";
+  const m=fModal(`<h3 style="margin:0;font-family:var(--display)">${av?"Avoir remboursé":"Facture payée"}</h3><p class="hint">Comment ?</p>
+    <div class="seg" id="fpM" style="grid-template-columns:1fr 1fr">${Object.entries(MOYENS).map(([k,v])=>`<button type="button" data-v="${k}">${cap(v)}</button>`).join("")}</div>
+    <div class="field"><label for="fpD">Le</label><input id="fpD" type="date" value="${todayISO()}"></div>
+    <button class="btn" type="button" data-ok>C'est ${av?"remboursé":"payé"}</button><button class="btn soft" type="button" data-x>Annuler</button>`);
+  m.querySelector("#fpM").onclick=e=>{const b=e.target.closest("button");if(!b)return;mo=b.dataset.v;m.querySelectorAll("#fpM button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))};
+  m.querySelector("[data-ok]").onclick=()=>{if(!mo){toast("Choisis le moyen de paiement");return}m.remove();fSuivi("payee",{p_moyen:mo,p_date:m.querySelector("#fpD").value||null})}}
+function fAvoir(){if(!confirm(`Faire un avoir sur la facture ${FROW.num} ? Il reprend toutes ses lignes : garde-les toutes pour l'annuler, ou ne garde que ce qu'il faut corriger.`))return;
+  fNew({...FD,kind:"avoir",lignes:FD.lignes.map(l=>({...l})),avoirNum:FROW.num,avoir_de:FID,acompte:"",delai:0,note:""});toast("Avoir préparé : vérifie les lignes puis valide")}
+async function fValider(){const t=fTot(FD),av=FD.kind==="avoir";
+  if(!FD.nom.trim()){toast("Mets le nom du client");$("#fxNom")&&$("#fxNom").focus();return}
+  if(!FD.lignes.some(l=>String(l.d||"").trim())){toast("Ajoute au moins une ligne");return}
+  if(!confirm(`Valider ${av?"l'avoir":"la facture"} de ${FD.nom} (${eurD(av?t.ttc:t.reste)}) ?\n\nElle reçoit son numéro et ne pourra plus être modifiée.`))return;
+  const b=$("#fGo");b.disabled=true;
+  try{await fSaveNow();if(!FID)throw new Error("save");FROW=await rpc("facture_valider",{p_id:FID,p_champs:fChamps()});FD=Object.assign(fBlank(),FROW.data||{});FROWS=null;fPanelUI();toast(`${av?"Avoir":"Facture"} ${FROW.num} validé${av?"":"e"}`)}
+  catch{toast("Pas validée : vérifie la connexion")}finally{b.disabled=false}}
+function fNom(){return [FD.kind==="avoir"?"Avoir":"Facture",FROW&&FROW.num,FD.nom].filter(Boolean).join(" ").replace(/[\\/:*?"<>|]/g,"").slice(0,80)}
+async function fPdf(){await loadLibs();const c=await capture($("#facPage"));const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  pdf.addImage(c.toDataURL("image/jpeg",0.95),"JPEG",0,0,210,297);return new File([pdf.output("blob")],fNom()+".pdf",{type:"application/pdf"})}
+async function fDl(b){const old=b&&b.textContent;if(b){b.disabled=true;b.textContent="Préparation…"}
+  try{const f=await fPdf();await offer(f,f.name)}catch{toast("Le PDF n'a pas pu être préparé, réessaie")}finally{if(b){b.disabled=false;b.textContent=old}}}
+function fMailTxt(){const t=fTot(FD),av=FD.kind==="avoir",ech=fEch(),paye=FROW.statut==="payee";
+  return [`Bonjour${FD.nom?" "+FD.nom:""},`,
+    av?`Veuillez trouver ci-joint l'avoir n° ${FROW.num}, d'un montant de ${eurD(t.ttc)} TTC, établi sur la facture n° ${FD.avoirNum}.`
+      :`Veuillez trouver ci-joint la facture n° ${FROW.num}, d'un montant de ${eurD(t.ttc)} TTC${t.ac>0?`, soit ${eurD(t.reste)} restant à régler après déduction de votre acompte`:""}.`,
+    av?"":paye?"Elle est déjà réglée : merci beaucoup !":(ech?`Le règlement est à effectuer au plus tard le ${dateFR(ech)}`:"Le règlement est à effectuer à réception")+(BANK&&BANK.iban?`, en espèces, par carte, par chèque ou par virement (IBAN ${BANK.iban}).`:"."),
+    "Merci encore pour votre confiance, au plaisir de vous revoir au Double B.",signe()].filter(Boolean).join("\n\n")}
+function fSend(){const av=FD.kind==="avoir";
+  const m=fModal(`<h3 style="margin:0;font-family:var(--display)">✉️ Envoyer ${av?"l'avoir":"la facture"}</h3>
+    <div class="field"><label for="fsTo">À</label><input id="fsTo" type="email" inputmode="email" autocomplete="off" placeholder="adresse mail du client"></div>
+    <div class="field"><label for="fsObj">Objet</label><input id="fsObj" maxlength="120"></div>
+    <div class="field"><label for="fsTxt">Message</label><textarea id="fsTxt" spellcheck="true" lang="fr" style="min-height:220px;font-size:15px"></textarea></div>
+    <button class="btn" type="button" data-ok>Préparer l'envoi</button><button class="btn soft" type="button" data-x>Annuler</button>`);
+  m.querySelector("#fsTo").value=FD.mail||"";m.querySelector("#fsObj").value=`Votre ${av?"avoir":"facture"} ${FROW.num} – Double B`;m.querySelector("#fsTxt").value=fMailTxt();
+  m.querySelector("[data-ok]").onclick=async e=>{const to=m.querySelector("#fsTo").value.trim(),obj=m.querySelector("#fsObj").value.trim(),txt=m.querySelector("#fsTxt").value;
+    if(to&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(to)){toast("L'adresse mail semble incomplète");return}
+    const b=e.target;b.disabled=true;b.innerHTML='<span class="spin"></span> Préparation du PDF…';let f;
+    try{f=await fPdf()}catch{toast("Pas de connexion : le PDF a besoin d'internet");b.disabled=false;b.textContent="Préparer l'envoi";return}
+    m.remove();shareMail(to,obj,txt,[f],()=>{rpc("facture_suivi",{p_id:FID,p_action:"envoye",p_contact:to}).then(fRefresh).catch(()=>{})})}}
+async function factureDuDossier(){await flushSaves();if(!CUR){toast("Le dossier n'est pas encore enregistré : réessaie dans un instant");return}
+  try{const xs=await rpc("factures_liste")||[];const ex=xs.find(x=>x.dossier_id===CUR&&x.kind==="facture");if(ex){fOpen(ex.id);toast("Ce dossier a déjà sa facture");return}}catch{toast("Pas de connexion : réessaie");return}
+  const t=devisTotals(),dv=!DEVIS.off;
+  fNew({nom:CLI.nom||"",adr:CLI.adr||"",mail:CLI.mail||"",objet:dv?DEVIS.objet||"":"",jour:CLI.jour||"",pers:CLI.pers||"",
+    lignes:dv?DEVIS.lignes.map(l=>({d:l.d,q:l.q,pu:l.pu,tva:l.tva,off:!!l.off})):[],
+    acompte:dv&&DEVIS.acOn&&n2(DEVIS.acompte)?String(Math.round(t.ttc*n2(DEVIS.acompte))/100).replace(".",","):"",ref:dv?DEVIS.num||"":"",dossier_id:CUR});
+  toast("Facture préparée depuis le devis : vérifie le nombre de convives et l'acompte reçu")}
+$("#fGo").onclick=()=>fBrou()?fValider():fSend();
+$("#fBack").onclick=async()=>{await fSaveNow();go("home");setTab("fac")};
+$("#fMore").onclick=()=>{const br=fBrou(),av=FD.kind==="avoir";
+  const m=fModal(`<div class="dz-menu" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0;font-family:var(--display)">${esc(FD.nom||(av?"Cet avoir":"Cette facture"))}</h3>
+    <button class="btn soft" type="button" data-m="pdf">⬇︎ Télécharger le PDF${br?" (brouillon)":""}</button>
+    ${!br&&!av?`<button class="btn soft" type="button" data-m="avoir">Faire un avoir</button>`:""}
+    ${br?`<button class="btn soft" type="button" data-m="del" style="color:var(--danger)">Supprimer ce brouillon</button>`:""}
+    <button class="btn" type="button" data-x>Fermer</button></div>`);
+  m.addEventListener("click",async e=>{const b=e.target.closest("[data-m]");if(!b)return;const k=b.dataset.m;
+    if(k==="pdf")return fDl(b);m.remove();if(k==="avoir")return fAvoir();
+    if(k==="del"){if(!confirm("Supprimer ce brouillon ?"))return;clearTimeout(FT);await FQ;
+      try{if(FID)await rpc("facture_supprimer",{p_id:FID});FID=null;FD=null;FROWS=null;toast("Brouillon supprimé");go("home");setTab("fac")}catch{toast("Pas supprimé : vérifie la connexion")}}})};
+/* Accueil : onglets Dossiers / Factures */
+function setTab(t){HTAB=t;store.set("menus2b-htab",t);$("#hDos").hidden=t!=="dos";$("#hFac").hidden=t!=="fac";
+  $("#hTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===t)));if(t==="fac")loadFac()}
+$("#hTabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)};
+async function loadFac(){if(FROWS)drawFac();else $("#fList").innerHTML=`<span class="sk big"></span><span class="sk"></span>`;
+  try{FROWS=await rpc("factures_liste")||[];drawFac()}catch{if(!FROWS)$("#fList").innerHTML=`<div class="dz-empty">Pas de connexion pour l'instant.</div>`}}
+function drawFac(){const T=todayISO(),due=r=>r.statut==="emise"&&r.kind==="facture",late=r=>due(r)&&r.echeance&&r.echeance<T;
+  const dues=FROWS.filter(due),aEnc=dues.reduce((s,r)=>s+(+r.reste||0),0),nl=dues.filter(late).length,mo=T.slice(0,7);
+  const enc=FROWS.filter(r=>r.kind==="facture"&&r.statut==="payee"&&String(r.payee_le||"").startsWith(mo)).reduce((s,r)=>s+(+r.reste||0),0);
+  $("#fSum").innerHTML=`<div><small>À encaisser</small><b>${eurD(aEnc)}</b><span>${dues.length?`${dues.length} facture${dues.length>1?"s":""}${nl?` · <em>${nl} en retard</em>`:""}`:"rien en attente"}</span></div>
+    <div><small>Encaissé en ${MOIS[+mo.slice(5)-1]}</small><b>${eurD(enc)}</b><span>factures payées ce mois-ci</span></div>`;
+  const xs=FROWS.filter(r=>FFILT==="all"||r.statut==="brouillon"||due(r));
+  $("#fList").innerHTML=xs.length?xs.map(r=>{const av=r.kind==="avoir";
+    const p=r.statut==="brouillon"?["","Brouillon"]:r.statut==="payee"?["acc",av?"Remboursé":"Payée"]:av?["ref","Avoir"]:late(r)?["rel","En retard"]:["env","À payer"];
+    const det=[r.num||"pas encore validée",r.emise_le?"du "+dateFR(r.emise_le):"",due(r)&&r.echeance?"échéance "+dateFR(r.echeance):""].filter(Boolean).join(" · ");
+    const mt=Math.abs(+(due(r)?r.reste:r.montant)||0);
+    return `<button type="button" class="dz-card" data-fo="${esc(r.id)}"><span class="av" aria-hidden="true">${esc(av?"A":ini(r.client))}</span>
+      <span class="t"><b>${esc(r.client||"Sans nom")}</b><small>${esc(det)}</small><span class="dz-pill ${p[0]}">${p[1]}</span></span><span class="m">${av?"− ":""}${esc(eurD(mt))}</span></button>`}).join("")
+    :`<div class="dz-empty">${FFILT==="all"?"Aucune facture pour l'instant.":"Rien à encaisser."}<br>Une facture se fait depuis un dossier accepté (bouton « Faire la facture »), ou avec « Nouvelle facture ».</div>`}
+$("#fList").onclick=e=>{const c=e.target.closest("[data-fo]");if(c)fOpen(c.dataset.fo)};
+$("#fFilt").onclick=e=>{const b=e.target.closest("button");if(!b)return;FFILT=b.dataset.f;$("#fFilt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));drawFac()};
+$("#fNew").onclick=()=>fNew();
+$("#fBankB").onclick=async()=>{await fBank();const m=fModal(`<h3 style="margin:0;font-family:var(--display)">Coordonnées bancaires</h3>
+    <p class="hint">Imprimées en bas de chaque facture pour les paiements par virement. Elles restent dans la base de l'appli, jamais dans son code.</p>
+    <div class="field"><label for="bkI">IBAN</label><input id="bkI" autocomplete="off" placeholder="FR76 …"></div>
+    <div class="row2"><div class="field"><label for="bkB">BIC</label><input id="bkB" autocomplete="off"></div><div class="field"><label for="bkN">Banque</label><input id="bkN" autocomplete="off"></div></div>
+    <button class="btn" type="button" data-ok>Enregistrer</button><button class="btn soft" type="button" data-x>Annuler</button>`);
+  m.querySelector("#bkI").value=BANK&&BANK.iban||"";m.querySelector("#bkB").value=BANK&&BANK.bic||"";m.querySelector("#bkN").value=BANK&&BANK.banque||"";
+  m.querySelector("[data-ok]").onclick=async()=>{try{BANK=await rpc("facture_reglages",{p_iban:m.querySelector("#bkI").value.trim().toUpperCase(),p_bic:m.querySelector("#bkB").value.trim().toUpperCase(),p_banque:m.querySelector("#bkN").value.trim()});m.remove();toast("Enregistré")}catch{toast("Pas enregistré : vérifie la connexion")}}};
 
 /* Démarrage */
 const ch=store.get("menus2b-champs");
