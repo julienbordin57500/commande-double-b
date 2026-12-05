@@ -125,29 +125,30 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 @media (max-width:900px){.preview{position:static}}
 
 /* ===== La page imprimée (A4 = 794 × 1123 px), calquée sur les modèles (724 × 1086) ===== */
-.page{position:relative;width:794px;height:1123px;background:var(--paper);color:var(--ink);overflow:hidden;font-family:var(--t-body);--fs:1}
+.page{position:relative;width:794px;height:1123px;background:var(--paper);color:var(--ink);overflow:hidden;font-family:var(--t-body);--fs:1;--sp:1;--vt:0px}
+/* menu : --fs = texte, --sp = espacements, --vt = marge au-dessus du titre pour centrer ; réglés par fit() selon le nombre de plats */
 .page.forf{background:#fbf6f1}
 .page .frame{position:absolute;inset:0;pointer-events:none}
 .page .content{position:absolute;left:92px;right:92px;top:70px;bottom:112px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.p-title{font-family:var(--t-title);font-weight:600;font-size:calc(64px * var(--fs));letter-spacing:0;line-height:1;margin:0;color:var(--ink);text-transform:none}
+.p-title{font-family:var(--t-title);font-weight:600;font-size:calc(64px * min(var(--fs),1.15));letter-spacing:0;line-height:1;margin:var(--vt) 0 0;color:var(--ink);text-transform:none}
 .p-sub{font-family:var(--t-title);font-weight:600;color:var(--gold);font-size:calc(18px * var(--fs));letter-spacing:0;text-transform:none;margin-top:calc(10px * var(--fs));line-height:1.2}
-.p-price{position:absolute;left:96px;right:96px;bottom:106px;text-align:center;font-family:var(--t-body);font-style:italic;font-size:16px;letter-spacing:.02em;color:var(--ink)}
+.p-price{position:absolute;left:96px;right:96px;bottom:106px;text-align:center;font-family:var(--t-body);font-style:italic;font-size:calc(16px * min(var(--fs),1.2));letter-spacing:.02em;color:var(--ink)}
 .rule{display:flex;align-items:center;flex:none}
 .rule i{display:block;flex:1;height:1.2px;background:var(--gold)}
 .rule b{flex:none;display:block;width:6.5px;height:6.5px;background:var(--gold);transform:rotate(45deg);margin:0 1px}
 .rule.hollow b{background:#fbf6f1;border:1px solid var(--gold);width:6px;height:6px;margin:0 2px}
 .rule.dotc b{width:4px;height:4px;border-radius:50%;transform:none}
-.r-title{width:275px;margin:calc(17px * var(--fs)) 0 calc(40px * var(--fs))}
-.r-sec{width:193px;margin:calc(15px * var(--fs)) 0 calc(19px * var(--fs))}
-.r-between{width:215px;margin:calc(28px * var(--fs)) 0 calc(24px * var(--fs))}
+.r-title{width:275px;margin:calc(17px * var(--sp)) 0 calc(40px * var(--sp))}
+.r-sec{width:193px;margin:calc(15px * var(--sp)) 0 calc(19px * var(--sp))}
+.r-between{width:215px;margin:calc(28px * var(--sp)) 0 calc(24px * var(--sp))}
 .sec{width:100%;display:flex;flex-direction:column;align-items:center}
 .sec-name{font-family:var(--t-title);font-weight:600;color:var(--gold);font-size:calc(27px * var(--fs));letter-spacing:0;text-transform:none;line-height:1.1}
 .sec-sub{font-family:var(--t-title);font-weight:600;color:var(--gold);font-size:calc(13px * var(--fs));letter-spacing:0;text-transform:none;margin-top:calc(3px * var(--fs))}
 .dish{font-size:calc(24px * var(--fs));line-height:calc(26px * var(--fs));max-width:480px;text-wrap:pretty;margin:0}
 .dish .d1,.dish .d2{display:block}
-.ou{font-size:calc(22px * var(--fs));line-height:1;color:var(--gold);margin:calc(15px * var(--fs)) 0 calc(7px * var(--fs))}
-.dot{display:block;width:6px;height:6px;background:var(--gold);transform:rotate(45deg);margin:calc(12px * var(--fs)) auto}
-.p-note{font-size:calc(15px * var(--fs));margin-top:auto;padding-top:calc(14px * var(--fs));max-width:92%;text-wrap:balance}
+.ou{font-size:calc(22px * var(--fs));line-height:1;color:var(--gold);margin:calc(15px * var(--sp)) 0 calc(7px * var(--sp))}
+.dot{display:block;width:6px;height:6px;background:var(--gold);transform:rotate(45deg);margin:calc(12px * var(--sp)) auto}
+.p-note{font-size:calc(15px * var(--fs));margin-top:auto;padding-top:calc(14px * var(--sp));max-width:92%;text-wrap:balance}
 .page [contenteditable]:focus{outline:2px dashed var(--gold-soft);outline-offset:3px;border-radius:2px}
 
 /* Forfaits apéritifs : chaque élément à sa place, comme sur le modèle */
@@ -849,8 +850,15 @@ function fit(){ // la plus grande taille de texte qui tienne sur la page
     while(f<1.2){set(f+0.02,f+0.02);if(over()){set(f,s);break}f+=0.02;s=f}
     while(s<2.6){set(f,s+0.05);if(over()){set(f,s);break}s+=0.05}
     return}
-  let fs=1;page.style.setProperty("--fs",fs);
-  while(content.scrollHeight>content.clientHeight+1&&fs>0.5){fs-=0.03;page.style.setProperty("--fs",fs.toFixed(2))}
+  // menu : peu de plats → texte plus grand (jusqu'à +35 %), puis plus d'air, puis le bloc est centré ; beaucoup de plats → tout se resserre
+  const ob=content.style.bottom,avail=content.clientHeight;
+  const nat=()=>{content.style.bottom="auto";const h=content.offsetHeight;content.style.bottom=ob;return h};
+  const set=(f,s)=>{page.style.setProperty("--fs",f.toFixed(3));page.style.setProperty("--sp",s.toFixed(3));page.style.setProperty("--vt","0px")};
+  let f=1,s=1;set(f,s);
+  if(nat()>avail+1){while(nat()>avail+1&&f>0.5){f-=0.03;s=f;set(f,s)}return}
+  while(f<1.35){set(f+0.02,f+0.02);if(nat()>avail){set(f,s);break}f+=0.02;s=f}
+  while(s<2.4){set(f,s+0.05);if(nat()>avail){set(f,s);break}s+=0.05}
+  const left=avail-nat();if(left>4)page.style.setProperty("--vt",Math.round(left*0.4)+"px");
 }
 function scale(){const w=$("#stage").clientWidth-28;const k=Math.min(1,w/794);const sc=$("#scaler");sc.style.transform=`scale(${k})`;sc.parentElement.style.height=(1123*k+28)+"px"}
 addEventListener("resize",scale);
