@@ -143,6 +143,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .kp small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .kp b{display:block;font-family:var(--display);font-size:26px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kp .best{grid-column:1/-1;background:var(--go-soft);color:var(--go);font-weight:700;font-size:14px;padding:9px 12px}
+.dont{margin:0;padding:0 16px 10px;font-size:13px;font-weight:600;color:var(--muted)}
 .fill{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 14px 8px;height:52px;border-radius:15px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px;
   background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -8px color-mix(in srgb,var(--accent) 90%,#000)}
 .sect{font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--muted);margin:6px 4px -4px}
@@ -339,16 +340,20 @@ const add=(...a)=>{const x=a.filter(n=>n!=null);return x.length?x.reduce((s,n)=>
 const nt=(x,d)=>x==null?null:Math.max(0,Math.round((x-(d||0))*100)/100);
 // CA d'un jour (caisse), sans les prestations comprises dans le ticket (presta_midi / presta_soir : elles sont comptées à part)
 const jca=r=>!r?null:v(r,"ca_jour")!=null?nt(v(r,"ca_jour"),(v(r,"presta_midi")||0)+(v(r,"presta_soir")||0)):add(nt(v(r,"ca_midi"),v(r,"presta_midi")),nt(v(r,"ca_soir"),v(r,"presta_soir")));
+let HIEREV=cache("accueil2b-hierev-"+YESTERDAY)||[];   // prestations du dernier jour ouvert
 function drawHier(month){
   $("#hier").style.padding="";
   $("#hierT").textContent=(VEILLE?"Hier, ":"Dernier service, ")+Y.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"});
   const r=(month||{})[YESTERDAY];
-  const ca=jca(r);   // total de la caisse s'il est noté
+  // Chiffre du jour = caisse + privatisations / traiteurs du jour (même règle que le total du mois)
+  const pr=(HIEREV||[]).filter(e=>e.jour===YESTERDAY&&(e.type==="privatisation"||e.type==="traiteur")&&e.statut!=="annule"&&e.budget!=null);
+  const caisse=jca(r),ca=add(caisse,...pr.map(e=>+e.budget));
   const cl=add(v(r,"clients_midi_sp"),v(r,"clients_midi_emp"),v(r,"clients_midi"),v(r,"clients_soir_sp"),v(r,"clients_soir_emp"),v(r,"clients_soir"));
   $("#cHier").href="chiffres.html#j="+YESTERDAY;
   if(ca==null&&cl==null){$("#hier").innerHTML=`<div class="empty">Les chiffres ${VEILLE?"d'hier":"de "+Y.toLocaleDateString("fr-FR",{weekday:"long"})} ne sont pas encore notés.</div><div class="fill">✍️ Les noter maintenant</div>`;return}
-  const all=Object.values(month||{}).map(jca).filter(x=>x!=null&&x>0),best=ca!=null&&all.length>=3&&ca>=Math.max(...all);
-  $("#hier").innerHTML=`<div class="kp"><div><small>Chiffre d'affaires</small><b class="num">${ca==null?"–":nf0.format(ca)+" €"}</b></div><div><small>Clients</small><b class="num">${cl==null?"–":nf0.format(cl)}</b></div>${best?`<div class="best">🏆 Meilleure journée du mois !</div>`:""}</div>`;
+  const all=Object.values(month||{}).map(jca).filter(x=>x!=null&&x>0),best=caisse!=null&&all.length>=3&&caisse>=Math.max(...all);
+  const dont=pr.length?`<p class="dont">dont ${pr.map(e=>(e.type==="traiteur"?"traiteur ":"privatisation ")+esc(e.client||"")+" "+nf0.format(+e.budget)+" €").join(" + ")}</p>`:"";
+  $("#hier").innerHTML=`<div class="kp"><div><small>Chiffre d'affaires</small><b class="num">${ca==null?"–":nf0.format(ca)+" €"}</b></div><div><small>Clients</small><b class="num">${cl==null?"–":nf0.format(cl)}</b></div>${best?`<div class="best">🏆 Meilleure journée du mois !</div>`:""}</div>${dont}`;
 }
 
 /* Hygiène : Julien et Eric voient tout ; Claire et Thierry la vitrine */
@@ -432,7 +437,8 @@ drawCmd(cache("commande2b-cache"));
 {const g=cache("accueil2b-goal");if(g&&g.mk===ymk(now))drawGoal(g)}
 drawHier(cache("chiffres2b-cache-"+MK)&&cache("chiffres2b-cache-"+MK).d);
 async function load(){
-  const [ev,et,mo,hy]=await Promise.allSettled([rpc("evenements_liste",{p_debut:TODAY,p_fin:TOMORROW}),rpc("etat"),rpc("suivi_mois",{p_mois:MK}),rpc("hyg_etat",{p_debut:TODAY,p_fin:TODAY})]);
+  const [ev,et,mo,hy,hev]=await Promise.allSettled([rpc("evenements_liste",{p_debut:TODAY,p_fin:TOMORROW}),rpc("etat"),rpc("suivi_mois",{p_mois:MK}),rpc("hyg_etat",{p_debut:TODAY,p_fin:TODAY}),rpc("evenements_liste",{p_debut:YESTERDAY,p_fin:YESTERDAY})]);
+  if(hev.status==="fulfilled"){HIEREV=hev.value||[];cache("accueil2b-hierev-"+YESTERDAY,HIEREV)}
   for(const x of [ev,et,mo,hy])if(x.status==="rejected"&&lost(x.reason))return;
   if(hy.status==="fulfilled"){HYG=hy.value;drawHyg(HYG)}
   if(OUV)OUV.load();
