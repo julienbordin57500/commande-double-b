@@ -17,7 +17,7 @@
    COLOUR  brun fumé #2E1D11 (accueil, rail), crème #F4EEE3 (carte), lumière #FFF1D6 (papier du bon), noir #1C1C1C, jaune #F7B32F (prix, liserés)
    TYPE    Bricolage Grotesque (titres ; étroite pour les grands titres), DM Sans (texte), Caveat (une seule note) : charte du Double B
    LAYOUT  iPad paysage : rail | carte | bon ; portrait : rail | carte + barre du bon en bas ; téléphone : tout empilé */
-:root{color-scheme:light;--cr:#F4EEE3;--cr2:#EAE1D2;--sf:#FBF7EF;--j:#F7B32F;--jc:#FFE9B8;--n:#1C1C1C;--g:#5A5148;--lu:#FFF1D6;--bc:#FFF6E6;--bf:#2E1D11;--bn:#1A120B;--mois:#FF5A4E;
+:root{color-scheme:light;--cr:#F4EEE3;--cr2:#EAE1D2;--sf:#FFFAF2;--j:#F7B32F;--jc:#FFE9B8;--n:#1C1C1C;--g:#5A5148;--lu:#FFF1D6;--bc:#FFF6E6;--bf:#2E1D11;--bn:#1A120B;--mois:#FF5A4E;
   --T:"Bricolage Grotesque",system-ui,sans-serif;--B:"DM Sans",system-ui,sans-serif;--px:max(24px,env(safe-area-inset-left));--rail:156px;
   --r:6px;--trait:rgba(28,28,28,.13);--pointille:#C9BCA6;--barh:84px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -114,55 +114,82 @@ h1,h2,h3,h4{font-family:var(--T);font-weight:700;margin:0;text-wrap:balance}
 .ro svg{width:18px;height:18px;flex:none}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,env(safe-area-inset-top)) 28px calc(var(--barh) + 40px)}
 .rub h2{font-size:clamp(48px,5.6vw,64px);line-height:.9;font-stretch:75%}
+.rub-t{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px 20px}
+.note{margin:0;display:flex;align-items:flex-end;gap:4px;font:600 29px/1 "Caveat",cursive;color:var(--bf);padding-bottom:2px}
+.note svg{width:44px;height:28px;flex:none;color:#C98A1E}
 .rub .filet{margin-top:14px}
 .rub .sous{margin:12px 0 0;color:var(--g);font-size:15.5px;max-width:62ch}
 .liste{display:grid;gap:8px;margin-top:16px}
-.li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 18px;min-height:104px;padding:16px 16px 16px 20px;border-radius:8px;background:var(--sf);cursor:pointer;transition:background .15s}
-.li:active{background:#EFE6D6}
+.li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px 18px;min-height:112px;padding:14px 16px 14px 14px;border-radius:8px;background:var(--sf);cursor:pointer;transition:background .15s}
+.li:active{background:#F1E8D9}
 .li.pris{box-shadow:inset 4px 0 0 var(--j)}
-.li h3{font:600 22px/1.15 var(--T);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.li h3{font:600 23px/1.15 var(--T);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .li p{margin:5px 0 0;color:var(--g);font-size:15.5px;line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .li p.maq{font-size:13.5px;margin-top:6px}
+/* La vignette du plat : un petit dessin dans l'esprit des icônes de la carte imprimée (la vraie photo prendra sa place) */
+.vig{position:relative;flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:8px;background:var(--cr2)}
+.vig svg{width:72px;height:72px;display:block}
+.vig>.q{position:absolute;top:-8px;right:-8px;box-shadow:0 0 0 2px var(--sf)}
 .q{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:5px;background:var(--n);color:var(--j);font:700 16px var(--T)}
 .mot{font:500 12.5px/1 var(--B);padding:4px 7px;border:1px solid rgba(28,28,28,.3);border-radius:4px;color:var(--g)}
 .li-p{text-align:right;line-height:1.2}
-.etq{display:inline-block;background:var(--j);border-radius:5px;padding:7px 9px 6px;font:700 19px/1 var(--T);white-space:nowrap}
-.li-p small,.une-p small{display:block;margin-top:7px;font-size:13.5px;color:var(--g);white-space:nowrap}
+.etq{display:inline-block;background:var(--j);border-radius:5px;padding:7px 9px 6px;font:700 20px/1 var(--T);white-space:nowrap}
+.li-p small{display:block;margin-top:7px;font-size:13.5px;color:var(--g);white-space:nowrap}
 .ep{font:600 13px/1 var(--B);padding:8px 10px;border-radius:4px;background:var(--n);color:var(--bc);white-space:nowrap}
 .li.epuise{cursor:default;background:transparent;box-shadow:inset 0 0 0 1px var(--pointille)}
 .li.epuise:active{background:transparent}
-.li.epuise h3,.li.epuise p,.li.epuise .li-p{opacity:.45}
+.li.epuise h3,.li.epuise p,.li.epuise .li-p,.li.epuise .vig{opacity:.45}
+.li.epuise .vig svg{filter:grayscale(1)}
 .li.epuise .etq{background:var(--cr2)}
-/* Le macaron « Nouveau » de la charte : le seul élément penché de l'écran */
-.macaron{position:absolute;left:-14px;top:50%;margin-top:-31px;width:62px;height:62px;border-radius:50%;background:var(--j);display:grid;place-items:center;transform:rotate(-10deg);font:600 12.5px/1 var(--T);z-index:1}
+/* Les nouveautés sur jaune beurre (charte), avec le macaron « Nouveau » : le seul élément penché de l'écran */
+.li.nouv{background:var(--jc)}
+.li.nouv:active{background:#FFE1A0}
+.li.nouv .vig{background:var(--bc)}
+.li.nouv.pris{box-shadow:inset 4px 0 0 var(--n)}
+.macaron{position:absolute;left:-12px;top:-12px;width:58px;height:58px;border-radius:50%;background:var(--j);display:grid;place-items:center;transform:rotate(-10deg);font:600 11.5px/1 var(--T);z-index:1}
 .macaron::before{content:"";position:absolute;inset:5px;border:1.5px dashed var(--n);border-radius:50%}
-.li.nouv{padding-left:60px}
-/* À la une : burger du mois (crème foncé, couleur du mois en petit détail), dessert du jour (jaune beurre) */
-.une{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px 24px;margin-top:16px;padding:22px 20px 20px 24px;border-radius:10px;background:var(--cr2);cursor:pointer}
-.une.jour{background:var(--jc)}
-.une:active{filter:brightness(.98)}
+/* Burger du mois : un cadre sombre, prêt pour la vraie photo (charte : photo plein cadre, texte en bas, couleur du mois en petits détails).
+   Dessert du jour : brun fumé et la lampe, comme les plats du jour. */
+.une{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t i" "b i";align-items:end;gap:16px 22px;margin-top:16px;padding:24px;min-height:250px;border-radius:10px;cursor:pointer;overflow:hidden;color:var(--bc);background:radial-gradient(55% 70% at 80% 45%,rgba(247,179,47,.18),transparent 70%),linear-gradient(160deg,var(--bf),var(--bn))}
+.une.jour{grid-template-areas:"t l" "b l";min-height:280px;background:linear-gradient(var(--bf),var(--bn))}
+.une:active{filter:brightness(1.07)}
 .une.pris{box-shadow:inset 4px 0 0 var(--j)}
-.une.jour.pris{box-shadow:inset 4px 0 0 var(--n)}
-.pastille{display:inline-block;font:600 13.5px/1 var(--B);padding:7px 10px;border-radius:4px;background:var(--mois)}
+.une-t{grid-area:t}
+.pastille{display:inline-block;font:600 13.5px/1 var(--B);padding:7px 10px;border-radius:4px;background:var(--mois);color:var(--n)}
 .une.jour .pastille{background:var(--j)}
-.une h3{font-size:clamp(38px,4.6vw,50px);line-height:.94;font-stretch:75%;margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.une p{margin:10px 0 0;color:var(--g);font-size:16px;line-height:1.4;max-width:52ch}
-.une .maq{font-size:13.5px}
-.une-b{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
-.une-b>.aj,.une-b>.pas,.une-b>.ep{margin-left:auto}
-.une-p{text-align:right}
-.une.epuise{cursor:default;background:transparent;box-shadow:inset 0 0 0 1px var(--pointille)}
-.une.epuise h3,.une.epuise p{opacity:.45}
+.une h3{font-size:clamp(40px,4.8vw,54px);line-height:.92;font-stretch:75%;margin-top:14px;color:var(--lu)}
+.une p{margin:10px 0 0;color:rgba(255,246,230,.78);font-size:16px;line-height:1.4;max-width:46ch}
+.une .maq{color:rgba(255,246,230,.5);font-size:13.5px}
+.une-b{grid-area:b;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.une .aj,.une .pas{border-color:var(--lu);color:var(--lu)}
+.une .pas button:active{background:rgba(255,241,214,.15)}
+.une .q{background:var(--j);color:var(--n)}
+.dans{display:flex;align-items:center;gap:8px;font-size:15px;color:rgba(255,246,230,.75)}
+.une-g{display:block}
+.une-g svg{display:block;width:100%;height:auto}
+.une>.une-g{grid-area:i;align-self:center;width:clamp(150px,19vw,220px);filter:drop-shadow(0 16px 14px rgba(0,0,0,.45))}
+.une-l{grid-area:l;align-self:stretch;position:relative;width:250px;margin:-24px -24px -24px 0}
+.une-l .lp{position:absolute;top:0;left:50%;width:270px;margin-left:-135px}
+.une-l .une-g{position:absolute;left:50%;bottom:16px;width:112px;margin-left:-56px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
+.une.epuise{cursor:default;filter:grayscale(1);opacity:.6}
+.une.epuise:active{filter:grayscale(1)}
 @media(max-width:560px){
-  .li{grid-template-columns:minmax(0,1fr) auto;gap:12px 14px;padding:16px}
-  .li-t{grid-column:1/-1}.li.nouv{padding-left:56px}
-  .li-p{text-align:left}
-  .une{grid-template-columns:1fr}.une-b{flex-direction:row;justify-content:space-between;align-items:flex-end}.une-p{text-align:left}
+  .li{grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"v t t" "v p a";gap:10px 14px;padding:14px;align-items:start}
+  .li>.vig{grid-area:v;width:64px;height:64px}.li>.vig svg{width:56px;height:56px}
+  .li-t{grid-area:t}.li-p{grid-area:p;text-align:left;align-self:center}
+  .li>.aj,.li>.pas,.li>.ep{grid-area:a;align-self:center}
+  .une{grid-template-columns:1fr;grid-template-areas:"i" "t" "b";padding:20px;min-height:0}
+  .une.jour{grid-template-areas:"l" "t" "b"}
+  .une>.une-g{width:150px;justify-self:center}
+  .une-l{width:auto;height:230px;margin:-20px -20px 0}
+  .note{font-size:24px}.note svg{width:34px}
 }
 
 /* ---- Votre bon : la commande, pendue à la tringle comme en cuisine ---- */
 .cart{display:none}
-.vide{padding:30px 6px;color:var(--g);font-size:15.5px;text-align:center}
+.vide{padding:26px 6px;color:var(--g);font-size:15.5px;text-align:center}
+.vide .vig{margin:0 auto 12px;background:transparent;opacity:.45}
+.vide p{margin:0}
 .ln{padding:14px 10px;margin:0 -10px;border-bottom:1px dashed var(--pointille);border-radius:4px}
 .ln:last-child{border-bottom:0}
 .ln.neuf{animation:neuf 1.6s ease-out}
@@ -192,7 +219,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
   .tringle{position:absolute;top:24px;left:-6px;right:-6px;height:7px;border-radius:4px;background:linear-gradient(#6E635A,#2C2621)}
   .cart .pince{position:absolute;top:18px;left:50%;width:76px;height:26px;margin-left:-38px;border-radius:5px;background:var(--n);z-index:2}
   .bonp{flex:1;min-height:0;margin-top:16px;display:flex;flex-direction:column;background:var(--lu);box-shadow:0 1px 0 rgba(46,29,17,.06)}
-  .bonh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 22px;padding:28px 0 12px;border-bottom:2px dashed var(--n)}
+  .bonh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 22px;padding:6px 0 12px;border-bottom:2px dashed var(--n)}
+  .bonp>.bonlogo{height:34px;margin:30px auto 6px}
   .bonh h2{font-size:26px}
   .bonh span{font-size:14.5px;color:var(--g)}
   #cartL{flex:1;overflow-y:auto;padding:0 22px}
@@ -214,6 +242,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .f-corps{overflow-y:auto;padding:4px 28px 16px;-webkit-overflow-scrolling:touch}
 .f-corps h2{font-size:clamp(36px,4.4vw,44px);line-height:.95;font-stretch:75%}
 .f-corps .d{margin:10px 0 0;color:var(--g);font-size:16.5px;max-width:56ch}
+.f-tete{display:flex;gap:18px;align-items:center}
+.f-tete .vig{width:104px;height:104px}.f-tete .vig svg{width:90px;height:90px}
 .f-pied{padding:16px 28px max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--trait);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .f-pied:empty{display:none}
 .grp{margin-top:26px}
@@ -238,6 +268,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .op.sans .ll{text-decoration:line-through;text-decoration-thickness:2px;color:var(--g)}
 .op.sans .pp{color:var(--n);font-weight:700}
 .op .pas{background:var(--sf)}
+.op .vig{width:50px;height:50px;border-radius:6px}.op .vig svg{width:44px;height:44px}
 .grp.manque{animation:secoue .45s}
 @keyframes secoue{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 .alg{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--trait);font-size:15px;color:var(--g);line-height:1.45}
@@ -289,6 +320,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .bonw{position:relative;flex:0 1 360px;max-width:360px;width:100%}
 .bon{position:relative;text-align:left;background:var(--lu);padding:32px 24px 22px;box-shadow:0 1px 0 rgba(46,29,17,.06),0 10px 24px rgba(46,29,17,.1)}
 .bonw .pince{position:absolute;top:-14px;left:50%;width:76px;height:26px;margin-left:-38px;border-radius:5px;background:var(--n);z-index:1}
+.bonlogo{display:block;width:auto;height:40px;margin:0 auto 16px}
 .bon-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px dashed var(--n);padding-bottom:12px}
 .bon-t b{font:700 38px/1 var(--T);font-stretch:75%}
 .bon-t span{font-size:14.5px;color:var(--g)}
@@ -326,6 +358,7 @@ body:not([data-e=carte]) .toast{bottom:30px}
   .voile{align-items:flex-end;padding:0}.feuille{border-radius:10px 10px 0 0;max-height:94dvh}
   .x{margin:10px 12px -4px}.f-corps{padding:2px 18px 10px}.f-pied{padding:14px 18px max(16px,env(safe-area-inset-bottom))}
   .bar .t{font-size:18px}
+  .f-tete{gap:14px}.f-tete .vig{width:76px;height:76px}.f-tete .vig svg{width:64px;height:64px}
   .k{height:48px;font-size:18px}.rang{gap:5px}.clavier{gap:6px}
   .ta{grid-template-columns:1fr;gap:2px}
   .fin-t{text-align:center}#fin .lead{margin-inline:auto}
@@ -376,7 +409,7 @@ body:not([data-e=carte]) .toast{bottom:30px}
     </nav>
     <main id="main"></main>
     <aside class="cart" aria-label="Votre bon"><div class="tringle"></div><div class="pince"></div>
-      <div class="bonp perfore-h"><div class="bonh"><h2>Votre bon</h2><span>À emporter</span></div><div id="cartL"></div><div id="cartP"></div></div></aside>
+      <div class="bonp perfore-h"><img class="bonlogo" src="logo.png" alt="Double B"><div class="bonh"><h2>Votre bon</h2><span>À emporter</span></div><div id="cartL"></div><div id="cartP"></div></div></aside>
   </div>
 </div>
 <button class="bar" id="bar"><span class="nb" id="barN">0</span><span class="t">Voir mon bon</span><span class="m" id="barM"></span><svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -439,6 +472,80 @@ const IC={
   desserts:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M11 23c-1.5-5.5 2.5-9.5 7-9.5.2-4.3 3.4-7 6-7s5.8 2.7 6 7c4.5 0 8.5 4 7 9.5z"/><path d="M10 26.5h28l-3.2 15.3a2.5 2.5 0 0 1-2.4 2H15.6a2.5 2.5 0 0 1-2.4-2z"/></svg>',
   boissons:'<svg viewBox="0 0 48 48" fill="currentColor"><rect x="10" y="13" width="28" height="5.5" rx="2"/><path d="M12.5 21h23l-2.4 20.6a2.5 2.5 0 0 1-2.5 2.2H17.4a2.5 2.5 0 0 1-2.5-2.2z"/><path d="M24.6 13l3.4-8.5h7v3.2h-4.9L27.9 13z"/></svg>'};
 
+/* ---------- Les vignettes des plats ----------
+   Petits dessins dans l'esprit des icônes de la carte imprimée, en attendant les vraies photos.
+   Chaque burger est monté avec ses vraies couches ; frites, bols et barquettes en noir liseré de jaune, comme l'abat-jour. */
+const CO={bun:"#F2AE3D",bun2:"#E29A2C",ses:"#FFF1D6",sal:"#7FA03A",sal2:"#6A8A2E",tom:"#D8432E",ched:"#FFC94D",vi:"#4A2C1A",dore:"#D98A2B",crou:"#B8691C",cr:"#FFF6E6",fr:"#F5C24B",fr2:"#E9A93A",noir:"#1C1C1C",j:"#F7B32F"};
+const HC={salade:5,tomate:4,cheddar:3,raclette:3,steak:8,smash:5,poulet:9,pulled:8,chevre:7,coleslaw:5,oignons:4,lard:4,cornichons:4};
+function couche(t,y){
+  switch(t){
+    case"salade":return`<path d="M8 ${y+2}q3-3 6 0t6 0t6 0t6 0t6 0t6 0t6 0t6 0V${y+5}H8z" fill="${CO.sal}"/>`;
+    case"tomate":return`<rect x="12" y="${y}" width="40" height="4" rx="2" fill="${CO.tom}"/>`;
+    case"cheddar":case"raclette":{const f=t==="cheddar"?CO.ched:"#F6E3A6",d=t==="cheddar"?[3,5,3.5,4]:[5,7,4,6];return`<rect x="9" y="${y}" width="46" height="3.5" rx="1.75" fill="${f}"/><path d="M16 ${y+2}v${d[0]}M26 ${y+2}v${d[1]}M38 ${y+2}v${d[2]}M47 ${y+2}v${d[3]}" stroke="${f}" stroke-width="3.4" stroke-linecap="round"/>`}
+    case"steak":return`<rect x="9" y="${y}" width="46" height="8" rx="4" fill="${CO.vi}"/><path d="M15 ${y+3}h6M27 ${y+5}h7M41 ${y+3}h6" stroke="#6E4428" stroke-width="1.4" stroke-linecap="round"/>`;
+    case"smash":return`<rect x="8" y="${y}" width="48" height="5" rx="2.5" fill="${CO.vi}"/>`;
+    case"poulet":{let o=`<rect x="8" y="${y+1}" width="48" height="8" rx="4" fill="${CO.dore}"/>`;for(let x=12;x<=52;x+=5)o+=`<circle cx="${x}" cy="${y+2}" r="2.3" fill="${CO.dore}"/>`;
+      return o+`<g fill="${CO.crou}"><circle cx="17" cy="${y+5}" r="1"/><circle cx="27" cy="${y+6}" r="1"/><circle cx="36" cy="${y+4.5}" r="1"/><circle cx="46" cy="${y+6}" r="1"/></g>`}
+    case"pulled":return`<rect x="9" y="${y}" width="46" height="8" rx="3" fill="#7A4127"/><path d="M13 ${y+3}l5 2M21 ${y+2}l6 3M31 ${y+3}l5 2M40 ${y+2}l6 3M16 ${y+6}l5-1M34 ${y+6}l6-1" stroke="#B0683F" stroke-width="1.5" stroke-linecap="round"/>`;
+    case"chevre":return`<rect x="12" y="${y}" width="40" height="7" rx="3.5" fill="#F3E7CF" stroke="${CO.dore}" stroke-width="1.6"/>`;
+    case"coleslaw":return`<rect x="10" y="${y}" width="44" height="5" rx="2.5" fill="#EEE4C6"/><g fill="${CO.sal}"><circle cx="16" cy="${y+2.5}" r="1.2"/><circle cx="31" cy="${y+2}" r="1.2"/><circle cx="45" cy="${y+3}" r="1.2"/></g><g fill="#E8892B"><circle cx="23" cy="${y+3}" r="1.2"/><circle cx="38" cy="${y+2.5}" r="1.2"/></g>`;
+    case"oignons":return`<path d="M10 ${y+2}q3-2.5 6 0t6 0t6 0t6 0t6 0t6 0t6 0" fill="none" stroke="#8A3B5C" stroke-width="3" stroke-linecap="round"/>`;
+    case"lard":return`<path d="M9 ${y+1}q4-2 8 0t8 0t8 0t8 0t8 0t6 0v3q-4 2-8 0t-8 0t-8 0t-8 0t-8 0t-6 0z" fill="#C9573F"/><path d="M13 ${y+2.6}h38" stroke="#F0C3AE" stroke-width="1" stroke-linecap="round"/>`;
+    case"cornichons":return`<g fill="#6E8B2E"><ellipse cx="18" cy="${y+2}" rx="5" ry="2"/><ellipse cx="32" cy="${y+2}" rx="5" ry="2"/><ellipse cx="46" cy="${y+2}" rx="5" ry="2"/></g>`;
+  }
+}
+function burger(cs,o){o=o||{};
+  const top=o.top||17,h=top+cs.reduce((s,c)=>s+HC[c],0)+7,y0=Math.round((64-h)/2);let y=y0+top;
+  const parts=cs.map(c=>{const s=couche(c,y);y+=HC[c];return s}).reverse().join("");
+  const ses=o.ses===0?"":`<g fill="${CO.ses}">${[[24,6],[32,4],[40,6],[28,10],[37,10]].map(([x,d])=>`<ellipse cx="${x}" cy="${y0+d}" rx="1.7" ry="1.1"/>`).join("")}</g>`;
+  return`<path d="M11 ${y}h42v1a6 6 0 0 1-6 6H17a6 6 0 0 1-6-6z" fill="${o.bun2||CO.bun2}"/>${parts}<path d="M10 ${y0+top}C10 ${y0+4} 19 ${y0} 32 ${y0}S54 ${y0+4} 54 ${y0+top}z" fill="${o.bun||CO.bun}"/>${ses}`;
+}
+const FRITES=[[18,11,-9],[24,7,-4],[30,9,1],[36,6,5],[41,10,10]].map(([x,y,a],i)=>`<rect x="${x}" y="${y}" width="5" height="26" rx="1.5" fill="${i%2?CO.fr2:CO.fr}" transform="rotate(${a} ${x+2.5} ${y+13})"/>`).join("");
+const CARTON=`<path d="M14 28h36l-4.2 27a3 3 0 0 1-3 2.5H21.2a3 3 0 0 1-3-2.5z" fill="${CO.noir}"/><path d="M15 28.5h34" stroke="${CO.j}" stroke-width="2.4" stroke-linecap="round"/>`;
+const BARQ=`<path d="M7 38h50l-5 15a3 3 0 0 1-2.9 2H14.9a3 3 0 0 1-2.9-2z" fill="${CO.noir}"/><path d="M8 38.5h48" stroke="${CO.j}" stroke-width="2.2" stroke-linecap="round"/>`;
+const COUCHEES=[[11,30,24,-10],[21,26,26,7],[31,31,22,-5],[15,34,24,3],[34,27,20,12]].map(([x,y,w,a],i)=>`<rect x="${x}" y="${y}" width="${w}" height="5" rx="1.5" fill="${i%2?CO.fr2:CO.fr}" transform="rotate(${a} ${x+w/2} ${y+2.5})"/>`).join("");
+const ASSIETTE=`<ellipse cx="32" cy="38" rx="28" ry="16" fill="${CO.cr}"/><ellipse cx="32" cy="38" rx="21" ry="11" fill="none" stroke="#E6DBC9" stroke-width="1.5"/>`;
+const BOL=(x1,x2,y,ry)=>`<path d="M${x1} ${y}h${x2-x1}a${(x2-x1)/2} ${ry} 0 0 1-${x2-x1} 0z" fill="${CO.noir}"/><path d="M${x1+1} ${y+.5}h${x2-x1-2}" stroke="${CO.j}" stroke-width="2" stroke-linecap="round"/>`;
+const feuilles=l=>l.map(([x,y,a,c])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="3.8" fill="${c?CO.sal2:CO.sal}" transform="rotate(${a} ${x} ${y})"/>`).join("");
+function etoile(cx,cy,R,r){const p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,d=i%2?r:R;p.push((cx+d*Math.cos(a)).toFixed(1)+","+(cy+d*Math.sin(a)).toFixed(1))}return`<polygon points="${p.join(" ")}" fill="${CO.j}"/>`}
+const couchesVerre=(x1,x2,y1,y2,dx,l)=>l.map(([a,b,c])=>{const L=y=>(x1+dx*(y-y1)/(y2-y1)+1.6).toFixed(1),R=y=>(x2-dx*(y-y1)/(y2-y1)-1.6).toFixed(1);return`<polygon points="${L(a)},${a} ${R(a)},${a} ${R(b)},${b} ${L(b)},${b}" fill="${c}"/>`}).join("");
+const canette=(c,b)=>`<rect x="21" y="9" width="22" height="6" rx="2.5" fill="#C9C2B8"/><rect x="21" y="51" width="22" height="6" rx="2.5" fill="#B5ADA2"/><rect x="19.5" y="12" width="25" height="42" rx="4" fill="${c}"/><path d="M19.5 30q6.25-5 12.5 0t12.5 0v6q-6.25 5-12.5 0t-12.5 0z" fill="${b}"/><rect x="23" y="15" width="2.6" height="36" rx="1.3" fill="#fff" opacity=".22"/>`;
+const bouteille=(cap,gaz)=>`<rect x="27" y="5" width="10" height="6" rx="2" fill="${cap}"/><path d="M28 11h8v4c0 2 7 4 7 10v27a5 5 0 0 1-5 5H26a5 5 0 0 1-5-5V25c0-6 7-8 7-10z" fill="#D9E9EE"/><rect x="21" y="31" width="22" height="11" fill="${CO.cr}"/><path d="M21 31h22" stroke="${cap}" stroke-width="2"/>${gaz?`<g fill="none" stroke="#93B8C5" stroke-width="1.2"><circle cx="28" cy="49" r="1.6"/><circle cx="35" cy="52" r="1.2"/><circle cx="31" cy="46" r="1"/><circle cx="37" cy="47" r="1.4"/></g>`:""}<rect x="24" y="44" width="2.4" height="9" rx="1.2" fill="#fff" opacity=".5"/>`;
+const zig=(x,y)=>`<path d="M${x} ${y}l3 3 3-4 3 4 3-4 3 4 3-4 3 4" fill="none" stroke="#D9622B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+const GL={
+  mois:()=>burger(["salade","lard","raclette","steak"]),
+  boeuf:()=>burger(["salade","tomate","cheddar","steak"]),
+  poulet:()=>burger(["salade","tomate","poulet"]),
+  pulled:()=>burger(["coleslaw","pulled"]),
+  vege:()=>burger(["salade","tomate","chevre"]),
+  smash:()=>burger(["oignons","cornichons","smash"],{top:14,bun:"#F0BF62",bun2:"#E2AA4C",ses:0}),
+  enfant:()=>`<g transform="translate(6.4 9) scale(.8)">${burger(["cheddar","smash"])}</g>${etoile(51,13,7,3)}`,
+  saucisses:()=>ASSIETTE+`<g transform="rotate(-18 46 34)">${[[38,28],[42,33],[37,37]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="18" height="4.5" rx="1.5" fill="${i%2?CO.fr2:CO.fr}"/>`).join("")}</g>`
+    +`<g fill="#EBD2AE" stroke="#CFA372" stroke-width="1.2"><rect x="9" y="28" width="30" height="8" rx="4" transform="rotate(-10 24 32)"/><rect x="11" y="38" width="30" height="8" rx="4" transform="rotate(-6 26 42)"/></g>`
+    +`<g transform="rotate(-10 24 32)">${zig(13,30)}</g><g transform="rotate(-6 26 42)">${zig(15,40)}</g>`,
+  escalope:()=>ASSIETTE+`<path d="M11 37c0-7 7-12 16-12 8 0 11 3 15 3 4 0 7 4 5 9-2 6-10 10-20 10S11 44 11 37z" fill="${CO.dore}"/><g fill="${CO.crou}"><circle cx="19" cy="34" r="1.1"/><circle cx="26" cy="30" r="1.1"/><circle cx="33" cy="36" r="1.1"/><circle cx="24" cy="41" r="1.1"/><circle cx="39" cy="40" r="1.1"/><circle cx="41" cy="32" r="1.1"/></g><circle cx="48" cy="29" r="6.5" fill="#F7D34A" stroke="#E9B12E" stroke-width="1.4"/><path d="M48 29l-4.5-2.5M48 29l4.5-2.5M48 29v5" stroke="#FFF6E6" stroke-width="1.2" stroke-linecap="round"/>${feuilles([[50,44,-20],[45,47,15,1]])}`,
+  salade:()=>feuilles([[16,29,-28],[26,26,8,1],[37,27,-14],[47,30,26,1],[31,30,40]])+`<circle cx="22" cy="31" r="3.6" fill="${CO.tom}"/><circle cx="43" cy="31" r="3.2" fill="${CO.tom}"/><circle cx="33" cy="28" r="5" fill="#F3E7CF" stroke="${CO.dore}" stroke-width="1.4"/><ellipse cx="17" cy="33" rx="2.6" ry="2" fill="#8A5A34"/><ellipse cx="47" cy="34" rx="2.6" ry="2" fill="#8A5A34"/>`+BOL(8,56,33,19),
+  croquante:()=>feuilles([[19,33,-25],[29,30,10,1],[40,31,-12],[46,34,24,1]])+`<g stroke="#E8892B" stroke-width="2" stroke-linecap="round"><path d="M24 31l4-3M33 33l5-3M36 28l3 2M27 35l4-1"/></g><circle cx="22" cy="35" r="3" fill="${CO.tom}"/><circle cx="43" cy="33" r="3" fill="${CO.tom}"/>`+BOL(12,52,36,15),
+  focaccia:()=>`<rect x="7" y="20" width="50" height="28" rx="9" fill="#DCA34E"/><rect x="7" y="20" width="50" height="23" rx="9" fill="#EFC475"/><g fill="#C98A3B">${[[14,26],[24,24],[34,27],[46,25],[18,36],[29,38],[40,35],[50,37]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4"/>`).join("")}</g><g fill="${CO.tom}"><circle cx="20" cy="30" r="4"/><circle cx="43" cy="28" r="4"/><circle cx="33" cy="36" r="3.5"/></g><g fill="#F08A6E"><circle cx="20" cy="30" r="1.8"/><circle cx="43" cy="28" r="1.8"/><circle cx="33" cy="36" r="1.5"/></g><path d="M12 38l4-3 3 3 4-4M36 24l4 3 3-3 4 3M44 38l3-3 3 3" fill="none" stroke="${CO.sal2}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  poutine:()=>COUCHEES+BARQ+`<path d="M12 33C16 26 24 27 28 29C33 24 42 25 46 29C51 28 55 32 53 36L51 41L49 37L45 42L42 37H22L19 42L16 37Z" fill="#6B3A1F"/><g fill="${CO.cr}"><rect x="20" y="28" width="6" height="4" rx="1.5"/><rect x="33" y="27" width="5" height="4" rx="1.5"/><rect x="42" y="31" width="6" height="4" rx="1.5"/><rect x="27" y="33" width="5" height="3.5" rx="1.5"/></g>`,
+  vosgiennes:()=>COUCHEES+BARQ+`<path d="M13 34C17 28 24 29 29 30C34 26 43 27 47 31C52 31 54 35 51 38L49 42L46 38H20L17 41L15 38Z" fill="#F3E6CC"/><g fill="#B5523B"><rect x="19" y="31" width="4.5" height="3.5" rx="1"/><rect x="31" y="29" width="4.5" height="3.5" rx="1"/><rect x="42" y="33" width="4.5" height="3.5" rx="1"/></g><g fill="#A9825E"><path d="M24 35a4 3 0 0 1 8 0z"/><path d="M36 34a4 3 0 0 1 8 0z"/></g>`,
+  popcorn:()=>[[19,24,7],[28,20,8],[38,21,7.5],[46,25,6.5],[33,26,6],[23,27,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${CO.dore}"/>`).join("")
+    +`<g fill="#B8321E"><circle cx="26" cy="18" r="1.6"/><circle cx="40" cy="19" r="1.4"/><circle cx="20" cy="22" r="1.3"/><circle cx="45" cy="24" r="1.2"/></g><g fill="${CO.cr}"><ellipse cx="31" cy="17" rx="1.1" ry=".7"/><ellipse cx="36" cy="23" rx="1.1" ry=".7"/><ellipse cx="22" cy="26" rx="1.1" ry=".7"/></g>`
+    +`<path d="M14 28h36l-5 28a3 3 0 0 1-3 2.5H22a3 3 0 0 1-3-2.5z" fill="${CO.cr}"/>`+[[.12,.26],[.43,.57],[.74,.88]].map(([a,b])=>`<polygon points="${14+36*a},28 ${14+36*b},28 ${19+26*b},57 ${19+26*a},57" fill="#C8322B"/>`).join("")+`<rect x="12" y="26" width="40" height="5" rx="2.5" fill="${CO.noir}"/>`,
+  frites:()=>FRITES+CARTON,
+  cheddar:()=>FRITES+CARTON+`<path d="M16 23Q32 14 48 23V28L45 33L42 28L38 34L35 28L31 33L28 28L24 32L21 28H16Z" fill="${CO.ched}"/><g fill="${CO.crou}"><circle cx="22" cy="21" r="1.6"/><circle cx="30" cy="18" r="1.6"/><circle cx="38" cy="19" r="1.6"/><circle cx="44" cy="22" r="1.5"/><circle cx="27" cy="24" r="1.4"/><circle cx="35" cy="23" r="1.4"/></g>`,
+  dessert:()=>`<path d="M17 12h30l-3.5 42a4 4 0 0 1-4 3.6H24.5a4 4 0 0 1-4-3.6z" fill="#F7F0E4" stroke="rgba(28,28,28,.25)" stroke-width="1.5"/>`+couchesVerre(17,47,12,54,3.5,[[18,22,"#5A3420"],[22,31,CO.cr],[31,37,"#B8743A"],[37,46,CO.cr],[46,53,"#B8743A"]])+`<ellipse cx="38" cy="15" rx="4.5" ry="2.2" fill="${CO.sal}" transform="rotate(-25 38 15)"/><rect x="21" y="15" width="2.4" height="36" rx="1.2" fill="#fff" opacity=".5"/>`,
+  coca:()=>canette("#D0262D",CO.cr),zero:()=>canette(CO.noir,"#D0262D"),cherry:()=>canette("#6E1830","#F2C2CC"),orangina:()=>canette("#F28C28","#FFE9B8"),icetea:()=>canette("#F2A25C",CO.cr),
+  jomo:()=>`<rect x="28" y="6" width="8" height="5" rx="1.5" fill="${CO.noir}"/><path d="M28.5 11h7v6c0 3 6 5 6 11v24a4 4 0 0 1-4 4h-11a4 4 0 0 1-4-4V28c0-6 6-8 6-11z" fill="#C9862F"/><rect x="22.5" y="32" width="19" height="13" rx="1.5" fill="${CO.cr}"/><path d="M28 42c2-5 6-6 8-6-1 4-4 6-8 6z" fill="${CO.sal}"/><rect x="25" y="20" width="2.4" height="30" rx="1.2" fill="#fff" opacity=".25"/>`,
+  eau:()=>bouteille("#2F6FA8"),gaz:()=>bouteille("#3E8A4E",1),
+  jus:()=>`<path d="M18 16h28l-3.2 38a3 3 0 0 1-3 2.8H24.2a3 3 0 0 1-3-2.8z" fill="#F7F0E4" stroke="rgba(28,28,28,.25)" stroke-width="1.5"/>`+couchesVerre(18,46,16,54,3.2,[[25,54,"#F2A33A"]])+`<path d="M35 30L44 6" stroke="#C8322B" stroke-width="2.6" stroke-linecap="round"/><rect x="22" y="19" width="2.4" height="32" rx="1.2" fill="#fff" opacity=".45"/>`
+};
+const GC={},G=id=>GC[id]||(GC[id]=`<svg viewBox="0 0 64 64" aria-hidden="true">${(GL[id]||GL.frites)()}</svg>`);
+const vig=(it,n)=>`<span class="vig">${G(it.id)}${n?`<span class="q">${n}</span>`:""}</span>`;
+/* Une note à la main par rubrique (Caveat, droite) */
+const NOTES={burgers:"le pain brioché vient de chez Becker !",plats:"préparés à la minute !",cote:"nos frites sont coupées ici !",boissons:"bien fraîches !"};
+const FLN='<svg viewBox="0 0 44 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6C30 3 17 7 8 18"/><path d="M7 10v8h8"/></svg>';
+
 /* La lampe officielle de la charte (lampe-double-b.svg : fil, abat-jour noir liseré jaune, faisceau doré qui s'efface vers le bas),
    avec le logo posé dans le haut du faisceau, là où il est le plus clair. Seuls le faisceau et le logo s'allument ; la lampe se balance doucement. */
 const STOPS=[[0,"#FFF0D6",.96],[.16,"#F6DCB0",.9],[.36,"#F4D6A6",.78],[.52,"#F4D29E",.56],[.59,"#F5CF96",.43],[.67,"#F6CD8D",.29],[.77,"#F6C882",.14],[.88,"#F7C070",.04],[1,"#F7B32F",0]]
@@ -481,11 +588,11 @@ const B=(id,n,d,px,r,x)=>({id,cat:"burgers",n,d,px,g:[MENU,PAIN,SAUCE_MENU],r,..
 const S=(id,n,d,px,x)=>({id,cat:"boissons",n,d,px,...x});
 const ITEMS=[
   B("mois","Burger du mois","La recette du mois est écrite sur le tableau du restaurant.",12.9,[],{une:1,hub:1}),
-  B("boeuf","Le Bœuf","Steak de bœuf façon bouchère 180 g, crème de cheddar, salade iceberg, tomates, sauce maison burger aux cornichons.",14.5,["Crème de cheddar","Salade iceberg","Tomates","Sauce burger aux cornichons"]),
+  B("boeuf","Le Bœuf","Steak de bœuf façon bouchère 180 g, crème de cheddar, salade iceberg, tomates, sauce maison burger aux cornichons.",14.5,["Crème de cheddar","Salade iceberg","Tomates","Sauce burger aux cornichons"]),
   B("poulet","Le Poulet","Poulet crispy pané au panko, cheddar, pickles d'oignons rouges, tomates, salade iceberg, sauce maison yaourt aux herbes.",13.2,["Cheddar","Pickles d'oignons rouges","Tomates","Salade iceberg","Sauce yaourt aux herbes"],{tags:["Halal"]}),
   B("pulled","Le Pulled Pork","Effiloché de porc cuit à basse température, salade coleslaw, sauce maison thaï.",13.2,["Salade coleslaw","Sauce thaï"]),
   B("vege","Le Végétarien","Chèvre pané au panko, carottes râpées, salade iceberg, tomates, pickles de légumes de saison, sauce maison crème et miel.",12,["Carottes râpées","Salade iceberg","Tomates","Pickles de légumes","Sauce crème et miel"]),
-  {id:"smash",cat:"burgers",n:"Le Smash",d:"Steak smashé 100 g, oignons rouges caramélisés, cornichons, sauce maison paprika fumé. Servi dans un potato bun.",px:8.5,
+  {id:"smash",cat:"burgers",n:"Le Smash",d:"Steak smashé 100 g, oignons rouges caramélisés, cornichons, sauce maison paprika fumé. Servi dans un potato bun.",px:8.5,
     g:[{id:"taille",t:"Simple ou double ?",def:0,ch:[{l:"Simple",c:"Simple"},{l:"Double steak",c:"Double steak",d:2}]},MENU,SAUCE_MENU],r:["Oignons caramélisés","Cornichons","Sauce paprika fumé"]},
   {id:"saucisses",cat:"plats",n:"Saucisses blanches curry",d:"Saucisses blanches poêlées, sauce curry tomatée et douce, frites maison.",px:12,g:[SAUCE]},
   {id:"escalope",cat:"plats",n:"Escalope de porc panée façon viennoise",d:"Une escalope croustillante et dorée, frites maison et salade verte.",px:12.7,
@@ -496,18 +603,18 @@ const ITEMS=[
   {id:"vosgiennes",cat:"plats",n:"Frites vosgiennes",d:"Frites maison nappées d'une sauce crème onctueuse, petits lardons et champignons de Paris poêlés.",px:9.7,r:["Lardons","Champignons"]},
   {id:"enfant",cat:"plats",n:"Menu enfant",d:"Burger steak smashé, sauce au choix, petite frite maison et dessert.",px:7.5,g:[SAUCE]},
   {id:"popcorn",cat:"cote",n:"Pop-corn de poulet coréen",d:"Bouchées de poulet marinées aux saveurs coréennes, panées et enrobées d'une sauce épicée. Parfait pour partager à deux.",px:4.5,nouveau:1,tags:["Épicé"],
-    g:[{id:"poids",t:"Quelle quantité ?",req:1,tot:1,m:"Choisissez la quantité",ch:[{l:"100 g"},{l:"200 g",d:3}]}]},
+    g:[{id:"poids",t:"Quelle quantité ?",req:1,tot:1,m:"Choisissez la quantité",ch:[{l:"100 g"},{l:"200 g",d:3}]}]},
   {id:"frites",cat:"cote",n:"Portion de frites maison",d:"Pommes de terre fraîches, coupées et cuites sur place, épices douces.",px:3.5,g:[SAUCE]},
   {id:"cheddar",cat:"cote",n:"Frites cheddar",d:"Frites maison nappées d'une crème de cheddar et d'oignons frits croustillants.",px:4.5,r:["Oignons frits"]},
   {id:"croquante",cat:"cote",n:"Salade croquante",d:"Salade verte, carottes râpées et tomates, pour une touche croquante.",px:2,r:["Carottes râpées","Tomates"]},
   {id:"dessert",cat:"desserts",n:"Dessert du jour",d:"Préparé sur place ou choisi avec soin.",px:5.5,une:1,jour:1,hub:1},
-  S("coca","Coca-Cola","33 cl",3),S("zero","Coca-Cola zéro","33 cl",3),S("cherry","Coca-Cola cherry","33 cl",3),S("orangina","Orangina","33 cl",3),
-  S("icetea","Lipton Ice Tea pêche","33 cl",3),S("jomo","Thé glacé bio JOMO","35 cl, saveur selon l'arrivage",4.2),
-  S("eau","Eau plate Carola","50 cl ou 1 L",2.8,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:2.1}]}]}),
-  S("gaz","Eau gazeuse Carola","50 cl ou 1 L",3.1,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:1.8}]}]}),
-  S("jus","Jus de fruits","25 cl",3.9,{g:[{id:"parfum",t:"Quel jus ?",req:1,m:"Choisissez un jus",ch:["Tomate","Abricot","Ananas"].map(l=>({l,c:"Jus "+bas(l)}))}]})
+  S("coca","Coca-Cola","33 cl",3),S("zero","Coca-Cola zéro","33 cl",3),S("cherry","Coca-Cola cherry","33 cl",3),S("orangina","Orangina","33 cl",3),
+  S("icetea","Lipton Ice Tea pêche","33 cl",3),S("jomo","Thé glacé bio JOMO","35 cl, saveur selon l'arrivage",4.2),
+  S("eau","Eau plate Carola","50 cl ou 1 L",2.8,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:2.1}]}]}),
+  S("gaz","Eau gazeuse Carola","50 cl ou 1 L",3.1,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:1.8}]}]}),
+  S("jus","Jus de fruits","25 cl",3.9,{g:[{id:"parfum",t:"Quel jus ?",req:1,m:"Choisissez un jus",ch:["Tomate","Abricot","Ananas"].map(l=>({l,c:"Jus "+bas(l)}))}]})
 ];
-const CATS=[["burgers","Burgers","Nos burgers","Le pain au choix : bun brioché de la Pâtisserie Becker ou demi-baguette. Le smash est servi dans un potato bun."],
+const CATS=[["burgers","Burgers","Nos burgers","Le pain au choix : bun brioché ou demi-baguette. Le smash est servi dans un potato bun."],
   ["plats","Plats","Nos plats",""],
   ["cote","À côté","À côté","Avec les frites, une sauce classique est offerte : ketchup, mayonnaise, barbecue ou andalouse."],
   ["desserts","Desserts","Le dessert",""],["boissons","Boissons","Nos boissons",""]];
@@ -553,31 +660,33 @@ function action(it,n){
   return simple(it)&&n?`<div class="pas p"><button data-moins="${it.id}" aria-label="Enlever un">${n===1?I.poub:I.moins}</button><span>${n}</span><button aria-label="Ajouter un">${I.plus}</button></div>`:`<span class="aj" aria-hidden="true">${I.plus}</span>`;
 }
 const att=(it,cls,n)=>`class="${cls}${n?" pris":""}${epuise(it)?" epuise":""}" role="button" tabindex="0" data-it="${it.id}" aria-label="${esc(nomDe(it))}${epuise(it)?", épuisé ce soir":""}"`;
-const qte=(it,n)=>n&&!simple(it)?`<span class="q" aria-label="${n} dans votre bon">${n}</span>`:"";
 const maqHub=it=>MAQUETTE&&it.hub?`<p class="maq">Maquette : ${it.jour?"nom":"texte"} d'exemple, tu l'écriras dans ton hub.</p>`:"";
 function ligne(it){
   const n=nbDe(it.id),nouv=it.nouveau&&!epuise(it);
-  return`<div ${att(it,"li"+(nouv?" nouv":""),n)}>${nouv?'<span class="macaron">Nouveau</span>':""}
-    <div class="li-t"><h3>${qte(it,n)}${esc(it.n)}${(it.tags||[]).map(t=>`<span class="mot">${t}</span>`).join("")}</h3><p>${esc(descDe(it))}</p>${maqHub(it)}</div>
+  return`<div ${att(it,"li"+(nouv?" nouv":""),n)}>${vig(it,simple(it)?0:n)}${nouv?'<span class="macaron">Nouveau</span>':""}
+    <div class="li-t"><h3>${esc(it.n)}${(it.tags||[]).map(t=>`<span class="mot">${t}</span>`).join("")}</h3><p>${esc(descDe(it))}</p>${maqHub(it)}</div>
     <div class="li-p">${prixCarte(it)}</div>${action(it,n)}</div>`;
 }
+/* À la une : le burger du mois (cadre sombre, prêt pour la vraie photo) et le dessert du jour (sous la lampe) */
 function une(it){
-  const n=nbDe(it.id);
-  return`<div ${att(it,"une"+(it.jour?" jour":""),n)}><div><span class="pastille">${it.jour?"Dessert du jour":"Midi et soir, tout le mois"}</span>
-    <h3>${qte(it,n)}${esc(nomDe(it))}</h3><p>${esc(descDe(it))}</p>${maqHub(it)}</div>
-    <div class="une-b">${it.jour?`<div class="une-p">${prixCarte(it)}</div>`:""}${action(it,n)}</div></div>`;
+  const n=nbDe(it.id),mois=!it.jour;
+  const note=!MAQUETTE?"":mois?`<p class="maq">Maquette : recette d'exemple, tu l'écriras dans ton hub. Ta photo du burger prendra toute la place, comme sur tes posts.</p>`:maqHub(it);
+  return`<div ${att(it,"une "+(mois?"mois":"jour"),n)}>
+    <div class="une-t"><span class="pastille">${mois?"Midi et soir, tout le mois":"Dessert du jour"}</span><h3>${esc(nomDe(it))}</h3><p>${esc(descDe(it))}</p>${note}</div>
+    ${mois?`<span class="une-g">${G(it.id)}</span>`:`<div class="une-l">${lampe()}<span class="une-g">${G(it.id)}</span></div>`}
+    <div class="une-b">${mois?"":prixCarte(it)}${action(it,n)}${n&&!simple(it)?`<span class="dans"><span class="q">${n}</span>dans votre bon</span>`:""}</div></div>`;
 }
 const catsDispo=()=>CATS.filter(c=>ITEMS.some(i=>i.cat===c[0]&&dispo(i)));
 function rendre(){
   if(!catsDispo().some(c=>c[0]===CAT))CAT="burgers";
   $("#railCats").innerHTML=catsDispo().map(([k,l])=>`<button class="rb" role="tab" data-cat="${k}" aria-selected="${k===CAT}">${IC[k]}${l}</button>`).join("");
   const c=CATS.find(x=>x[0]===CAT),l=ITEMS.filter(i=>i.cat===CAT&&dispo(i));
-  $("#main").innerHTML=`<section class="rub"><h2>${c[2]}</h2><div class="filet"></div>${c[3]?`<p class="sous">${c[3]}</p>`:""}
+  $("#main").innerHTML=`<section class="rub"><div class="rub-t"><h2>${c[2]}</h2>${NOTES[CAT]?`<p class="note">${FLN}${NOTES[CAT]}</p>`:""}</div><div class="filet"></div>${c[3]?`<p class="sous">${c[3]}</p>`:""}
     ${l.filter(i=>i.une).map(une).join("")}${l.some(i=>!i.une)?`<div class="liste">${l.filter(i=>!i.une).map(ligne).join("")}</div>`:""}</section>`;
   rendrePanier();
 }
 function lignesHTML(){
-  if(!PANIER.length)return'<p class="vide">Votre bon est vide.<br>Touchez un plat pour l\'ajouter.</p>';
+  if(!PANIER.length)return`<div class="vide">${vig(PAR.boeuf,0)}<p>Votre bon est vide.<br>Touchez un plat pour l'ajouter.</p></div>`;
   return PANIER.map((l,i)=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);
     return`<div class="ln${l.k===NEUF?" neuf":""}"><div class="ln-h"><b><span class="lq">${l.q} ×</span> ${esc(nomDe(it))}</b><span class="lpx">${eur(prixU(it,l.sel)*l.q,1)}</span></div>
       ${d.opts.length||d.sans.length?`<div class="det">${[...d.opts.map(esc),...d.sans.map(s=>`<span class="s">${esc(s)}</span>`)].join(" · ")}</div>`:""}
@@ -591,7 +700,7 @@ function rendrePanier(){
   $("#cartL").innerHTML=lignesHTML();$("#cartP").innerHTML=piedPanier();
   const n=nbArt(),bar=$("#bar");bar.classList.toggle("on",n>0&&ECRAN==="carte");$("#barN").textContent=n;$("#barM").textContent=eur(total(),1);
   if(n>nbAvant){bar.classList.remove("bump");void bar.offsetWidth;bar.classList.add("bump")}nbAvant=n;
-  if($("#voile").dataset.v==="panier"){$("#fC").innerHTML=`<h2 id="fT">Votre bon</h2><p class="d">À emporter</p><div style="margin-top:10px">${lignesHTML()}</div>`;$("#fP").innerHTML=`<div style="width:100%;display:grid;gap:10px">${piedPanier()}</div>`}
+  if($("#voile").dataset.v==="panier"){$("#fC").innerHTML=`<img class="bonlogo" src="logo.png" alt="Double B"><h2 id="fT">Votre bon</h2><p class="d">À emporter</p><div style="margin-top:10px">${lignesHTML()}</div>`;$("#fP").innerHTML=`<div style="width:100%;display:grid;gap:10px">${piedPanier()}</div>`}
   NEUF=null;
 }
 
@@ -641,7 +750,7 @@ function rendrePlat(){
     return`<button class="op${s?" sans":""}" data-ing="${esc(x)}" aria-pressed="${!s}">${rond(1)}<span class="ll">${esc(x)}</span>${s?'<span class="pp">Sans</span>':""}</button>`}).join("")}</div></div>`:"";
   const choix=(it.g||[]).some(g=>g.type==="sauces"||g.ch&&g.ch.some(c=>c.al));
   const alg=`<p class="alg"><b>Allergènes${choix?" avec vos choix":""} :</b> ${texteAl(alChoix(it,sel))}${AL_NOTE[it.id]?". "+AL_NOTE[it.id]:""}${MAQUETTE?"<em>liste provisoire</em>":""}</p>`;
-  $("#fC").innerHTML=`<h2 id="fT">${esc(nomDe(it))}</h2><p class="d">${esc(descDe(it))}</p>${alg}${grps}${ings}`;$("#fC").scrollTop=sc;
+  $("#fC").innerHTML=`<div class="f-tete">${vig(it,0)}<div><h2 id="fT">${esc(nomDe(it))}</h2><p class="d">${esc(descDe(it))}</p></div></div>${alg}${grps}${ings}`;$("#fC").scrollTop=sc;
   const manque=(it.g||[]).find(g=>vis(it,g,sel)&&g.req&&sel[g.id]==null);
   $("#fP").innerHTML=`<div class="pas"><button data-sq="-1" aria-label="Un de moins">${I.moins}</button><span>${q}</span><button data-sq="1" aria-label="Un de plus">${I.plus}</button></div>
     <button class="gros" data-ajout ${manque?'aria-disabled="true"':""}>${manque?manque.m:`${ligne?"Enregistrer":"Ajouter à mon bon"} <b>${eur(prixU(it,sel)*q,1)}</b>`}</button>`;
@@ -675,7 +784,7 @@ const aDessert=()=>!dessertDispo()||PANIER.some(l=>PAR[l.id].cat==="desserts");
 function valider(){if(!PANIER.length)return;if(!SUGG&&(!aBoisson()||!aDessert())){SUGG={b:!aBoisson(),d:!aDessert(),ajout:0};ouvrir("sugg","","");rendreSugg()}else ouvrirPrenom()}
 function rendreSugg(){
   const{b,d,ajout}=SUGG,titre=b&&d?"Une boisson ou un dessert ?":b?"Une boisson avec ça ?":"Et le dessert du jour ?";
-  const op=it=>{const n=nbDe(it.id);return`<button class="op${n?" on":""}" data-su="${it.id}">${rond(1)}<span class="ll">${esc(it.jour?REG.dessert.nom:it.n)}${it.jour?"<small>Dessert du jour</small>":it.d?`<small>${esc(it.d)}</small>`:""}</span>${n?`<span class="q">${n}</span>`:""}<span class="pp">${eur(base(it))}</span></button>`};
+  const op=it=>{const n=nbDe(it.id);return`<button class="op${n?" on":""}" data-su="${it.id}">${rond(1)}${vig(it,0)}<span class="ll">${esc(it.jour?REG.dessert.nom:it.n)}${it.jour?"<small>Dessert du jour</small>":it.d?`<small>${esc(it.d)}</small>`:""}</span>${n?`<span class="q">${n}</span>`:""}<span class="pp">${eur(base(it))}</span></button>`};
   $("#fC").innerHTML=`<h2 id="fT">${titre}</h2><p class="d">Touchez pour ajouter. Touchez encore pour en prendre un de plus.</p>
     ${d?`<div class="ops une-s" style="margin-top:18px">${op(PAR.dessert)}</div>`:""}
     ${b?`${d?'<p class="sugt">Les boissons</p>':'<div style="height:18px"></div>'}<div class="ops">${boissonsDispo().map(op).join("")}</div>`:""}`;
@@ -716,7 +825,7 @@ function montrerFin(){
   ecran("fin");let s=30;const maj=()=>{$("#decompte").textContent=`Retour à l'accueil dans ${s} s`;if(s--<=0)accueil()};
   clearInterval(finT);maj();finT=setInterval(()=>{if(!$("#voile").classList.contains("on"))maj()},1000);
 }
-const bon=o=>`<div class="bon-t"><b>${esc(o.prenom)}</b><span>À emporter · ${o.heure}</span></div>
+const bon=o=>`<img class="bonlogo" src="logo.png" alt="Double B"><div class="bon-t"><b>${esc(o.prenom)}</b><span>À emporter · ${o.heure}</span></div>
   ${o.lignes.map(l=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);return`<div class="bl"><b>${l.q} × ${esc(it.jour?"Dessert du jour ("+o.dessert+")":nomDe(it,1))}</b>${d.opts.map(x=>`<span>${esc(x)}</span>`).join("")}${d.sans.map(x=>`<span class="bs">✕ ${esc(x)}</span>`).join("")}</div>`}).join("")}
   <div class="bon-tot"><span>À régler au comptoir</span><b>${eur(o.total,1)}</b></div>`;
 const relance=el=>{el.classList.remove("anim");void el.offsetWidth;el.classList.add("anim")};
