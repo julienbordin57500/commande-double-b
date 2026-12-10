@@ -4,105 +4,138 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Double B · Commande à emporter</title>
-<meta name="claude:search" content="Maquette d'une borne de commande à emporter pour iPad : la carte d'un restaurant de burgers par rubriques, choix seul ou en menu, sauces, ingrédients à retirer, suggestion de boisson, prénom tapé sur un grand clavier puis envoi en cuisine. Accueil brun sombre, carte crème, boutons jaunes, gros textes faciles à toucher. Comme une borne de fast-food ou un kiosque de commande en libre-service.">
+<meta name="claude:search" content="Maquette d'une borne de commande à emporter pour iPad : accueil brun du soir avec une lampe suspendue qui s'allume et éclaire le logo, carte crème par rubriques sur un rail sombre, étiquettes de prix jaunes, choix seul ou en menu, sauces, ingrédients à retirer, allergènes, plats épuisés, écran borne fermée, prénom tapé sur un grand clavier puis envoi en cuisine. Comme une borne de fast-food ou un kiosque de commande en libre-service.">
 <meta name="theme-color" content="#2E1D11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..700&family=DM+Sans:opsz,wght@9..40,400..700&family=Caveat:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..700&family=DM+Sans:opsz,wght@9..40,400..700&family=Caveat:wght@600&display=swap">
 <style>
 /* VOICE   chaleureux et simple, vouvoiement, pour tous les âges : une seule chose à faire par écran
-   IDEA    l'accueil = la boîte à emporter du soir (brun fumé, autocollant du logo) ; la carte = la carte papier crème du Double B
-   PICTURE la carte elle-même : rubriques illustrées à gauche, grosses tuiles, la commande toujours visible
-   COLOUR  brun fumé #2E1D11 (accueil du soir), crème #F4EEE3 (carte), noir #1C1C1C, jaune #F7B32F (boutons), jaune beurre #FFE9B8
-   TYPE    Bricolage Grotesque 600-700 (titres, prix), DM Sans (texte), Caveat (une seule note à la main) : charte du Double B
-   LAYOUT  iPad paysage : rubriques | carte | commande ; portrait : rubriques | carte + barre en bas ; téléphone : tout empilé */
+   IDEA    le soir au Double B : la lampe du site s'allume et éclaire le logo ; la carte = la carte papier crème, rubriques sur un rail brun
+   PICTURE la lampe officielle (fil, abat-jour noir liseré jaune, faisceau doré) ; étiquettes de prix jaunes ; filet hachuré
+   COLOUR  brun fumé #2E1D11 (accueil, rail), crème #F4EEE3 (carte), noir #1C1C1C, jaune #F7B32F (prix, boutons), jaune beurre #FFE9B8 (dessert du jour)
+   TYPE    Bricolage Grotesque 600-700 (titres, version étroite pour les rubriques), DM Sans (texte), Caveat (une seule note à la main) : charte du Double B
+   LAYOUT  iPad paysage : rail | carte | commande ; portrait : rail | carte + barre en bas ; téléphone : tout empilé */
 :root{color-scheme:light;--cr:#F4EEE3;--cr2:#EAE1D2;--sf:#FBF7EF;--j:#F7B32F;--jc:#FFE9B8;--n:#1C1C1C;--g:#5A5148;--lu:#FFF1D6;--bc:#FFF6E6;--bf:#2E1D11;--bn:#1A120B;--mois:#FF5A4E;
-  --T:"Bricolage Grotesque",system-ui,sans-serif;--B:"DM Sans",system-ui,sans-serif;--px:max(24px,env(safe-area-inset-left))}
+  --T:"Bricolage Grotesque",system-ui,sans-serif;--B:"DM Sans",system-ui,sans-serif;--px:max(24px,env(safe-area-inset-left));--rail:156px;
+  --ombre:0 1px 0 rgba(46,29,17,.05),0 8px 22px rgba(46,29,17,.08)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--cr);color:var(--n);font:17px/1.45 var(--B);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:var(--n);-webkit-user-select:text;user-select:text}
 :focus-visible{outline:3px solid var(--n);outline-offset:3px}
 h1,h2,h3,h4{font-family:var(--T);font-weight:700;margin:0;text-wrap:balance}
 .filet{height:10px;background:repeating-linear-gradient(115deg,var(--n) 0 3px,transparent 3px 11px);flex:none}
 .maq{margin:14px 0 0;font-size:14px;color:var(--g)}
 
-/* ---- Accueil : le soir, la boîte à emporter ---- */
+/* ---- La lampe du Double B (fichier officiel de la charte : fil, abat-jour, faisceau ; le logo dans le haut du faisceau) ---- */
+.lp{display:block;width:100%;height:auto;overflow:visible}
+.lp .osc{transform-box:view-box;transform-origin:150px 0}
+.anim .lp .fx,.anim .lp .logo{animation:allume 1.5s linear both}
+.anim .lp .fx{animation:allume 1.5s linear both,respire 7s ease-in-out 1.5s infinite}
+.anim .lp .osc{animation:oscille 9s ease-in-out 1.5s infinite}
+@keyframes allume{0%{opacity:0}9%{opacity:.8}15%{opacity:.06}27%{opacity:.9}33%{opacity:.25}50%,100%{opacity:1}}
+@keyframes respire{0%,100%{opacity:1}50%{opacity:.88}}
+@keyframes oscille{0%,100%{transform:rotate(0)}25%{transform:rotate(1.2deg)}75%{transform:rotate(-1.2deg)}}
+.eteinte .fx,.eteinte .logo{display:none}
+
+/* ---- Accueil : le soir, la lampe s'allume ---- */
 .ecran{position:fixed;inset:0;z-index:30;display:none;flex-direction:column}
 .ecran.on{display:flex}
-#accueil{background:linear-gradient(var(--bf) 45%,var(--bn));color:var(--bc);cursor:pointer}
-.acc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:max(32px,env(safe-area-inset-top)) var(--px) max(28px,env(safe-area-inset-bottom));overflow-y:auto}
-.acc>:first-child{margin-top:auto}.acc>:last-child{margin-bottom:auto}
-.autow{position:relative;flex:none}
-.auto{width:clamp(150px,22vh,240px);aspect-ratio:1;border-radius:50%;background:var(--lu);display:grid;place-items:center;transform:rotate(-10deg);box-shadow:0 22px 50px rgba(0,0,0,.45),inset 0 0 0 6px rgba(46,29,17,.06)}
-.auto img{width:80%;height:auto;display:block}
-.main-note{position:absolute;left:calc(100% + 14px);top:18%;font:600 31px/1 "Caveat",cursive;color:var(--j);white-space:nowrap;text-align:left}
-.main-note svg{display:block;width:64px;height:40px;margin:4px 0 0 -8px}
-.salut{margin-top:clamp(16px,3vh,34px);font:700 clamp(24px,3.2vw,30px)/1 var(--T);color:var(--j)}
-#accueil h1{font-size:clamp(36px,5.6vw,60px);line-height:1.04;margin-top:8px;max-width:17ch}
-#accueil .lead{margin:16px auto 0;font-size:clamp(18px,2.3vw,21px);max-width:38ch;color:rgba(255,246,230,.86)}
-.alaune{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(18px,3vh,32px)}
+#accueil,#ferme{background:linear-gradient(var(--bf) 50%,var(--bn));color:var(--bc);--lw:clamp(300px,min(46vh,90vw),560px)}
+#accueil{cursor:pointer}
+.acc{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--lw)*.74) var(--px) max(28px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden}
+.accb{margin:auto 0;display:flex;flex-direction:column;align-items:center;width:100%}
+.lampe{position:absolute;top:0;left:50%;width:var(--lw);margin-left:calc(var(--lw)/-2);pointer-events:none}
+.main-note{position:absolute;left:calc(50% + var(--lw)*.24);top:calc(var(--lw)*.29);font:600 31px/1 "Caveat",cursive;color:var(--j);white-space:nowrap;text-align:left;pointer-events:none}
+.main-note svg{display:block;width:64px;height:40px;margin:4px 0 0 -14px}
+.salut{margin:0;font:700 clamp(24px,3.2vw,30px)/1 var(--T);color:var(--j)}
+#accueil h1,#ferme h1{font-size:clamp(36px,5.6vw,60px);line-height:1.04;margin-top:10px;max-width:17ch}
+#accueil .lead,#ferme .lead{margin:16px auto 0;font-size:clamp(18px,2.3vw,21px);max-width:38ch;color:rgba(255,246,230,.86)}
+.alaune{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(18px,3vh,30px)}
 .au{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 20px 10px 16px;border-radius:16px;background:rgba(255,241,214,.07);border:1.5px solid rgba(255,241,214,.18);color:var(--bc);text-align:left;font-size:17px;font-weight:600;line-height:1.25}
 .au small{display:block;font-size:14px;font-weight:500;color:rgba(255,246,230,.7)}
 .au i{width:14px;height:14px;border-radius:50%;flex:none}
-.commencer{flex:none;margin-top:clamp(20px,3.5vh,40px);width:min(460px,100%);min-height:82px;border:0;border-radius:20px;background:var(--j);color:var(--n);font:700 25px var(--T);animation:appel 2.4s ease-in-out infinite}
+.commencer{flex:none;margin-top:clamp(20px,3.5vh,36px);width:min(460px,100%);min-height:82px;border:0;border-radius:20px;background:var(--j);color:var(--n);font:700 25px var(--T);animation:appel 2.4s ease-in-out infinite}
 @keyframes appel{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-.sig{margin:18px 0 0;font-size:16px;color:var(--lu);opacity:.8}
-#accueil .maq{color:rgba(255,246,230,.55)}
+#accueil .maq,#ferme .maq{color:rgba(255,246,230,.55)}
+.hubl{color:rgba(255,246,230,.6)!important;font-size:14px!important;font-weight:500!important;min-height:44px}
+#ferme .acc{padding-top:calc(var(--lw)*.34)}
+#ferme h1{max-width:16ch}
 
 /* ---- La carte ---- */
 #app{height:100dvh;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:16px;padding:max(14px,env(safe-area-inset-top)) var(--px) 12px}
-.top img{height:54px;width:auto;display:block}
-.top .info{flex:1;text-align:right;color:var(--g);font-size:15px;line-height:1.3}
-.top .info b{color:var(--n);font-weight:600}
+.top{display:none}
 .btn2{min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--n);background:transparent;font-weight:600;font-size:16px;white-space:nowrap}
-.app-filet{margin:0 var(--px)}
-.corps{flex:1;display:flex;min-height:0;padding-top:16px}
-.rail{flex:none;width:132px;display:flex;flex-direction:column;gap:10px;padding:0 0 24px var(--px);overflow-y:auto;scrollbar-width:none}
+.corps{flex:1;display:flex;min-height:0}
+.rail{flex:none;width:var(--rail);display:flex;flex-direction:column;gap:8px;padding:0 12px max(16px,env(safe-area-inset-bottom));background:linear-gradient(var(--bf),var(--bn));color:var(--bc);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
-.rb{flex:none;min-height:104px;border-radius:18px;border:1.5px solid var(--cr2);background:var(--sf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 17px/1.1 var(--T);padding:10px 6px}
-.rb svg{width:44px;height:44px}
-.rb[aria-selected=true]{background:var(--n);color:var(--cr);border-color:var(--n)}
-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130px}
-.rub h2{font-size:clamp(30px,3.6vw,38px);line-height:1.05}
-.rub .sous{margin:6px 0 0;color:var(--g);font-size:16px;max-width:62ch}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:16px}
-.pl{position:relative;display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;border-radius:18px;background:var(--sf);border:1.5px solid var(--cr2);min-height:190px;cursor:pointer;transition:transform .12s,border-color .2s}
+.rail-lampe{flex:none;height:186px;margin:0 -12px 2px;display:flex;justify-content:center;align-items:flex-start;overflow:hidden;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.rail-lampe .lp{flex:none;width:310px}
+.rail-cats{display:flex;flex-direction:column;gap:8px}
+.rb{flex:none;min-height:86px;border-radius:16px;border:0;background:transparent;color:var(--bc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 17px/1.1 var(--T);padding:10px 6px;transition:background .15s}
+.rb svg{width:40px;height:40px;color:var(--lu)}
+.rb:active{background:rgba(255,241,214,.08)}
+.rb[aria-selected=true]{background:var(--j);color:var(--n)}
+.rb[aria-selected=true] svg{color:var(--n)}
+.rail-outils{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.ro{min-height:62px;border-radius:14px;border:1.5px solid rgba(255,241,214,.24);background:transparent;color:var(--bc);font:600 15px/1.15 var(--B);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 8px}
+.ro svg{width:20px;height:20px;flex:none}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,env(safe-area-inset-top)) 24px 130px}
+.rub h2{font-size:clamp(46px,5.4vw,62px);line-height:.92;font-stretch:75%}
+.rub .filet{margin-top:14px}
+.rub .sous{margin:12px 0 0;color:var(--g);font-size:16px;max-width:62ch}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr));gap:16px;margin-top:20px}
+.pl{position:relative;display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;border-radius:20px;background:var(--sf);border:2px solid transparent;box-shadow:var(--ombre);min-height:200px;cursor:pointer;transition:transform .12s,border-color .2s}
 .pl:active{transform:scale(.985)}
-.pl.pris{border-color:var(--n);box-shadow:inset 0 0 0 1px var(--n)}
-.pl h3{font-size:22px;font-weight:600;line-height:1.15}
+.pl.pris{border-color:var(--n)}
+.pl h3{font-size:23px;line-height:1.12;margin-right:40px}
 .pl p{margin:0;color:var(--g);font-size:16px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
+.pl p.maq{font-size:14px;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-right:40px}
 .tags:empty{display:none}
 .tag{font:600 13px/1 var(--B);padding:6px 10px;border-radius:999px;background:var(--cr2)}
 .tag.mois{background:var(--mois)}
-.tag.jc{background:var(--jc)}
-.tag.dans{background:var(--n);color:var(--cr)}
-.bas{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.px{font:700 22px/1.15 var(--T);white-space:nowrap}
-.px small{display:block;font:500 15px/1.3 var(--B);color:var(--g)}
-.plus{flex:none;width:56px;height:56px;border-radius:50%;background:var(--j);display:grid;place-items:center}
+.tag.dans,.tag.ep{background:var(--n);color:var(--bc)}
+.bas{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:6px}
+.px{line-height:1.2}
+.etq{display:inline-block;background:var(--j);border-radius:10px;padding:8px 12px 7px;font:700 22px/1 var(--T);white-space:nowrap}
+.px em{font-style:normal;font-size:15px;color:var(--g);margin-left:8px}
+.px small{display:block;margin-top:7px;font-size:15px;color:var(--g);white-space:nowrap}
+.plus{flex:none;width:58px;height:58px;border-radius:50%;background:var(--n);color:var(--bc);display:grid;place-items:center}
 .plus svg,.mini svg{width:24px;height:24px}
-.mini{display:flex;align-items:center;gap:2px;background:var(--j);border-radius:999px;padding:3px}
-.mini button{width:50px;height:50px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center}
+.mini{display:flex;align-items:center;gap:2px;background:var(--n);color:var(--bc);border-radius:999px;padding:3px}
+.mini button{width:50px;height:50px;border-radius:50%;border:0;background:transparent;color:inherit;display:grid;place-items:center}
 .mini span{min-width:26px;text-align:center;font:700 20px var(--T)}
-.macaron{position:absolute;top:-12px;right:16px;width:72px;height:72px;border-radius:50%;background:var(--j);display:grid;place-items:center;transform:rotate(-10deg);font:600 14px/1 var(--T);box-shadow:0 4px 12px rgba(28,28,28,.14)}
+.info-b{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--cr2);background:transparent;color:var(--g);display:grid;place-items:center;z-index:1}
+.info-b svg{width:22px;height:22px}
+.macaron{position:absolute;top:-18px;left:-14px;width:76px;height:76px;border-radius:50%;background:var(--j);display:grid;place-items:center;transform:rotate(-10deg);font:600 13px/1 var(--T);box-shadow:0 4px 12px rgba(28,28,28,.16);z-index:1}
 .macaron::before{content:"";position:absolute;inset:5px;border:1.5px dashed var(--n);border-radius:50%}
+.pl.nouv .tags{display:flex;padding-left:56px;min-height:30px}
+/* Épuisé ce soir : en gris, on ne peut plus le prendre */
+.pl.epuise{cursor:default;background:transparent;box-shadow:none;border:2px dashed #D3C8B6}
+.pl.epuise:active{transform:none}
+.pl.epuise h3,.pl.epuise p,.pl.epuise .px{opacity:.45}
+.pl.epuise .etq{background:var(--cr2)}
 /* Tuile à la une : burger du mois, dessert du jour */
-.pl.une{grid-column:1/-1;flex-direction:row;align-items:center;gap:20px;min-height:150px;padding:22px 22px 22px 24px}
-.pl.une.jour{background:var(--jc);border-color:#EED9A6}
-.une .txt{flex:1;display:flex;flex-direction:column;gap:8px}
-.une h3{font-size:clamp(24px,3vw,30px);font-weight:700}
-.une .bas{margin:0;flex-direction:column;align-items:flex-end;gap:12px}
-@media(max-width:560px){.pl.une{flex-direction:column;align-items:stretch}.une .bas{flex-direction:row;align-items:flex-end}}
+.pl.une{grid-column:1/-1;flex-direction:row;align-items:stretch;gap:22px;min-height:170px;padding:24px}
+.pl.une.jour{background:var(--jc)}
+.pl.une.jour .info-b{border-color:#E8D29C}
+.une .txt{flex:1;display:flex;flex-direction:column;gap:10px}
+.une h3{font-size:clamp(36px,4.2vw,46px);line-height:.95;font-stretch:75%;margin-right:0}
+.une .bas{margin:0;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:12px;padding-top:52px}
+.une .px{text-align:right}
+@media(max-width:560px){.pl.une{flex-direction:column}.une .bas{flex-direction:row;align-items:flex-end;justify-content:space-between;padding-top:0}.une .px{text-align:left}}
 
 /* ---- La commande ---- */
 .cart{display:none}
 .vide{margin-top:12px;padding:22px 18px;border-radius:16px;background:var(--cr);color:var(--g);font-size:16px;text-align:center}
 .vide svg{display:block;width:46px;height:46px;margin:0 auto 8px;color:var(--cr2)}
-.ln{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-bottom:1.5px dashed var(--cr2)}
+.ln{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 10px;margin:0 -10px;border-bottom:1.5px dashed var(--cr2);border-radius:12px}
+.ln.neuf{animation:neuf 1.6s ease-out}
+@keyframes neuf{from{background:var(--jc)}}
 .ln b{font:600 18px/1.2 var(--T)}
 .ln .lpx{font:700 18px var(--T);text-align:right;white-space:nowrap}
 .ln .det{grid-column:1/-1;color:var(--g);font-size:15px;line-height:1.35}
@@ -119,7 +152,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 .gros{flex:1;width:100%;min-height:68px;border:0;border-radius:16px;background:var(--j);color:var(--n);font:700 21px var(--T);padding:0 22px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
 .gros[aria-disabled=true]{background:var(--cr2);color:var(--g)}
 .gros.sombre{background:var(--n);color:var(--cr)}
-.bar{position:fixed;left:calc(var(--px) + 132px);right:var(--px);bottom:max(16px,env(safe-area-inset-bottom));height:78px;border:0;border-radius:20px;background:var(--n);color:var(--cr);display:none;align-items:center;gap:14px;padding:0 22px;z-index:5;box-shadow:0 12px 30px rgba(28,28,28,.28);text-align:left}
+.bar{position:fixed;left:calc(var(--rail) + 20px);right:var(--px);bottom:max(16px,env(safe-area-inset-bottom));height:78px;border:0;border-radius:20px;background:var(--n);color:var(--cr);display:none;align-items:center;gap:14px;padding:0 22px;z-index:5;box-shadow:0 12px 30px rgba(28,28,28,.28);text-align:left}
 .bar.on{display:flex}
 .bar .nb{background:var(--j);color:var(--n);font:700 18px var(--T);min-width:40px;height:40px;border-radius:999px;display:grid;place-items:center;padding:0 10px}
 .bar .t{flex:1;font:600 20px var(--T)}
@@ -127,8 +160,11 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 .bar .fl{width:26px;height:26px}
 .bar.bump{animation:bump .35s ease}
 @keyframes bump{40%{transform:scale(1.03)}}
+/* Le petit rond qui file vers la commande quand on ajoute un plat */
+.vol{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--j);color:var(--n);display:grid;place-items:center;z-index:60;pointer-events:none;box-shadow:0 6px 16px rgba(28,28,28,.25)}
+.vol svg{width:22px;height:22px}
 @media(min-width:1000px){
-  .cart{display:flex;flex-direction:column;width:360px;flex:none;margin:0 var(--px) 20px 0;background:var(--sf);border:1.5px solid var(--cr2);border-radius:22px;min-height:0}
+  .cart{display:flex;flex-direction:column;width:360px;flex:none;margin:20px var(--px) 20px 0;background:var(--sf);border-radius:22px;box-shadow:var(--ombre);min-height:0}
   .cart h2{font-size:26px;padding:20px 22px 4px}
   #cartL{flex:1;overflow-y:auto;padding:0 22px}
   #cartP{padding:16px 22px 20px;border-top:1.5px solid var(--cr2);display:grid;gap:12px}
@@ -161,7 +197,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 .ch[aria-pressed=true],.sc.on{border-color:var(--n);background:var(--jc);box-shadow:inset 0 0 0 1px var(--n)}
 .sc em{font:600 14px var(--B);font-style:normal;color:var(--g);white-space:nowrap}
 .sc.on{padding:6px 6px 6px 16px}
-.sc .mini{background:var(--sf)}
+.sc .mini{background:var(--sf);color:var(--n)}
 .sc .mini button{width:44px;height:44px}
 .sc .mini span{min-width:22px;font-size:18px}
 .grp.manque{animation:secoue .45s}
@@ -170,6 +206,21 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 .ing{min-height:54px;padding:8px 18px;border-radius:999px;border:2px solid var(--cr2);background:var(--sf);font-size:17px;font-weight:500;display:flex;gap:8px;align-items:center}
 .ing svg{width:18px;height:18px;flex:none}
 .ing[aria-pressed=true]{background:var(--n);color:var(--cr);border-color:var(--n)}
+.ings.p{gap:8px}.ings.p .ing{min-height:46px;padding:6px 14px;font-size:15.5px}
+/* Allergènes */
+.alg{margin:14px 0 0;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--sf);font-size:15.5px;color:var(--g);line-height:1.4}
+.alg svg{width:22px;height:22px;flex:none;color:var(--n);margin-top:-1px}
+.alg b{color:var(--n);font-weight:600}
+.alg em{font-style:normal;font-size:13px;font-weight:600;background:var(--cr2);color:var(--n);padding:3px 8px;border-radius:999px;margin-left:4px;white-space:nowrap}
+.algs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.al{font:600 17px/1 var(--B);padding:11px 16px;border-radius:999px;background:var(--jc)}
+.alx{margin:16px 0 0;color:var(--g);font-size:15.5px}
+.provi{margin:18px 0 4px;padding:12px 14px;border-radius:12px;border:1.5px dashed #CFC4B2;color:var(--g);font-size:15px}
+.provi b{color:var(--n);font-weight:600}
+.tah{margin:22px 0 4px;font-size:20px;font-weight:600}
+.ta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:10px 0;border-bottom:1.5px dashed var(--cr2);font-size:15.5px}
+.ta b{font-weight:600}
+.ta span{color:var(--g)}
 .sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px;margin-top:12px}
 .st{position:relative;min-height:92px;border-radius:16px;border:2px solid var(--cr2);background:var(--sf);padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;gap:6px}
 .st b{font:600 18px/1.2 var(--T)}
@@ -179,6 +230,12 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 .st.une{grid-column:1/-1;background:var(--jc);border-color:#EED9A6;min-height:80px}
 .st.une.on{border-color:var(--n)}
 .sugt{margin-top:22px;font-size:20px;font-weight:600}
+/* Simulateur du hub (maquette) */
+.champ{display:grid;gap:6px;margin-top:12px;font-size:15px;font-weight:600}
+.champ input,.champ textarea{width:100%;min-height:54px;border-radius:12px;border:2px solid var(--cr2);background:var(--sf);padding:10px 14px;font-size:17px;font-weight:400}
+.champ textarea{min-height:80px;resize:vertical;line-height:1.35}
+.champ input:focus,.champ textarea:focus{outline:none;border-color:var(--n)}
+.sousal{margin:14px 0 8px;font-size:15px;font-weight:600}
 /* Prénom : grand clavier à l'écran, comme les bornes */
 .voile.clav .feuille{width:min(760px,100%)}
 .affiche{margin-top:16px;min-height:78px;border-radius:16px;border:2px solid var(--n);background:var(--sf);padding:0 20px;display:flex;align-items:center;font:600 34px var(--T);overflow:hidden;white-space:nowrap}
@@ -197,16 +254,16 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 
 /* ---- Fin ---- */
 #fin{background:var(--cr)}
+#fin .acc{padding-top:max(32px,env(safe-area-inset-top))}
 .ok{width:116px;height:116px;border-radius:50%;background:var(--j);display:grid;place-items:center;animation:pop .4s ease-out}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .ok svg{width:58px;height:58px}
 #fin h1{font-size:clamp(42px,7vw,68px);line-height:1.04;margin-top:26px}
 #fin .lead{margin:14px auto 0;font-size:clamp(18px,2.4vw,22px);max-width:34ch}
-.apayer{margin-top:26px;padding:18px 28px;border-radius:18px;background:var(--sf);border:1.5px solid var(--cr2);font-size:19px}
+.apayer{margin-top:26px;padding:18px 28px;border-radius:18px;background:var(--sf);box-shadow:var(--ombre);font-size:19px}
 .apayer b{display:block;font:700 42px/1.1 var(--T);margin-top:4px}
 #fin .gros{flex:none;width:min(440px,100%);min-height:80px;font-size:24px;margin-top:28px}
 .decompte{margin:12px 0 0;color:var(--g);font-size:15px}
-#fin .sig{color:var(--g);opacity:1}
 
 /* ---- Bon de cuisine (aperçu de la maquette) ---- */
 .bonw{position:relative;max-width:400px;margin:36px auto 0}
@@ -223,26 +280,31 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 .bon-tot b{font:700 26px var(--T)}
 .note{margin:18px 0 0;color:var(--g);font-size:15px;text-align:center}
 
-.toast{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 94px);transform:translate(-50%,20px);opacity:0;visibility:hidden;background:var(--n);color:var(--cr);padding:14px 22px;border-radius:999px;font-weight:600;font-size:17px;z-index:50;transition:transform .25s ease,opacity .25s,visibility .25s;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px rgba(28,28,28,.25);display:flex;gap:8px;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 94px);transform:translate(-50%,20px);opacity:0;visibility:hidden;background:var(--n);color:var(--cr);padding:14px 22px;border-radius:999px;font-weight:600;font-size:17px;z-index:50;transition:transform .25s ease,opacity .25s,visibility .25s;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px rgba(28,28,28,.25);display:flex;gap:8px;align-items:center;pointer-events:none}
 .toast svg{width:20px;height:20px;color:var(--j);flex:none}
 .toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
-@media(min-width:1000px){.toast{bottom:30px;left:calc(50% - 110px)}}
+@media(min-width:1000px){body[data-e=carte] .toast{bottom:30px;left:calc(50% - 114px)}}
 @media(max-width:699px){
-  .corps{flex-direction:column;padding-top:12px}
-  .rail{flex-direction:row;width:auto;padding:0 var(--px) 12px;overflow-x:auto}
-  .rb{min-height:58px;flex-direction:row;padding:0 16px;gap:8px}
-  .rb svg{width:26px;height:26px}
-  main{padding:0 var(--px) 130px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(12px,env(safe-area-inset-top)) var(--px) 10px}
+  .top img{height:46px;width:auto;display:block}
+  .corps{flex-direction:column}
+  .rail{flex-direction:row;width:auto;padding:10px var(--px);overflow-x:auto;overflow-y:hidden}
+  .rail-lampe,.ro[data-raz]{display:none}
+  .rail-cats,.rail-outils{flex:none;flex-direction:row;margin:0;padding:0}
+  .rb{min-height:54px;flex-direction:row;padding:0 16px;gap:8px;font-size:16px;white-space:nowrap}
+  .rb svg{width:24px;height:24px}
+  .ro{min-height:54px;flex-direction:row;gap:8px;white-space:nowrap;padding:0 14px}
+  main{padding:20px var(--px) 130px}
   .bar{left:var(--px)}
 }
 @media(max-width:600px){
   :root{--px:16px}
-  .top img{height:46px}.top .info{display:none}.top{justify-content:space-between}
   .main-note{display:none}
   .voile{align-items:flex-end;padding:0}.feuille{border-radius:24px 24px 0 0;max-height:94dvh}
   .f-corps{padding:24px 18px 10px}.f-pied{padding:14px 18px max(16px,env(safe-area-inset-bottom))}
   .bar{height:70px}.bar .t{font-size:18px}
   .k{height:48px;font-size:18px}.rang{gap:5px}.clavier{gap:6px}
+  .ta{grid-template-columns:1fr;gap:2px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -251,29 +313,42 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 
 <section class="ecran on" id="accueil" aria-label="Accueil">
   <div class="acc">
-    <div class="autow">
-      <div class="auto"><img src="logo.png" alt="Double B" width="600" height="242"></div>
-      <div class="main-note">tout est fait maison !<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M58 6C46 26 28 32 8 30"/><path d="M16 22l-8 8 10 5"/></svg></div>
+    <div class="lampe" id="lampeA"></div>
+    <div class="main-note" aria-hidden="true">tout est fait maison !<svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M58 6C46 26 28 32 8 30"/><path d="M16 22l-8 8 10 5"/></svg></div>
+    <div class="accb">
+      <p class="salut" id="salut">Bonsoir !</p>
+      <h1>Commandez ici, on s'occupe du reste.</h1>
+      <p class="lead">Burgers et frites maison, préparés à la minute. Vous réglez au comptoir en récupérant votre commande.</p>
+      <div class="alaune" id="alaune"></div>
+      <button class="commencer" id="go">Touchez pour commander</button>
+      <p class="maq" id="maq1">Maquette : rien n'est envoyé en cuisine pour l'instant.</p>
+      <button class="lien hubl" data-hub>Maquette : simuler le hub de la cuisine</button>
     </div>
-    <p class="salut" id="salut">Bonsoir !</p>
-    <h1>Commandez ici, on s'occupe du reste.</h1>
-    <p class="lead">Burgers et frites maison, préparés à la minute. Vous réglez au comptoir en récupérant votre commande.</p>
-    <div class="alaune" id="alaune"></div>
-    <button class="commencer" id="go">Touchez pour commander</button>
-    <p class="sig">Ici, on vient pour bien manger.</p>
-    <p class="maq" id="maq1">Maquette : rien n'est envoyé en cuisine pour l'instant.</p>
+  </div>
+</section>
+
+<section class="ecran" id="ferme" aria-label="Borne fermée">
+  <div class="acc">
+    <div class="lampe eteinte" id="lampeF"></div>
+    <div class="accb">
+      <h1>La borne est fermée pour le moment.</h1>
+      <p class="lead" id="fermeMsg"></p>
+      <button class="lien hubl" data-hub>Maquette : simuler le hub de la cuisine</button>
+    </div>
   </div>
 </section>
 
 <div id="app">
   <header class="top">
-    <img src="logo.png" alt="Double B" width="134" height="54">
-    <div class="info"><b>À emporter</b><br>Vous réglez au comptoir en récupérant votre commande</div>
-    <button class="btn2" id="raz">Recommencer</button>
+    <img src="logo.png" alt="Double B" width="114" height="46">
+    <button class="btn2" data-raz>Recommencer</button>
   </header>
-  <div class="filet app-filet"></div>
   <div class="corps">
-    <nav class="rail" id="rail" role="tablist" aria-label="Rubriques de la carte"></nav>
+    <nav class="rail" id="rail" aria-label="Rubriques de la carte">
+      <div class="rail-lampe" id="railLampe"></div>
+      <div class="rail-cats" id="railCats" role="tablist"></div>
+      <div class="rail-outils" id="railOutils"></div>
+    </nav>
     <main id="main"></main>
     <aside class="cart" aria-label="Votre commande"><h2>Votre commande</h2><div id="cartL"></div><div id="cartP"></div></aside>
   </div>
@@ -283,14 +358,15 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 <section class="ecran" id="fin" aria-label="Commande envoyée">
   <div class="filet"></div>
   <div class="acc">
-    <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#1C1C1C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h1 id="merci">Merci !</h1>
-    <p class="lead">Votre commande est partie en cuisine. On vous appelle par votre prénom dès qu'elle est prête.</p>
-    <div class="apayer">À régler au comptoir<b id="finM"></b></div>
-    <button class="gros" id="finOk">Terminé</button>
-    <p class="decompte" id="decompte"></p>
-    <p class="sig">Ici, on vient pour bien manger.</p>
-    <button class="lien" id="voirBon">Maquette : voir le bon reçu en cuisine</button>
+    <div class="accb">
+      <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#1C1C1C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1 id="merci">Merci !</h1>
+      <p class="lead">Votre commande est partie en cuisine. On vous appelle par votre prénom dès qu'elle est prête.</p>
+      <div class="apayer">À régler au comptoir<b id="finM"></b></div>
+      <button class="gros" id="finOk">Terminé</button>
+      <p class="decompte" id="decompte"></p>
+      <button class="lien" id="voirBon">Maquette : voir le bon reçu en cuisine</button>
+    </div>
   </div>
   <div class="filet"></div>
 </section>
@@ -304,18 +380,30 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 130p
 <script>
 {
 const MAQUETTE=true;
-/* Réglages du soir : ils viendront du hub de la cuisine. Dans la maquette, valeurs d'exemple.
-   dessert vide = pas de dessert du jour ce soir (la rubrique disparaît). */
-const REG={dessert:"Tiramisu maison"};
+/* ---------- Réglages du soir : ils viendront du hub de la cuisine ----------
+   ouvert = la borne prend des commandes ; msg = phrase de l'écran « fermée » ; epuises = plats épuisés ce soir ;
+   textes du moment (burger du mois, salade, focaccia, dessert du jour) avec leurs allergènes.
+   Dans la maquette : valeurs d'exemple, modifiables par « Simuler le hub » et gardées sur cet appareil. */
+const REG0={ouvert:true,msg:"",epuises:[],
+  mois:{recette:"Steak de bœuf, raclette fondue, lard fumé, oignons confits, sauce maison aux airelles.",px:12.9,r:["Raclette","Lard fumé","Oignons confits","Sauce aux airelles"],al:["Gluten","Œufs","Lait","Moutarde"]},
+  salade:{txt:"Mesclun, chèvre chaud sur pain grillé, noix, pommes et miel.",al:["Gluten","Lait","Fruits à coque","Moutarde"]},
+  focaccia:{txt:"Jambon cru, roquette, tomates séchées et copeaux de parmesan.",al:["Gluten","Lait"]},
+  dessert:{nom:"Tiramisu maison",al:["Gluten","Œufs","Lait"]}};
+const copie=o=>JSON.parse(JSON.stringify(o));
+let REG=copie(REG0);
+try{const s=JSON.parse(localStorage.getItem("borne2b-reg"));if(s&&s.mois&&s.dessert&&s.dessert.al)REG=s}catch(e){}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=(n,deux)=>{const v=Math.round(n*100)/100;return(deux||v%1?v.toFixed(2).replace(".",","):String(v))+" €"};
 const bas=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const haut=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const MOIS=new Date().toLocaleDateString("fr-FR",{month:"long"});
 const sv=(d,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2.6}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const I={plus:sv('<path d="M12 5v14M5 12h14"/>'),moins:sv('<path d="M5 12h14"/>'),ok:sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>',2.8),x:sv('<path d="M6 6l12 12M18 6L6 18"/>',2.8),
   poub:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',2.2),
   eff:sv('<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM12 9l6 6M18 9l-6 6"/>',2.2),
+  info:sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.2"/>',2.2),
+  raz:sv('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/>',2.2),
   sac:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M10 16h28l2 26a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z"/><path d="M17 16v-3a7 7 0 0 1 14 0v3" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>'};
 /* Icônes des rubriques, dans l'esprit de celles de la carte imprimée */
 const IC={
@@ -325,12 +413,37 @@ const IC={
   desserts:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M11 23c-1.5-5.5 2.5-9.5 7-9.5.2-4.3 3.4-7 6-7s5.8 2.7 6 7c4.5 0 8.5 4 7 9.5z"/><path d="M10 26.5h28l-3.2 15.3a2.5 2.5 0 0 1-2.4 2H15.6a2.5 2.5 0 0 1-2.4-2z"/></svg>',
   boissons:'<svg viewBox="0 0 48 48" fill="currentColor"><rect x="10" y="13" width="28" height="5.5" rx="2"/><path d="M12.5 21h23l-2.4 20.6a2.5 2.5 0 0 1-2.5 2.2H17.4a2.5 2.5 0 0 1-2.5-2.2z"/><path d="M24.6 13l3.4-8.5h7v3.2h-4.9L27.9 13z"/></svg>'};
 
+/* La lampe officielle de la charte (lampe-double-b.svg : fil, abat-jour noir liseré jaune, faisceau doré qui s'efface vers le bas),
+   avec le logo posé dans le haut du faisceau, là où il est le plus clair. Seuls le faisceau et le logo s'allument ; la lampe se balance doucement. */
+const STOPS=[[0,"#FFF0D6",.96],[.16,"#F6DCB0",.9],[.36,"#F4D6A6",.78],[.52,"#F4D29E",.56],[.59,"#F5CF96",.43],[.67,"#F6CD8D",.29],[.77,"#F6C882",.14],[.88,"#F7C070",.04],[1,"#F7B32F",0]]
+  .map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("");
+let nLp=0;
+function lampe(){const s="lp"+(++nLp);
+  return`<svg class="lp" viewBox="0 0 300 285" aria-hidden="true"><defs><linearGradient id="${s}g" x1="0" y1="52" x2="0" y2="285" gradientUnits="userSpaceOnUse">${STOPS}</linearGradient>
+  <filter id="${s}f" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+  <g class="osc"><polygon class="fx" points="127,51 173,51 301,285 -1,285" fill="url(#${s}g)" filter="url(#${s}f)"/>
+  <line x1="150" y1="0" x2="150" y2="31" stroke="#4A4440" stroke-width="1.2"/>
+  <g transform="translate(150 52) scale(0.36) translate(-260 -170)"><ellipse class="fx" cx="260" cy="170" rx="62" ry="8" fill="#FFF6E2"/>
+  <path d="M182 170 C182 130 214 108 260 106 C306 108 338 130 338 170 Z" fill="#1C1C1C"/><path d="M182 170 C182 130 214 108 260 106" fill="none" stroke="#3E3A36" stroke-width="3"/>
+  <line x1="180" y1="170" x2="340" y2="170" stroke="#F7B32F" stroke-width="4" stroke-linecap="round"/></g></g>
+  <image class="logo" href="logo.png" x="91" y="100" width="118" height="47.6"/></svg>`}
+
+/* ---------- Allergènes : LISTE PROVISOIRE ----------
+   Faite d'après les ingrédients écrits sur la carte. À refaire avec Julien avant la mise en service (recettes, pains, sauces, fritures). */
+const ALLERG=["Gluten","Crustacés","Œufs","Poissons","Arachides","Soja","Lait","Fruits à coque","Céleri","Moutarde","Sésame","Sulfites","Lupin","Mollusques"];
+const ALG={boeuf:["Gluten","Œufs","Lait","Moutarde","Sulfites"],poulet:["Gluten","Œufs","Lait","Sulfites"],pulled:["Gluten","Œufs","Lait","Soja","Moutarde"],
+  vege:["Gluten","Œufs","Lait","Sulfites"],smash:["Gluten","Œufs","Lait","Moutarde","Sulfites"],saucisses:["Lait","Moutarde"],escalope:["Gluten","Œufs"],
+  poutine:["Gluten","Lait"],vosgiennes:["Lait"],enfant:["Gluten","Œufs","Lait"],popcorn:["Gluten","Œufs","Soja","Sésame"],frites:[],cheddar:["Gluten","Lait"],croquante:[],
+  coca:[],zero:[],cherry:[],orangina:[],icetea:[],jomo:[],eau:[],gaz:[],jus:[]};
+Object.keys(ALG).forEach(k=>ALG[k]=ALLERG.filter(x=>ALG[k].includes(x))); /* toujours dans l'ordre officiel */
+const AL_NOTE={enfant:"Le dessert change : demandez-nous."};
+
 /* ---------- La carte (d'après la carte imprimée du Double B) ----------
-   Un plat : id, cat, n (nom), d (description), px (prix de base), une (tuile à la une),
-   g (choix : req = à choisir, tot = afficher le prix total, si = seulement si un autre choix est fait, d = supplément, c = texte du bon),
+   Un plat : id, cat, n (nom), d (description), px (prix de base), une (tuile à la une), hub (texte et allergènes réglés depuis le hub),
+   g (choix : req = à choisir, tot = afficher le prix total, si = seulement si un autre choix est fait, d = supplément, c = texte du bon, al = allergènes en plus),
    r (ingrédients qu'on peut retirer). */
-/* Sauces avec des frites : une sauce classique offerte, chaque classique en plus 0,15 €, chaque sauce maison 0,90 €. */
-const SAUCES=[["Ketchup"],["Mayonnaise"],["Barbecue"],["Andalouse"],["Truffe",1],["Curry",1],["Spicy",1]];
+/* Sauces avec des frites : une sauce classique offerte, chaque classique en plus 0,15 €, chaque sauce maison 0,90 €. [nom, maison, allergènes] */
+const SAUCES=[["Ketchup",0,[]],["Mayonnaise",0,["Œufs","Moutarde"]],["Barbecue",0,["Moutarde"]],["Andalouse",0,["Œufs","Moutarde"]],["Truffe",1,["Œufs","Moutarde"]],["Curry",1,["Œufs","Moutarde"]],["Spicy",1,["Œufs","Moutarde"]]];
 const SAUCE={id:"sauces",type:"sauces",t:"Vos sauces"};
 const nbSauces=o=>{let c=0,m=0;SAUCES.forEach(([n,ma])=>{const q=(o||{})[n]||0;ma?m+=q:c+=q});return{c,m}};
 const prixSauces=o=>{const{c,m}=nbSauces(o);return Math.max(0,c-1)*.15+m*.9};
@@ -341,7 +454,7 @@ const SAUCE_MENU={...SAUCE,si:["formule","menu"]};
 const B=(id,n,d,px,r,x)=>({id,cat:"burgers",n,d,px,g:[MENU,PAIN,SAUCE_MENU],r,...x});
 const S=(id,n,d,px,x)=>({id,cat:"boissons",n,d,px,...x});
 const ITEMS=[
-  B("mois","Burger du mois","La recette du mois est écrite sur le tableau du restaurant. Pain au choix, seul ou en menu.",12.9,[],{une:1}),
+  B("mois","Burger du mois","La recette du mois est écrite sur le tableau du restaurant.",12.9,[],{une:1,hub:1}),
   B("boeuf","Le Bœuf","Steak de bœuf façon bouchère 180 g, crème de cheddar, salade iceberg, tomates, sauce maison burger aux cornichons.",14.5,["Crème de cheddar","Salade iceberg","Tomates","Sauce burger aux cornichons"]),
   B("poulet","Le Poulet","Poulet crispy pané au panko, cheddar, pickles d'oignons rouges, tomates, salade iceberg, sauce maison yaourt aux herbes.",13.2,["Cheddar","Pickles d'oignons rouges","Tomates","Salade iceberg","Sauce yaourt aux herbes"],{tags:["Halal"]}),
   B("pulled","Le Pulled Pork","Effiloché de porc cuit à basse température, salade coleslaw, sauce maison thaï.",13.2,["Salade coleslaw","Sauce thaï"]),
@@ -350,9 +463,9 @@ const ITEMS=[
     g:[{id:"taille",t:"Simple ou double ?",def:0,ch:[{l:"Simple",c:"Simple"},{l:"Double steak",c:"Double steak",d:2}]},MENU,SAUCE_MENU],r:["Oignons caramélisés","Cornichons","Sauce paprika fumé"]},
   {id:"saucisses",cat:"plats",n:"Saucisses blanches curry",d:"Saucisses blanches poêlées, sauce curry tomatée et douce, frites maison.",px:12,g:[SAUCE]},
   {id:"escalope",cat:"plats",n:"Escalope de porc panée façon viennoise",d:"Une escalope croustillante et dorée, frites maison et salade verte.",px:12.7,
-    g:[{id:"champi",t:"Avec la sauce crème champignon ?",def:0,ch:[{l:"Sans",c:""},{l:"Avec la sauce",c:"Sauce crème champignon",d:1.9}]},SAUCE],r:["Salade verte"]},
-  {id:"salade",cat:"plats",n:"Salade du moment",d:"La recette du moment est écrite sur le tableau du restaurant.",px:13},
-  {id:"focaccia",cat:"plats",n:"Notre focaccia",d:"Pâte à focaccia maison, garnie selon nos inspirations.",px:13.5},
+    g:[{id:"champi",t:"Avec la sauce crème champignon ?",def:0,ch:[{l:"Sans",c:""},{l:"Avec la sauce",c:"Sauce crème champignon",d:1.9,al:["Lait"]}]},SAUCE],r:["Salade verte"]},
+  {id:"salade",cat:"plats",n:"Salade du moment",d:"La recette du moment change souvent : demandez-nous.",px:13,hub:1},
+  {id:"focaccia",cat:"plats",n:"Notre focaccia",d:"Pâte à focaccia maison, garnie selon nos inspirations.",px:13.5,hub:1},
   {id:"poutine",cat:"plats",n:"Notre poutine",d:"Frites maison nappées d'une sauce gravy maison, fromage fondant, effiloché de bœuf.",px:13,r:["Fromage fondant","Effiloché de bœuf"]},
   {id:"vosgiennes",cat:"plats",n:"Frites vosgiennes",d:"Frites maison nappées d'une sauce crème onctueuse, petits lardons et champignons de Paris poêlés.",px:9.7,r:["Lardons","Champignons"]},
   {id:"enfant",cat:"plats",n:"Menu enfant",d:"Burger steak smashé, sauce au choix, petite frite maison et dessert.",px:7.5,g:[SAUCE]},
@@ -361,7 +474,7 @@ const ITEMS=[
   {id:"frites",cat:"cote",n:"Portion de frites maison",d:"Pommes de terre fraîches, coupées et cuites sur place, épices douces.",px:3.5,g:[SAUCE]},
   {id:"cheddar",cat:"cote",n:"Frites cheddar",d:"Frites maison nappées d'une crème de cheddar et d'oignons frits croustillants.",px:4.5,r:["Oignons frits"]},
   {id:"croquante",cat:"cote",n:"Salade croquante",d:"Salade verte, carottes râpées et tomates, pour une touche croquante.",px:2,r:["Carottes râpées","Tomates"]},
-  {id:"dessert",cat:"desserts",n:"Dessert du jour",d:"Préparé sur place ou choisi avec soin.",px:5.5,une:1,jour:1},
+  {id:"dessert",cat:"desserts",n:"Dessert du jour",d:"Préparé sur place ou choisi avec soin.",px:5.5,une:1,jour:1,hub:1},
   S("coca","Coca-Cola","33 cl",3),S("zero","Coca-Cola zéro","33 cl",3),S("cherry","Coca-Cola cherry","33 cl",3),S("orangina","Orangina","33 cl",3),
   S("icetea","Lipton Ice Tea pêche","33 cl",3),S("jomo","Thé glacé bio JOMO","35 cl, saveur selon l'arrivage",4.2),
   S("eau","Eau plate Carola","50 cl ou 1 L",2.8,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:2.1}]}]}),
@@ -373,60 +486,77 @@ const CATS=[["burgers","Burgers","Nos burgers","Le pain au choix : bun brioché
   ["cote","À côté","À côté","Avec les frites, une sauce classique est offerte : ketchup, mayonnaise, barbecue ou andalouse."],
   ["desserts","Desserts","Le dessert",""],["boissons","Boissons","Nos boissons",""]];
 const PAR=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
-const dispo=it=>!it.jour||!!REG.dessert;
-const nomDe=(it,court)=>it.id==="mois"?(court?"Burger du mois":`Le burger du mois de ${MOIS}`):it.jour?(court?"Dessert du jour":REG.dessert):it.n;
+
+/* Ce qui dépend du hub */
+const dispo=it=>!it.jour||!!REG.dessert.nom;
+const epuise=it=>REG.epuises.includes(it.id);
+const base=it=>it.id==="mois"?(+REG.mois.px||it.px):it.px;
+const descDe=it=>it.id==="mois"?(REG.mois.recette||it.d):(it.id==="salade"||it.id==="focaccia")?(REG[it.id].txt||it.d):it.d;
+const retirables=it=>it.id==="mois"?(REG.mois.r||[]):(it.r||[]);
+const alDe=it=>it.hub?(REG[it.id]&&REG[it.id].al):ALG[it.id];
+const nomDe=(it,court)=>it.id==="mois"?(court?"Burger du mois":`Le burger du mois de ${MOIS}`):it.jour?(court?"Dessert du jour":REG.dessert.nom):it.n;
 
 /* ---------- Calculs ---------- */
 const vis=(it,g,sel)=>{if(!g.si)return true;const p=(it.g||[]).find(x=>x.id===g.si[0]);return!!p&&sel[p.id]!=null&&p.ch[sel[p.id]].k===g.si[1]};
-const prixU=(it,sel)=>it.px+(it.g||[]).reduce((s,g)=>!vis(it,g,sel)||sel[g.id]==null?s:s+(g.type==="sauces"?prixSauces(sel[g.id]):(g.ch[sel[g.id]].d||0)),0);
+const prixU=(it,sel)=>base(it)+(it.g||[]).reduce((s,g)=>!vis(it,g,sel)||sel[g.id]==null?s:s+(g.type==="sauces"?prixSauces(sel[g.id]):(g.ch[sel[g.id]].d||0)),0);
 const det=(it,sel,sans)=>({opts:(it.g||[]).filter(g=>vis(it,g,sel)&&sel[g.id]!=null).map(g=>{if(g.type==="sauces")return texteSauces(sel[g.id]);const c=g.ch[sel[g.id]];return c.c??c.l}).filter(Boolean),sans:sans.map(s=>"Sans "+bas(s))});
-const simple=it=>!(it.g||[]).length&&!(it.r||[]).length;
+const simple=it=>!(it.g||[]).length&&!retirables(it).length;
 const menuDe=it=>(it.g||[]).some(g=>g.id==="formule");
-let PANIER=[],CAT="burgers",ECRAN="accueil",DERNIERE=null,SH=null,SUGG=false,PRENOM="";
+const aSauce=it=>(it.g||[]).some(g=>g.type==="sauces");
+let PANIER=[],CAT="burgers",ECRAN="accueil",DERNIERE=null,SH=null,SUGG=false,PRENOM="",HUB=null,NEUF=null;
 const total=()=>PANIER.reduce((s,l)=>s+prixU(PAR[l.id],l.sel)*l.q,0);
 const nbArt=()=>PANIER.reduce((s,l)=>s+l.q,0);
 const nbDe=id=>PANIER.filter(l=>l.id===id).reduce((s,l)=>s+l.q,0);
 const cle=(id,sel,sans)=>id+"|"+JSON.stringify(sel)+"|"+[...sans].sort().join(",");
+/* Allergènes du plat avec les choix faits (sauces, sauce champignon…), dans l'ordre officiel */
+function alChoix(it,sel){const a=alDe(it);if(!a)return null;const s=new Set(a);
+  (it.g||[]).forEach(g=>{if(!vis(it,g,sel)||sel[g.id]==null)return;
+    if(g.type==="sauces")SAUCES.forEach(([n,,al])=>{if(sel[g.id][n])al.forEach(x=>s.add(x))});else(g.ch[sel[g.id]].al||[]).forEach(x=>s.add(x))});
+  return ALLERG.filter(x=>s.has(x))}
+const texteAl=a=>a==null?"demandez-nous au comptoir":a.length?a.join(", "):"aucun des 14 allergènes majeurs";
 
 /* ---------- Rendu de la carte ---------- */
-function prixCarte(it){
-  if(menuDe(it))return`${eur(it.px)}<small>en menu ${eur(it.px+2.7)}</small>`;
+function prixCarte(it){const b=base(it);
+  if(menuDe(it))return`<span class="etq">${eur(b)}</span><em>seul</em><small>En menu : ${eur(b+2.7)}</small>`;
   const g=(it.g||[]).find(x=>x.tot);
-  if(g)return`${g.ch[0].l} : ${eur(it.px)}<small>${g.ch[1].l} : ${eur(it.px+g.ch[1].d)}</small>`;
-  return eur(it.px);
+  if(g)return`<span class="etq">${eur(b)}</span><em>${g.ch[0].l}</em><small>${g.ch[1].l} : ${eur(b+g.ch[1].d)}</small>`;
+  return`<span class="etq">${eur(b)}</span>`;
 }
 function action(it,n){
   return simple(it)&&n?`<div class="mini"><button data-moins="${it.id}" aria-label="Enlever un">${n===1?I.poub:I.moins}</button><span>${n}</span><button aria-label="Ajouter un">${I.plus}</button></div>`:`<span class="plus" aria-hidden="true">${I.plus}</span>`;
 }
 function tuile(it){
-  const n=nbDe(it.id),dans=n&&!simple(it)?`<span class="tag dans">${n} dans votre commande</span>`:"";
+  const n=nbDe(it.id),ep=epuise(it);
+  const dans=n&&!simple(it)?`<span class="tag dans">${n} dans votre commande</span>`:"",epT=ep?'<span class="tag ep">Épuisé ce soir</span>':"";
+  const info=ep?"":`<button class="info-b" data-al="${it.id}" aria-label="Allergènes : ${esc(nomDe(it,1))}">${I.info}</button>`;
+  const fin=`<div class="px">${prixCarte(it)}</div>${ep?"":action(it,n)}`;
+  const maq=MAQUETTE&&it.hub?`<p class="maq">Maquette : ${it.jour?"nom":"texte"} d'exemple, tu l'écriras dans ton hub.</p>`:"";
+  const cls=`pl${it.une?" une":""}${it.jour?" jour":""}${n?" pris":""}${ep?" epuise":""}${it.nouveau&&!ep?" nouv":""}`;
+  const att=`class="${cls}" role="button" tabindex="0" data-it="${it.id}" aria-label="${esc(nomDe(it))}${ep?", épuisé ce soir":""}"`;
   if(it.une){
-    const lab=it.jour?`<span class="tag" style="background:var(--j)">Dessert du jour</span>`:`<span class="tag mois">Tout le mois de ${MOIS}</span>`;
-    return`<div class="pl une${it.jour?" jour":""}${n?" pris":""}" role="button" tabindex="0" data-it="${it.id}" aria-label="${esc(nomDe(it))}">
-      <div class="txt"><div class="tags">${lab}${dans}</div><h3>${esc(nomDe(it))}</h3><p>${esc(it.d)}</p>${it.jour&&MAQUETTE?'<p class="maq" style="margin:0">Maquette : nom d\'exemple, il viendra de ton hub.</p>':""}</div>
-      <div class="bas"><div class="px">${prixCarte(it)}</div>${action(it,n)}</div></div>`;
+    const lab=it.jour?'<span class="tag" style="background:var(--j)">Dessert du jour</span>':`<span class="tag mois">Tout le mois de ${MOIS}</span>`;
+    return`<div ${att}>${info}<div class="txt"><div class="tags">${lab}${epT}${dans}</div><h3>${esc(nomDe(it))}</h3><p>${esc(descDe(it))}</p>${maq}</div><div class="bas">${fin}</div></div>`;
   }
-  const tags=[dans,...(it.tags||[]).map(t=>`<span class="tag">${t}</span>`)].join("");
-  return`<div class="pl${n?" pris":""}" role="button" tabindex="0" data-it="${it.id}" aria-label="${esc(it.n)}">${it.nouveau?'<span class="macaron">Nouveau</span>':""}
-    <div class="tags">${tags}</div><h3>${esc(it.n)}</h3><p>${esc(it.d)}</p><div class="bas"><div class="px">${prixCarte(it)}</div>${action(it,n)}</div></div>`;
+  const tags=[epT,dans,...(it.tags||[]).map(t=>`<span class="tag">${t}</span>`)].join("");
+  return`<div ${att}>${it.nouveau&&!ep?'<span class="macaron">Nouveau</span>':""}${info}<div class="tags">${tags}</div><h3>${esc(it.n)}</h3><p>${esc(descDe(it))}</p>${maq}<div class="bas">${fin}</div></div>`;
 }
 const catsDispo=()=>CATS.filter(c=>ITEMS.some(i=>i.cat===c[0]&&dispo(i)));
 function rendre(){
   if(!catsDispo().some(c=>c[0]===CAT))CAT="burgers";
-  $("#rail").innerHTML=catsDispo().map(([k,l])=>`<button class="rb" role="tab" data-cat="${k}" aria-selected="${k===CAT}">${IC[k]}${l}</button>`).join("");
+  $("#railCats").innerHTML=catsDispo().map(([k,l])=>`<button class="rb" role="tab" data-cat="${k}" aria-selected="${k===CAT}">${IC[k]}${l}</button>`).join("");
   const c=CATS.find(x=>x[0]===CAT);
-  $("#main").innerHTML=`<section class="rub"><h2>${c[2]}</h2>${c[3]?`<p class="sous">${c[3]}</p>`:""}<div class="grille">${ITEMS.filter(i=>i.cat===CAT&&dispo(i)).map(tuile).join("")}</div></section>`;
+  $("#main").innerHTML=`<section class="rub"><h2>${c[2]}</h2><div class="filet"></div>${c[3]?`<p class="sous">${c[3]}</p>`:""}<div class="grille">${ITEMS.filter(i=>i.cat===CAT&&dispo(i)).map(tuile).join("")}</div></section>`;
   rendrePanier();
 }
 function lignesHTML(){
   if(!PANIER.length)return`<div class="vide">${I.sac}Votre commande est vide.<br>Touchez un plat pour l'ajouter.</div>`;
   return PANIER.map((l,i)=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);
-    return`<div class="ln"><b>${l.q>1?l.q+" × ":""}${esc(nomDe(it))}</b><span class="lpx">${eur(prixU(it,l.sel)*l.q,1)}</span>
+    return`<div class="ln${l.k===NEUF?" neuf":""}"><b>${l.q>1?l.q+" × ":""}${esc(nomDe(it))}</b><span class="lpx">${eur(prixU(it,l.sel)*l.q,1)}</span>
       ${d.opts.length||d.sans.length?`<div class="det">${[...d.opts.map(esc),...d.sans.map(s=>`<span class="s">${esc(s)}</span>`)].join(" · ")}</div>`:""}
       <div class="act"><div class="qte"><button data-l="${i}" data-q="-1" aria-label="${l.q===1?"Retirer":"Un de moins"}">${l.q===1?I.poub:I.moins}</button><span>${l.q}</span><button data-l="${i}" data-q="1" aria-label="Un de plus">${I.plus}</button></div>
       ${simple(it)?"":`<button class="lien" data-mod="${i}">Modifier</button>`}</div></div>`}).join("");
 }
-const piedPanier=()=>`<div class="total"><span>Total</span>${eur(total(),1)}</div><p class="regle">Vous réglez au comptoir en récupérant votre commande.</p>
+const piedPanier=()=>`<div class="total"><span>Total</span>${eur(total(),1)}</div><p class="regle">À emporter. Vous réglez au comptoir en récupérant votre commande.</p>
   <button class="gros" data-valider ${PANIER.length?"":'aria-disabled="true"'}>Valider ma commande</button>`;
 let nbAvant=0;
 function rendrePanier(){
@@ -434,6 +564,7 @@ function rendrePanier(){
   const n=nbArt(),bar=$("#bar");bar.classList.toggle("on",n>0&&ECRAN==="carte");$("#barN").textContent=n;$("#barM").textContent=eur(total(),1);
   if(n>nbAvant){bar.classList.remove("bump");void bar.offsetWidth;bar.classList.add("bump")}nbAvant=n;
   if($("#voile").dataset.v==="panier"){$("#fC").innerHTML=`<h2 id="fT">Votre commande</h2>${lignesHTML()}`;$("#fP").innerHTML=`<div style="width:100%;display:grid;gap:12px">${piedPanier()}</div>`}
+  NEUF=null;
 }
 
 /* ---------- Actions ---------- */
@@ -441,14 +572,23 @@ function ajouter(it,sel,sans,q,ligne,silence){
   if(ligne)PANIER.splice(PANIER.indexOf(ligne),1);
   const k=cle(it.id,sel,sans),ex=PANIER.find(l=>l.k===k);
   if(ex)ex.q+=q;else if(ligne)PANIER.splice(SH.pos,0,{k,id:it.id,sel,sans:[...sans],q});else PANIER.push({k,id:it.id,sel,sans:[...sans],q});
-  rendre();if(!silence)toast(ligne?"Modifié dans votre commande":`Ajouté : ${q>1?q+" × ":""}${nomDe(it)}`);
+  NEUF=k;rendre();if(!silence)toast(ligne?"Modifié dans votre commande":`Ajouté : ${q>1?q+" × ":""}${nomDe(it)}`);
 }
 function changerQ(i,dq){const l=PANIER[i];if(!l)return;l.q+=dq;if(l.q<=0)PANIER.splice(i,1);rendre()}
-let tT;function toast(m){const t=$("#toast");t.innerHTML=I.ok+esc(m);t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2000)}
+let tT;function toast(m,ic){const t=$("#toast");t.innerHTML=(ic==="x"?I.x:I.ok)+esc(m);t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2200)}
+/* Un petit rond jaune file du plat vers la commande */
+function vole(r){
+  if(!r||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=large()?$("#cartP .total"):$("#barN");if(!c||!c.getClientRects().length)return;
+  const t=c.getBoundingClientRect(),d=document.createElement("div");d.className="vol";d.innerHTML=I.plus;document.body.append(d);
+  const x0=r.left+r.width/2-22,y0=r.top+r.height/2-22,x1=t.left+t.width/2-22,y1=t.top+t.height/2-22;
+  d.animate([{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-70}px) scale(.95)`,offset:.45},{transform:`translate(${x1}px,${y1}px) scale(.45)`,opacity:.5}],
+    {duration:560,easing:"cubic-bezier(.45,0,.55,1)"}).onfinish=()=>d.remove();
+}
 
 /* ---------- Fenêtres ---------- */
 function ouvrir(k,corps,pied,taille){const v=$("#voile");$("#toast").classList.remove("on");v.dataset.v=k;v.className="voile on"+(taille?" "+taille:"");$("#fC").innerHTML=corps;$("#fP").innerHTML=pied||"";$("#fC").scrollTop=0}
-function fermer(){const v=$("#voile");v.className="voile";v.dataset.v="";SH=null;clearInterval(idleT)}
+function fermer(){const v=$("#voile");v.className="voile";v.dataset.v="";SH=null;HUB=null;clearInterval(idleT)}
 const large=()=>matchMedia("(min-width:1000px)").matches;
 
 function ouvrirPlat(it,ligne){
@@ -460,16 +600,18 @@ function htmlSauces(g,o){
   const{c}=nbSauces(o);
   return`<div class="grp" data-g="${g.id}"><h4>${g.t}</h4><p class="aide">Une sauce classique offerte avec les frites. Classique en plus : 0,15 €. Sauce maison : 0,90 €.</p><div class="scs">${SAUCES.map(([n,ma])=>{const q=o[n]||0;
     if(q)return`<div class="sc on"><span>${n}</span><div class="mini"><button data-sm="${n}" aria-label="Une ${n} de moins">${q===1?I.poub:I.moins}</button><span>${q}</span><button data-sp="${n}" aria-label="Une ${n} de plus">${I.plus}</button></div></div>`;
-    return`<button class="sc" data-sp="${n}"><span>${n}</span><em>${ma?"+ 0,90 €":c?"+ 0,15 €":"Offerte"}</em></button>`}).join("")}</div></div>`;
+    return`<button class="sc" data-sp="${n}"><span>${n}</span><em>${ma?"+ 0,90 €":c?"+ 0,15 €":"Offerte"}</em></button>`}).join("")}</div></div>`;
 }
 function rendrePlat(){
-  const{it,sel,sans,q,ligne}=SH,sc=$("#fC").scrollTop;
+  const{it,sel,sans,q,ligne}=SH,sc=$("#fC").scrollTop,r=retirables(it);
   const grps=(it.g||[]).filter(g=>vis(it,g,sel)).map(g=>g.type==="sauces"?htmlSauces(g,sel[g.id]):`<div class="grp" data-g="${g.id}"><h4>${g.t}${g.req&&sel[g.id]==null?"<em>À choisir</em>":""}</h4><div class="chx">${g.ch.map((c,i)=>{
-    const p=g.tot?eur(prixU(it,{...sel,[g.id]:i})):(c.d?"+ "+eur(c.d,1):"");
+    const p=g.tot?eur(prixU(it,{...sel,[g.id]:i})):(c.d?"+ "+eur(c.d,1):"");
     return`<button class="ch" data-ch="${g.id}" data-i="${i}" aria-pressed="${sel[g.id]===i}">${esc(c.l)}${p?`<b>${p}</b>`:""}</button>`}).join("")}</div></div>`).join("");
-  const ings=(it.r||[]).length?`<div class="grp"><h4>Retirer un ingrédient ?</h4><p class="aide">Touchez ce que vous ne voulez pas.</p><div class="ings">${it.r.map(r=>{const s=sans.has(r);
-    return`<button class="ing" data-ing="${esc(r)}" aria-pressed="${s}">${s?I.x+"Sans "+esc(bas(r)):I.ok+esc(r)}</button>`}).join("")}</div></div>`:"";
-  $("#fC").innerHTML=`<h2 id="fT">${esc(nomDe(it))}</h2><p class="d">${esc(it.d)}</p>${grps}${ings}`;$("#fC").scrollTop=sc;
+  const ings=r.length?`<div class="grp"><h4>Retirer un ingrédient ?</h4><p class="aide">Touchez ce que vous ne voulez pas.</p><div class="ings">${r.map(x=>{const s=sans.has(x);
+    return`<button class="ing" data-ing="${esc(x)}" aria-pressed="${s}">${s?I.x+"Sans "+esc(bas(x)):I.ok+esc(x)}</button>`}).join("")}</div></div>`:"";
+  const choix=(it.g||[]).some(g=>g.type==="sauces"||g.ch&&g.ch.some(c=>c.al));
+  const alg=`<p class="alg">${I.info}<span><b>Allergènes${choix?" avec vos choix":""} :</b> ${texteAl(alChoix(it,sel))}${AL_NOTE[it.id]?". "+AL_NOTE[it.id]:""}${MAQUETTE?"<em>liste provisoire</em>":""}</span></p>`;
+  $("#fC").innerHTML=`<h2 id="fT">${esc(nomDe(it))}</h2><p class="d">${esc(descDe(it))}</p>${alg}${grps}${ings}`;$("#fC").scrollTop=sc;
   const manque=(it.g||[]).find(g=>vis(it,g,sel)&&g.req&&sel[g.id]==null);
   $("#fP").innerHTML=`<div class="qte"><button data-sq="-1" aria-label="Un de moins">${I.moins}</button><span>${q}</span><button data-sq="1" aria-label="Un de plus">${I.plus}</button></div>
     <button class="gros" data-ajout ${manque?'aria-disabled="true"':""}>${manque?manque.m:(ligne?"Enregistrer":"Ajouter")+" · "+eur(prixU(it,sel)*q,1)}</button>`;
@@ -480,20 +622,44 @@ function validerPlat(){
   if(manque){const el=$(`.grp[data-g="${manque.id}"]`);el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("manque");void el.offsetWidth;el.classList.add("manque");return}
   const propre={};(it.g||[]).forEach(g=>{if(!vis(it,g,sel))return;
     if(g.type==="sauces"){const o={};SAUCES.forEach(([n])=>{if(sel[g.id][n])o[n]=sel[g.id][n]});propre[g.id]=o}else propre[g.id]=sel[g.id]});
-  const retour=ligne&&!large();
-  ajouter(it,propre,sans,q,ligne);fermer();if(retour)$("#bar").click();
+  const retour=ligne&&!large(),r=ligne?null:$("[data-ajout]").getBoundingClientRect();
+  ajouter(it,propre,sans,q,ligne);fermer();if(retour)$("#bar").click();else vole(r);
 }
 
-/* Avant le prénom : une boisson ? le dessert du jour ? (une seule fois par commande, comme les bornes) */
-const aBoisson=()=>PANIER.some(l=>PAR[l.id].cat==="boissons");
-const aDessert=()=>!REG.dessert||PANIER.some(l=>PAR[l.id].cat==="desserts");
+/* Allergènes : la fiche d'un plat, et le tableau complet (bouton du rail) */
+const noteAllerg=()=>`<p class="provi">En cas d'allergie, parlez-en au comptoir avant de commander.${MAQUETTE?"<br><b>Maquette : liste provisoire, faite d'après les ingrédients de la carte. On la refera ensemble.</b>":""}</p>`;
+const texteAlSauces=()=>{const m=new Map();SAUCES.forEach(([n,,al])=>{const k=al.length?al.map(bas).join(", "):"aucun";m.set(k,[...(m.get(k)||[]),n])});
+  return"Selon la sauce : "+[...m].map(([k,ns])=>`${ns.map(bas).join(", ")} (${k})`).join(", ")+"."};
+function ouvrirAllerg(it){
+  const a=alDe(it),opts=[];
+  if(aSauce(it))opts.push(texteAlSauces());
+  (it.g||[]).forEach(g=>g.ch&&g.ch.forEach(c=>{if(c.al)opts.push(`${c.l} : ${c.al.map(bas).join(", ")} en plus.`)}));
+  if(AL_NOTE[it.id])opts.push(AL_NOTE[it.id]);
+  const liste=a==null?'<p class="d">Demandez-nous au comptoir : la recette change.</p>':a.length?`<div class="algs">${a.map(x=>`<span class="al">${x}</span>`).join("")}</div>`:'<p class="d">Aucun des 14 allergènes majeurs.</p>';
+  ouvrir("allerg",`<h2 id="fT">Allergènes</h2><p class="d">${esc(nomDe(it))}</p>${liste}${opts.length?`<p class="alx">${opts.map(esc).join("<br>")}</p>`:""}${noteAllerg()}`,
+    `<button class="btn2" data-continuer>Fermer</button>${epuise(it)?"":`<button class="gros" data-choisir="${it.id}">${simple(it)?"Ajouter · "+eur(base(it)):"Choisir ce plat"}</button>`}`,"petit");
+}
+function ouvrirTable(){
+  const nom=i=>i.jour?"Dessert du jour : "+REG.dessert.nom:nomDe(i,1);
+  const rangs=catsDispo().map(([k,,t])=>`<h4 class="tah">${t}</h4>${ITEMS.filter(i=>i.cat===k&&dispo(i)).map(i=>{const a=alDe(i);
+    return`<div class="ta"><b>${esc(nom(i))}</b><span>${a==null?"Demandez-nous":a.length?a.join(", "):"Aucun"}${AL_NOTE[i.id]?". "+AL_NOTE[i.id]:""}</span></div>`}).join("")}`).join("");
+  ouvrir("allerg",`<h2 id="fT">Les allergènes</h2><p class="d">Les 14 allergènes majeurs présents dans nos plats, nos sauces et nos boissons.</p>${rangs}
+    <h4 class="tah">Les sauces</h4>${SAUCES.map(([n,,a])=>`<div class="ta"><b>${n}</b><span>${a.length?a.join(", "):"Aucun"}</span></div>`).join("")}${noteAllerg()}`,
+    '<button class="gros sombre" data-continuer>Fermer</button>');
+}
+
+/* Avant le prénom : une boisson ? le dessert du jour ? (une seule fois par commande, comme les bornes) */
+const dessertDispo=()=>!!REG.dessert.nom&&!epuise(PAR.dessert);
+const boissonsDispo=()=>ITEMS.filter(i=>i.cat==="boissons"&&simple(i)&&!epuise(i));
+const aBoisson=()=>!boissonsDispo().length||PANIER.some(l=>PAR[l.id].cat==="boissons");
+const aDessert=()=>!dessertDispo()||PANIER.some(l=>PAR[l.id].cat==="desserts");
 function valider(){if(!PANIER.length)return;if(!SUGG&&(!aBoisson()||!aDessert())){SUGG={b:!aBoisson(),d:!aDessert(),ajout:0};ouvrir("sugg","","");rendreSugg()}else ouvrirPrenom()}
 function rendreSugg(){
   const{b,d,ajout}=SUGG,titre=b&&d?"Une boisson ou un dessert ?":b?"Une boisson avec ça ?":"Et le dessert du jour ?";
-  const tile=(it,cls)=>{const n=nbDe(it.id);return`<button class="st${cls||""}${n?" on":""}" data-su="${it.id}">${n?`<span class="n">${n}</span>`:""}<b>${esc(it.jour?"Dessert du jour : "+REG.dessert:it.n)}</b><span>${eur(it.px)}${n?"":" · Ajouter"}</span></button>`};
+  const tile=(it,cls)=>{const n=nbDe(it.id);return`<button class="st${cls||""}${n?" on":""}" data-su="${it.id}">${n?`<span class="n">${n}</span>`:""}<b>${esc(it.jour?"Dessert du jour : "+REG.dessert.nom:it.n)}</b><span>${eur(base(it))}${n?"":" · Ajouter"}</span></button>`};
   $("#fC").innerHTML=`<h2 id="fT">${titre}</h2><p class="d">Touchez pour ajouter. Touchez encore pour en prendre un de plus.</p>
     ${d?`<div class="sugg">${tile(PAR.dessert," une")}</div>`:""}
-    ${b?`${d?'<p class="sugt">Les boissons</p>':""}<div class="sugg">${ITEMS.filter(i=>i.cat==="boissons"&&simple(i)).map(i=>tile(i)).join("")}</div>`:""}`;
+    ${b?`${d?'<p class="sugt">Les boissons</p>':""}<div class="sugg">${boissonsDispo().map(i=>tile(i)).join("")}</div>`:""}`;
   $("#fP").innerHTML=`<button class="btn2" data-retour>Retour</button><button class="gros${ajout?"":" sombre"}" data-suite>${ajout?"Continuer · "+eur(total(),1):"Non merci, continuer"}</button>`;
 }
 
@@ -521,7 +687,7 @@ function majPrenom(){
 function envoyer(){
   const p=PRENOM.trim().replace(/-$/,""),b=$("[data-envoyer]");if(!p||b.dataset.go)return;
   b.dataset.go=1;b.textContent="Envoi en cours…";const d=new Date();
-  DERNIERE={prenom:p,lignes:PANIER.map(l=>({...l})),total:total(),heure:`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`};
+  DERNIERE={prenom:p,lignes:PANIER.map(l=>({...l})),total:total(),heure:`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`,dessert:REG.dessert.nom};
   /* Version réelle : ici, la commande sera enregistrée et une notification partira vers le hub de la cuisine. */
   setTimeout(()=>{fermer();PANIER=[];montrerFin()},MAQUETTE?700:0);
 }
@@ -533,21 +699,63 @@ function montrerFin(){
 }
 function bon(o){
   return`<h2 id="fT">Le bon reçu en cuisine</h2><div class="bonw"><div class="pince"></div><div class="bon"><div class="bon-t"><b>${esc(o.prenom)}</b><span>À emporter · ${o.heure}</span></div>
-    ${o.lignes.map(l=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);return`<div class="bl"><b>${l.q} × ${esc(it.jour?"Dessert du jour ("+REG.dessert+")":nomDe(it,1))}</b>${d.opts.map(x=>`<span>${esc(x)}</span>`).join("")}${d.sans.map(x=>`<span class="bs">✕ ${esc(x)}</span>`).join("")}</div>`}).join("")}
+    ${o.lignes.map(l=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);return`<div class="bl"><b>${l.q} × ${esc(it.jour?"Dessert du jour ("+o.dessert+")":nomDe(it,1))}</b>${d.opts.map(x=>`<span>${esc(x)}</span>`).join("")}${d.sans.map(x=>`<span class="bs">✕ ${esc(x)}</span>`).join("")}</div>`}).join("")}
     <div class="bon-tot"><span>À encaisser</span><b>${eur(o.total,1)}</b></div></div></div>
-    <p class="note">Il arrivera dans le hub de la cuisine, avec une notification sur ton téléphone. Un bouton « Prête » le range quand la commande part.</p>`;
+    <p class="note">Il arrivera dans le hub de la cuisine, avec une notification sur ton téléphone. Un bouton « Prête » le range quand la commande part.</p>`;
 }
-function ecran(e){ECRAN=e;$("#accueil").classList.toggle("on",e==="accueil");$("#fin").classList.toggle("on",e==="fin");rendrePanier()}
+const relance=el=>{el.classList.remove("anim");void el.offsetWidth;el.classList.add("anim")};
+function ecran(e){ECRAN=e;document.body.dataset.e=e;["accueil","fin","ferme"].forEach(x=>$("#"+x).classList.toggle("on",x===e));if(e==="accueil")relance($("#accueil"));rendrePanier()}
 function alaune(){
   const l=[["mois",`<i style="background:var(--mois)"></i><span>Le burger du mois<small>Tout le mois de ${MOIS}</small></span>`],
-    ["popcorn",`<i style="background:var(--j)"></i><span>Nouveau<small>Pop-corn de poulet coréen</small></span>`],
-    REG.dessert?["dessert",`<i style="background:var(--lu)"></i><span>Dessert du jour<small>${esc(REG.dessert)}</small></span>`]:null].filter(Boolean);
+    ["popcorn",'<i style="background:var(--j)"></i><span>Nouveau<small>Pop-corn de poulet coréen</small></span>'],
+    REG.dessert.nom?["dessert",`<i style="background:var(--lu)"></i><span>Dessert du jour<small>${esc(REG.dessert.nom)}</small></span>`]:null].filter(x=>x&&!epuise(PAR[x[0]]));
   $("#alaune").innerHTML=l.map(([id,h])=>`<button class="au" data-va="${id}">${h}</button>`).join("");
 }
-function accueil(){clearInterval(finT);fermer();PANIER=[];CAT="burgers";SUGG=false;const h=new Date().getHours();$("#salut").textContent=h>=17||h<5?"Bonsoir !":"Bonjour !";alaune();rendre();ecran("accueil");$("#main").scrollTop=0}
+function accueil(){
+  clearInterval(finT);fermer();PANIER=[];CAT="burgers";SUGG=false;const h=new Date().getHours();$("#salut").textContent=h>=17||h<5?"Bonsoir !":"Bonjour !";
+  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";alaune();rendre();ecran(REG.ouvert?"accueil":"ferme");$("#main").scrollTop=0;
+}
 function commencer(id){
   const it=id&&PAR[id];CAT=it?it.cat:"burgers";ecran("carte");rendre();$("#main").scrollTop=0;
   if(it&&!simple(it))ouvrirPlat(it);
+}
+function raz(){if(!PANIER.length)return accueil();
+  ouvrir("raz",'<h2 id="fT">Tout effacer et recommencer ?</h2><p class="d">Votre commande en cours sera effacée.</p>','<button class="btn2" data-continuer>Non, je continue</button><button class="gros sombre" data-raz-ok>Oui, tout effacer</button>',"petit")}
+
+/* ---------- Le hub (maquette) : ce que la cuisine réglera elle-même ----------
+   Version réelle : ces réglages arriveront du hub et la borne se mettra à jour toute seule, sans rien toucher. */
+function ouvrirHub(){HUB=copie(REG);ouvrir("hub","","");rendreHub()}
+function rendreHub(){
+  const sc=$("#fC").scrollTop;
+  const chips=k=>`<p class="sousal">Ses allergènes</p><div class="ings p">${ALLERG.map(a=>{const on=HUB[k].al.includes(a);return`<button class="ing" data-ha="${k}|${a}" aria-pressed="${on}">${on?I.ok:""}${a}</button>`}).join("")}</div>`;
+  const champ=(lab,f,val,ph,ta)=>`<label class="champ">${lab}${ta?`<textarea data-hf="${f}" placeholder="${ph}">${esc(val)}</textarea>`:`<input data-hf="${f}" value="${esc(val)}" placeholder="${ph}">`}</label>`;
+  $("#fC").innerHTML=`<h2 id="fT">Simuler le hub</h2><p class="d">Dans la vraie version, tu régleras tout ça depuis le hub de la cuisine, et la borne changera toute seule.</p>
+  <div class="grp"><h4>La borne</h4><div class="chx"><button class="ch" data-ho="1" aria-pressed="${HUB.ouvert}">Ouverte</button><button class="ch" data-ho="0" aria-pressed="${!HUB.ouvert}">Fermée</button></div>
+    ${champ("Phrase quand elle est fermée","msg",HUB.msg,"Ex. : on reprend les commandes à 19 h")}</div>
+  <div class="grp"><h4>Épuisé ce soir</h4><p class="aide">Touchez un plat : il passe en gris sur la borne et on ne peut plus le prendre.</p><div class="ings p">${ITEMS.map(i=>{const on=HUB.epuises.includes(i.id);
+    return`<button class="ing" data-he="${i.id}" aria-pressed="${on}">${on?I.x:""}${esc(i.jour?"Dessert du jour":i.id==="mois"?"Burger du mois":i.n)}</button>`}).join("")}</div></div>
+  <div class="grp"><h4>Burger du mois de ${MOIS}</h4>${champ("La recette","mois.recette",HUB.mois.recette,"Ex. : steak de bœuf, raclette, lard fumé…",1)}
+    ${champ("Le prix, burger seul","mois.px",String(HUB.mois.px).replace(".",","),"12,90")}
+    ${champ("Ce qu'on peut retirer (séparé par des virgules)","mois.r",[].concat(HUB.mois.r).join(", "),"Ex. : raclette, lard fumé")}${chips("mois")}</div>
+  <div class="grp"><h4>Salade du moment</h4>${champ("La recette","salade.txt",HUB.salade.txt,"Ex. : chèvre chaud, noix, miel",1)}${chips("salade")}</div>
+  <div class="grp"><h4>Focaccia</h4>${champ("La garniture","focaccia.txt",HUB.focaccia.txt,"Ex. : jambon cru, roquette",1)}${chips("focaccia")}</div>
+  <div class="grp"><h4>Dessert du jour</h4>${champ("Son nom (vide = pas de dessert ce soir)","dessert.nom",HUB.dessert.nom,"Ex. : tiramisu maison")}${chips("dessert")}</div>`;
+  $("#fC").scrollTop=sc;
+  $("#fP").innerHTML='<button class="btn2" data-continuer>Annuler</button><button class="gros" data-hub-ok>Enregistrer</button>';
+}
+function sauverHub(){
+  const h=HUB;h.mois.px=parseFloat(String(h.mois.px).replace(",","."))||REG0.mois.px;
+  h.mois.r=[].concat(h.mois.r).join(",").split(",").map(s=>s.trim()).filter(Boolean).map(haut);
+  h.msg=h.msg.trim();h.mois.recette=h.mois.recette.trim();h.salade.txt=h.salade.txt.trim();h.focaccia.txt=h.focaccia.txt.trim();h.dessert.nom=haut(h.dessert.nom.trim());
+  REG=h;try{localStorage.setItem("borne2b-reg",JSON.stringify(REG))}catch(e){}
+  fermer();appliquer();toast("Réglages enregistrés");
+}
+/* Quand les réglages changent : on retire de la commande ce qui n'est plus disponible, puis on redessine */
+function appliquer(){
+  const n=PANIER.length;PANIER=PANIER.filter(l=>!epuise(PAR[l.id])&&dispo(PAR[l.id]));
+  if(PANIER.length<n&&ECRAN==="carte")setTimeout(()=>toast("Un plat de votre commande n'est plus disponible ce soir","x"),2300);
+  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";alaune();rendre();
+  if(ECRAN==="accueil"&&!REG.ouvert)ecran("ferme");else if(ECRAN==="ferme"&&REG.ouvert)accueil();
 }
 
 /* ---------- Inactivité : si quelqu'un part sans finir, on revient à l'accueil ---------- */
@@ -557,16 +765,26 @@ setInterval(()=>{
   if(ECRAN!=="carte"||$("#voile").dataset.v==="idle")return;const s=(Date.now()-dernier)/1000;
   if(!PANIER.length&&s>60)return accueil();
   if(PANIER.length&&s>120){let r=20;ouvrir("idle",`<h2 id="fT">Vous êtes toujours là ?</h2><p class="d" id="idleD">Sans réponse, la commande sera effacée dans ${r} s.</p>`,
-    `<button class="btn2" data-raz-ok>Recommencer</button><button class="gros" data-continuer>Oui, je continue</button>`,"petit");
+    '<button class="btn2" data-raz-ok>Recommencer</button><button class="gros" data-continuer>Oui, je continue</button>',"petit");
     idleT=setInterval(()=>{r--;const el=$("#idleD");if(el)el.textContent=`Sans réponse, la commande sera effacée dans ${r} s.`;if(r<=0)accueil()},1000)}
 },3000);
 
 /* ---------- Événements ---------- */
-$("#accueil").onclick=e=>{const a=e.target.closest("[data-va]");commencer(a?a.dataset.va:null)};
-$("#rail").onclick=e=>{const b=e.target.closest("[data-cat]");if(!b)return;CAT=b.dataset.cat;rendre();$("#main").scrollTop=0};
+$("#accueil").onclick=e=>{if(e.target.closest("[data-hub]"))return ouvrirHub();const a=e.target.closest("[data-va]");commencer(a?a.dataset.va:null)};
+$("#ferme").onclick=e=>{if(e.target.closest("[data-hub]"))ouvrirHub()};
+$("#rail").onclick=e=>{
+  const b=e.target.closest("[data-cat]");if(b){CAT=b.dataset.cat;rendre();$("#main").scrollTop=0;return}
+  if(e.target.closest("[data-allerg]"))return ouvrirTable();
+  if(e.target.closest("[data-raz]"))return raz();
+};
+$(".top [data-raz]").onclick=raz;
 $("#main").onclick=e=>{
+  const al=e.target.closest("[data-al]");if(al)return ouvrirAllerg(PAR[al.dataset.al]);
   const m=e.target.closest("[data-moins]");if(m){const i=PANIER.findIndex(l=>l.id===m.dataset.moins);if(i>=0)changerQ(i,-1);return}
-  const c=e.target.closest(".pl");if(!c)return;const it=PAR[c.dataset.it];simple(it)?ajouter(it,{},[],1):ouvrirPlat(it);
+  const c=e.target.closest(".pl");if(!c)return;const it=PAR[c.dataset.it];
+  if(epuise(it))return toast("Désolé, il n'y en a plus ce soir","x");
+  if(!simple(it))return ouvrirPlat(it);
+  const r=(c.querySelector(".plus,.mini button:last-child")||c).getBoundingClientRect();ajouter(it,{},[],1);vole(r);
 };
 $("#main").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("pl")){e.preventDefault();e.target.click()}};
 const surPanier=e=>{
@@ -576,10 +794,8 @@ const surPanier=e=>{
 };
 $(".cart").onclick=surPanier;
 $("#bar").onclick=()=>{ouvrir("panier","","");rendrePanier()};
-$("#raz").onclick=()=>{if(!PANIER.length)return accueil();
-  ouvrir("raz",`<h2 id="fT">Tout effacer et recommencer ?</h2><p class="d">Votre commande en cours sera effacée.</p>`,`<button class="btn2" data-continuer>Non, je continue</button><button class="gros sombre" data-raz-ok>Oui, tout effacer</button>`,"petit")};
 $("#finOk").onclick=accueil;
-$("#voirBon").onclick=()=>{if(DERNIERE)ouvrir("bon",bon(DERNIERE),`<button class="gros" data-continuer>Fermer</button>`,"petit")};
+$("#voirBon").onclick=()=>{if(DERNIERE)ouvrir("bon",bon(DERNIERE),'<button class="gros" data-continuer>Fermer</button>',"petit")};
 $("#fx").onclick=fermer;
 $("#voile").addEventListener("click",e=>{
   if(e.target.id==="voile")return fermer();
@@ -588,6 +804,13 @@ $("#voile").addEventListener("click",e=>{
   if(e.target.closest("[data-continuer]"))return fermer();
   if(e.target.closest("[data-raz-ok]"))return accueil();
   if(e.target.closest("[data-retour]")){fermer();if(!large())$("#bar").click();return}
+  if(k==="allerg"){const ch=e.target.closest("[data-choisir]");if(!ch)return;const it=PAR[ch.dataset.choisir],r=ch.getBoundingClientRect();fermer();
+    if(simple(it)){ajouter(it,{},[],1);vole(r)}else ouvrirPlat(it);return}
+  if(k==="hub"&&HUB){
+    const o=e.target.closest("[data-ho]");if(o){HUB.ouvert=o.dataset.ho==="1";return rendreHub()}
+    const ep=e.target.closest("[data-he]");if(ep){const id=ep.dataset.he,l=HUB.epuises;l.includes(id)?l.splice(l.indexOf(id),1):l.push(id);return rendreHub()}
+    const ha=e.target.closest("[data-ha]");if(ha){const[it,a]=ha.dataset.ha.split("|"),l=HUB[it].al;l.includes(a)?l.splice(l.indexOf(a),1):l.push(a);HUB[it].al=ALLERG.filter(x=>l.includes(x));return rendreHub()}
+    if(e.target.closest("[data-hub-ok]"))return sauverHub();return}
   if(k==="sugg"){const su=e.target.closest("[data-su]");if(su){ajouter(PAR[su.dataset.su],{},[],1,null,true);SUGG.ajout=1;return rendreSugg()}
     if(e.target.closest("[data-suite]"))return ouvrirPrenom();return}
   if(k==="prenom"){const t=e.target.closest("[data-k]");if(t)return taper(t.dataset.k);if(e.target.closest("[data-envoyer]"))return envoyer();return}
@@ -599,13 +822,17 @@ $("#voile").addEventListener("click",e=>{
   const sq=e.target.closest("[data-sq]");if(sq){SH.q=Math.max(1,Math.min(20,SH.q+ +sq.dataset.sq));return rendrePlat()}
   if(e.target.closest("[data-ajout]"))return validerPlat();
 });
+$("#voile").addEventListener("input",e=>{const f=e.target.dataset.hf;if(!f||!HUB)return;const[a,b]=f.split(".");if(b)HUB[a][b]=e.target.value;else HUB[a]=e.target.value});
 addEventListener("keydown",e=>{
   const k=$("#voile").dataset.v;
   if(k==="prenom"){if(e.key==="Backspace"){e.preventDefault();return taper("del")}if(e.key==="Enter")return envoyer();
     if(/^[a-zàâäçéèêëîïôöùûüÿ\- ]$/i.test(e.key)){e.preventDefault();return taper(e.key)}}
   if(e.key==="Escape"&&$("#voile").classList.contains("on"))fermer();
 });
-if(!MAQUETTE){$("#maq1").remove();$("#voirBon").remove()}
+
+$("#lampeA").innerHTML=lampe();$("#lampeF").innerHTML=lampe();$("#railLampe").innerHTML=lampe();
+$("#railOutils").innerHTML=`<button class="ro" data-allerg>${I.info}Allergènes</button><button class="ro" data-raz>${I.raz}Recommencer</button>`;
+if(!MAQUETTE){$("#maq1").remove();$("#voirBon").remove();document.querySelectorAll("[data-hub]").forEach(b=>b.remove())}
 accueil();
 }
 </script>
