@@ -171,10 +171,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .une .pas button:active{background:rgba(255,241,214,.15)}
 .une .q{background:var(--j);color:var(--n)}
 .dans{display:flex;align-items:center;gap:8px;font-size:15px;color:rgba(255,246,230,.75)}
-.une-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 44%;z-index:0}
-.une:has(.une-ph){min-height:340px;grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "b"}
-.une:has(.une-ph)::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(26,18,11,.94) 0%,rgba(26,18,11,.78) 38%,rgba(26,18,11,.1) 72%,transparent)}
-.une:has(.une-ph)>.une-t,.une:has(.une-ph)>.une-b{position:relative;z-index:2;max-width:min(430px,62%)}
+.une-ph{grid-area:i;align-self:stretch;width:calc(100% + 24px);height:calc(100% + 48px);min-height:300px;margin:-24px -24px -24px 0;object-fit:cover;object-position:55% 74%}
+.une:has(.une-ph){grid-template-columns:minmax(0,1fr) clamp(220px,42%,400px);min-height:320px}
 .une-g{display:block}
 .une-g svg{display:block;width:100%;height:auto}
 .une>.une-g{grid-area:i;align-self:center;width:clamp(150px,19vw,220px);filter:drop-shadow(0 16px 14px rgba(0,0,0,.45))}
@@ -191,10 +189,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
   .une{grid-template-columns:1fr;grid-template-areas:"i" "t" "b";padding:20px;min-height:0}
   .une.jour{grid-template-areas:"l" "t" "b"}
   .une>.une-g{width:150px;justify-self:center}
-  .une:has(.une-ph){min-height:500px;align-content:end}
-  .une-ph{object-position:50% 30%}
-  .une:has(.une-ph)::before{background:linear-gradient(0deg,rgba(26,18,11,.96) 0%,rgba(26,18,11,.82) 48%,transparent 78%)}
-  .une:has(.une-ph)>.une-t,.une:has(.une-ph)>.une-b{max-width:none}
+  .une:has(.une-ph){grid-template-columns:1fr}
+  .une-ph{width:calc(100% + 40px);height:280px;min-height:0;margin:-20px -20px 4px;object-position:55% 78%}
   .une-l{width:auto;height:230px;margin:-20px -20px 0}
   .note{font-size:24px}.note svg{width:34px}
 }
@@ -715,12 +711,12 @@ const ITEMS=[
   {id:"poutine",cat:"plats",n:"Notre poutine",d:"Frites maison nappées d'une sauce gravy maison, fromage fondant, effiloché de bœuf.",px:13,r:["Fromage fondant","Effiloché de bœuf"]},
   {id:"vosgiennes",cat:"plats",n:"Frites vosgiennes",d:"Frites maison nappées d'une sauce crème onctueuse, petits lardons et champignons de Paris poêlés.",px:9.7,r:["Lardons","Champignons"]},
   {id:"enfant",cat:"plats",n:"Menu enfant",d:"Burger steak smashé, sauce au choix, petite frite maison et dessert.",px:7.5,g:[SAUCE]},
-  {id:"popcorn",cat:"cote",n:"Pop-corn de poulet coréen",d:"Bouchées de poulet marinées aux saveurs coréennes, panées et enrobées d'une sauce épicée. Parfait pour partager à deux.",px:4.5,nouveau:1,tags:["Épicé"],
+  {id:"popcorn",cat:"cote",n:"Pop-corn de poulet coréen",d:"Bouchées de poulet marinées aux saveurs coréennes, panées et enrobées d'une sauce épicée. Parfait pour partager à deux.",px:4.5,tags:["Épicé"],
     g:[{id:"poids",t:"Quelle quantité ?",req:1,tot:1,m:"Choisissez la quantité",ch:[{l:"100 g"},{l:"200 g",d:3}]}]},
   {id:"frites",cat:"cote",n:"Portion de frites maison",d:"Pommes de terre fraîches, coupées et cuites sur place, épices douces.",px:3.5,g:[SAUCE]},
   {id:"cheddar",cat:"cote",n:"Frites cheddar",d:"Frites maison nappées d'une crème de cheddar et d'oignons frits croustillants.",px:4.5,r:["Oignons frits"]},
   {id:"croquante",cat:"cote",n:"Salade croquante",d:"Salade verte, carottes râpées et tomates, pour une touche croquante.",px:2,r:["Carottes râpées","Tomates"]},
-  {id:"dessert",cat:"desserts",n:"Dessert du jour",d:"Préparé sur place ou choisi avec soin.",px:5.5,une:1,jour:1,hub:1},
+  {id:"dessert",cat:"desserts",n:"Dessert du jour",d:"Préparé sur place ou choisi avec soin.",px:5.5,jour:1,hub:1,tags:["Du jour"]},
   S("coca","Coca-Cola","33 cl",3),S("zero","Coca-Cola zéro","33 cl",3),S("cherry","Coca-Cola cherry","33 cl",3),S("orangina","Orangina","33 cl",3),
   S("icetea","Lipton Ice Tea pêche","33 cl",3),S("jomo","Thé glacé bio JOMO","35 cl, saveur selon l'arrivage",4.2),
   S("eau","Eau plate Carola","50 cl ou 1 L",2.8,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:2.1}]}]}),
@@ -777,7 +773,7 @@ const maqHub=it=>MAQUETTE&&it.hub?`<p class="maq">Maquette : ${it.jour?"nom":"t
 function ligne(it){
   const n=nbDe(it.id),nouv=it.nouveau&&!epuise(it);
   return`<div ${att(it,"li"+(nouv?" nouv":""),n)}>${vig(it,simple(it)?0:n)}${nouv?'<span class="macaron">Nouveau</span>':""}
-    <div class="li-t"><h3>${esc(it.n)}${(it.tags||[]).map(t=>`<span class="mot">${t}</span>`).join("")}</h3><p>${esc(descDe(it))}</p>${maqHub(it)}</div>
+    <div class="li-t"><h3>${esc(nomDe(it))}${(it.tags||[]).map(t=>`<span class="mot">${t}</span>`).join("")}</h3><p>${esc(descDe(it))}</p>${maqHub(it)}</div>
     <div class="li-p">${prixCarte(it)}</div>${action(it,n)}</div>`;
 }
 /* À la une : le burger du mois (cadre sombre, prêt pour la vraie photo) et le dessert du jour (sous la lampe) */
