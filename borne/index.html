@@ -134,6 +134,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 /* La vignette du plat : un petit dessin dans l'esprit des icônes de la carte imprimée (la vraie photo prendra sa place) */
 .vig{position:relative;flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:8px;background:var(--cr2)}
 .vig svg{width:72px;height:72px;display:block}
+.vig>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .vig>.q{position:absolute;top:-8px;right:-8px;box-shadow:0 0 0 2px var(--sf)}
 .q{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:5px;background:var(--n);color:var(--j);font:700 16px var(--T)}
 .mot{font:500 12.5px/1 var(--B);padding:4px 7px;border:1px solid rgba(28,28,28,.3);border-radius:4px;color:var(--g)}
@@ -170,6 +171,10 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .une .pas button:active{background:rgba(255,241,214,.15)}
 .une .q{background:var(--j);color:var(--n)}
 .dans{display:flex;align-items:center;gap:8px;font-size:15px;color:rgba(255,246,230,.75)}
+.une-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 44%;z-index:0}
+.une:has(.une-ph){min-height:340px;grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "b"}
+.une:has(.une-ph)::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(26,18,11,.94) 0%,rgba(26,18,11,.78) 38%,rgba(26,18,11,.1) 72%,transparent)}
+.une:has(.une-ph)>.une-t,.une:has(.une-ph)>.une-b{position:relative;z-index:2;max-width:min(430px,62%)}
 .une-g{display:block}
 .une-g svg{display:block;width:100%;height:auto}
 .une>.une-g{grid-area:i;align-self:center;width:clamp(150px,19vw,220px);filter:drop-shadow(0 16px 14px rgba(0,0,0,.45))}
@@ -186,6 +191,10 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
   .une{grid-template-columns:1fr;grid-template-areas:"i" "t" "b";padding:20px;min-height:0}
   .une.jour{grid-template-areas:"l" "t" "b"}
   .une>.une-g{width:150px;justify-self:center}
+  .une:has(.une-ph){min-height:500px;align-content:end}
+  .une-ph{object-position:50% 30%}
+  .une:has(.une-ph)::before{background:linear-gradient(0deg,rgba(26,18,11,.96) 0%,rgba(26,18,11,.82) 48%,transparent 78%)}
+  .une:has(.une-ph)>.une-t,.une:has(.une-ph)>.une-b{max-width:none}
   .une-l{width:auto;height:230px;margin:-20px -20px 0}
   .note{font-size:24px}.note svg{width:34px}
 }
@@ -298,6 +307,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .rl .px{font:700 19px var(--T);white-space:nowrap}
 .rtot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:14px;border-top:2px dashed var(--n);font-size:16px}
 .rtot b{font:700 34px var(--T)}
+.paie{margin:6px 0 0;text-align:right;font-size:14.5px;color:var(--g)}
 .ops.une-s{background:var(--jc)}
 /* Simulateur du hub (maquette) */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -364,6 +374,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 #fin .lead{margin:14px 0 0;font-size:clamp(17px,2.2vw,20px);max-width:32ch;color:var(--g)}
 #fin .num{margin:14px 0 0;font:600 19px var(--B);color:var(--g)}
 #fin .num b{display:inline-block;margin-left:6px;padding:4px 12px 2px;background:var(--j);color:var(--n);font:700 30px/1 var(--T);border-radius:4px;vertical-align:middle}
+#fin .paie2{margin:10px 0 0;font-size:15.5px;color:var(--g)}
 #fin .gros{flex:none;min-height:74px;font-size:22px;margin-top:26px}
 .decompte{margin:12px 0 0;color:var(--g);font-size:14.5px}
 .bonw{position:relative;flex:0 1 360px;max-width:360px;width:100%}
@@ -519,7 +530,8 @@ body:not([data-e=carte]) .toast{bottom:30px}
       <div class="fin-t">
         <h1 id="merci">Merci !</h1>
         <p class="num">Commande n° <b id="finNum"></b></p>
-        <p class="lead">Votre bon est parti en cuisine. On vous appelle par votre prénom dès que c'est prêt, et vous réglez au comptoir.</p>
+        <p class="lead" id="finLead"></p>
+        <p class="paie2">Au comptoir : <span id="finPaie"></span></p>
         <button class="gros" id="finOk">Terminé</button>
         <p class="decompte" id="decompte"></p>
       </div>
@@ -542,15 +554,16 @@ const MAQUETTE=true;
    ouvert = la borne prend des commandes ; msg = phrase de l'écran « fermée » ; epuises = plats épuisés ce soir ;
    textes du moment (burger du mois, salade, focaccia, dessert du jour) avec leurs allergènes.
    Dans la maquette : valeurs d'exemple, modifiables par « Simuler le hub » et gardées sur cet appareil. */
-const REG0={ouvert:true,msg:"",fin:"21 h",epuises:[],
-  mois:{recette:"Steak de bœuf, raclette fondue, lard fumé, oignons confits, sauce maison aux airelles.",px:12.9,r:["Raclette","Lard fumé","Oignons confits","Sauce aux airelles"],al:["Gluten","Œufs","Lait","Moutarde"]},
+const REG0={v:2,ouvert:true,msg:"",fin:"21 h",attente:"15 min",epuises:[],
+  mois:{recette:"Brioche toastée au beurre, homard, mayonnaise à la sriracha, dés de mangue et oignon rouge.",px:19.9,photo:"mois.jpg",r:["Sauce sriracha","Dés de mangue","Oignon rouge"],al:["Crustacés","Gluten","Lait","Œufs"]},
   salade:{txt:"Mesclun, chèvre chaud sur pain grillé, noix, pommes et miel.",al:["Gluten","Lait","Fruits à coque","Moutarde"]},
   focaccia:{txt:"Jambon cru, roquette, tomates séchées et copeaux de parmesan.",al:["Gluten","Lait"]},
   dessert:{nom:"Tiramisu maison",al:["Gluten","Œufs","Lait"]}};
+const PAIEMENT="Carte, espèces, Apple Pay ou Google Pay";
 const copie=o=>JSON.parse(JSON.stringify(o));
 let REG=copie(REG0);
-try{const s=JSON.parse(localStorage.getItem("borne2b-reg"));if(s&&s.mois&&s.dessert&&s.dessert.al)REG=s}catch(e){}
-if(REG.fin==null)REG.fin=REG0.fin;
+try{const s=JSON.parse(localStorage.getItem("borne2b-reg"));if(s&&s.v===REG0.v&&s.mois&&s.dessert&&s.dessert.al)REG=s}catch(e){}
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=(n,deux)=>{const v=Math.round(n*100)/100;return(deux||v%1?v.toFixed(2).replace(".",","):String(v))+" €"};
@@ -641,7 +654,7 @@ const GL={
   jus:()=>`<path d="M18 16h28l-3.2 38a3 3 0 0 1-3 2.8H24.2a3 3 0 0 1-3-2.8z" fill="#F7F0E4" stroke="rgba(28,28,28,.25)" stroke-width="1.5"/>`+couchesVerre(18,46,16,54,3.2,[[25,54,"#F2A33A"]])+`<path d="M35 30L44 6" stroke="#C8322B" stroke-width="2.6" stroke-linecap="round"/><rect x="22" y="19" width="2.4" height="32" rx="1.2" fill="#fff" opacity=".45"/>`
 };
 const GC={},G=id=>GC[id]||(GC[id]=`<svg viewBox="0 0 64 64" aria-hidden="true">${(GL[id]||GL.frites)()}</svg>`);
-const vig=(it,n)=>`<span class="vig">${G(it.id)}${n?`<span class="q">${n}</span>`:""}</span>`;
+const vig=(it,n)=>`<span class="vig">${it.id==="mois"&&REG.mois.photo?`<img src="${esc(REG.mois.photo)}" alt="">`:G(it.id)}${n?`<span class="q">${n}</span>`:""}</span>`;
 /* Une note à la main par rubrique (Caveat, droite) */
 const NOTES={burgers:"montés à la minute !",plats:"préparés à la minute !",cote:"nos frites sont coupées ici !",boissons:"bien fraîches !"};
 const FLN='<svg viewBox="0 0 44 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6C30 3 17 7 8 18"/><path d="M7 10v8h8"/></svg>';
@@ -687,7 +700,7 @@ const SAUCE_MENU={...SAUCE,si:["formule","menu"]};
 const B=(id,n,d,px,r,x)=>({id,cat:"burgers",n,d,px,g:[MENU,PAIN,SAUCE_MENU],r,...x});
 const S=(id,n,d,px,x)=>({id,cat:"boissons",n,d,px,...x});
 const ITEMS=[
-  B("mois","Burger du mois","La recette du mois est écrite sur le tableau du restaurant.",12.9,[],{une:1,hub:1}),
+  B("mois","Burger du mois","La recette du mois est écrite sur le tableau du restaurant.",19.9,[],{une:1,hub:1,g:[MENU,SAUCE_MENU]}),
   B("boeuf","Le Bœuf","Steak de bœuf façon bouchère 180 g, crème de cheddar, salade iceberg, tomates, sauce maison burger aux cornichons.",14.5,["Crème de cheddar","Salade iceberg","Tomates","Sauce burger aux cornichons"]),
   B("poulet","Le Poulet","Poulet crispy pané au panko, cheddar, pickles d'oignons rouges, tomates, salade iceberg, sauce maison yaourt aux herbes.",13.2,["Cheddar","Pickles d'oignons rouges","Tomates","Salade iceberg","Sauce yaourt aux herbes"],{tags:["Halal"]}),
   B("pulled","Le Pulled Pork","Effiloché de porc cuit à basse température, salade coleslaw, sauce maison thaï.",13.2,["Salade coleslaw","Sauce thaï"]),
@@ -714,7 +727,7 @@ const ITEMS=[
   S("gaz","Eau gazeuse Carola","50 cl ou 1 L",3.1,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:1.8}]}]}),
   S("jus","Jus de fruits","25 cl",3.9,{g:[{id:"parfum",t:"Quel jus ?",req:1,m:"Choisissez un jus",ch:["Tomate","Abricot","Ananas"].map(l=>({l,c:"Jus "+bas(l)}))}]})
 ];
-const CATS=[["burgers","Burgers","Nos burgers","Le pain au choix : bun brioché ou demi-baguette. Le smash est servi dans un potato bun."],
+const CATS=[["burgers","Burgers","Nos burgers","Le pain au choix : bun brioché ou demi-baguette. Le smash est servi dans un potato bun, le burger du mois dans sa brioche."],
   ["plats","Plats","Nos plats",""],
   ["cote","À côté","À côté","Avec les frites, une sauce classique est offerte : ketchup, mayonnaise, barbecue ou andalouse."],
   ["desserts","Desserts","Le dessert",""],["boissons","Boissons","Nos boissons",""]];
@@ -770,10 +783,10 @@ function ligne(it){
 /* À la une : le burger du mois (cadre sombre, prêt pour la vraie photo) et le dessert du jour (sous la lampe) */
 function une(it){
   const n=nbDe(it.id),mois=!it.jour;
-  const note=!MAQUETTE?"":mois?`<p class="maq">Maquette : recette d'exemple, tu l'écriras dans ton hub. Ta photo du burger prendra toute la place, comme sur tes posts.</p>`:maqHub(it);
+  const note=!MAQUETTE?"":mois?`<p class="maq">Maquette : la recette, le prix et la photo arriveront de ton hub.</p>`:maqHub(it);
   return`<div ${att(it,"une "+(mois?"mois":"jour"),n)}>
     <div class="une-t"><span class="pastille">${mois?"Midi et soir, tout le mois":"Dessert du jour"}</span><h3>${esc(nomDe(it))}</h3><p>${esc(descDe(it))}</p>${note}</div>
-    ${mois?`<span class="une-g">${G(it.id)}</span>`:`<div class="une-l">${lampe()}<span class="une-g">${G(it.id)}</span></div>`}
+    ${mois?(REG.mois.photo?`<img class="une-ph" src="${esc(REG.mois.photo)}" alt="">`:`<span class="une-g">${G(it.id)}</span>`):`<div class="une-l">${lampe()}<span class="une-g">${G(it.id)}</span></div>`}
     <div class="une-b">${prixCarte(it)}${action(it,n)}${n&&!simple(it)?`<span class="dans"><span class="q">${n}</span>dans votre bon</span>`:""}</div></div>`;
 }
 const catsDispo=()=>CATS.filter(c=>ITEMS.some(i=>i.cat===c[0]&&dispo(i)));
@@ -887,7 +900,7 @@ function ouvrirRecap(){
   if(!PANIER.length)return fermer();
   const l=PANIER.map(l=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);
     return`<div class="rl">${vig(it,0)}<div><b>${l.q} × ${esc(it.jour?"Dessert du jour : "+REG.dessert.nom:nomDe(it))}</b>${d.opts.length?`<span class="det">${d.opts.map(esc).join(" · ")}</span>`:""}${d.sans.map(x=>`<span class="sans">✕ ${esc(x)}</span>`).join("")}</div><span class="px">${eur(prixU(it,l.sel)*l.q,1)}</span></div>`}).join("");
-  ouvrir("recap",`<img class="bonlogo" src="logo.png" alt="Double B"><h2 id="fT">Tout est bon ?</h2><p class="d">Vérifiez votre commande avant de l'envoyer en cuisine.</p><div class="recapb">${l}</div><div class="rtot"><span>À régler au comptoir</span><b>${eur(total(),1)}</b></div>`,
+  ouvrir("recap",`<img class="bonlogo" src="logo.png" alt="Double B"><h2 id="fT">Tout est bon ?</h2><p class="d">Vérifiez votre commande avant de l'envoyer en cuisine.</p><div class="recapb">${l}</div><div class="rtot"><span>À régler au comptoir</span><b>${eur(total(),1)}</b></div><p class="paie">${PAIEMENT}</p>`,
     '<button class="btn2" data-retour>Je modifie</button><button class="gros" data-okrecap>C\'est bon, continuer</button>',"papier");
 }
 function rendreSugg(){
@@ -936,7 +949,8 @@ function reseau(){document.body.classList.toggle("hl",!navigator.onLine)}
 addEventListener("online",reseau);addEventListener("offline",reseau);reseau();
 let finT;
 function montrerFin(){
-  $("#finNum").textContent=DERNIERE.num;$("#merci").textContent=`Merci ${DERNIERE.prenom} !`;$("#finBon").innerHTML=bon(DERNIERE);$("#finBon").style.setProperty("--nb",DERNIERE.lignes.length);
+  $("#finNum").textContent=DERNIERE.num;$("#finPaie").textContent=PAIEMENT[0].toLowerCase()+PAIEMENT.slice(1);
+  $("#finLead").textContent=`Votre bon est parti en cuisine.${REG.attente?` Il sera prêt dans ${REG.attente} environ.`:""} On vous appelle par votre prénom, et vous réglez au comptoir.`;$("#merci").textContent=`Merci ${DERNIERE.prenom} !`;$("#finBon").innerHTML=bon(DERNIERE);$("#finBon").style.setProperty("--nb",DERNIERE.lignes.length);
   ecran("fin");relance($("#fin"),"joue");let s=30;const maj=()=>{$("#decompte").textContent=`Retour à l'accueil dans ${s} s`;if(s--<=0)accueil()};
   clearInterval(finT);maj();finT=setInterval(()=>{if(!$("#voile").classList.contains("on"))maj()},1000);
 }
@@ -965,7 +979,7 @@ function rendreHub(){
   const champ=(lab,f,val,ph,ta)=>`<label class="champ">${lab}${ta?`<textarea data-hf="${f}" placeholder="${ph}">${esc(val)}</textarea>`:`<input data-hf="${f}" value="${esc(val)}" placeholder="${ph}">`}</label>`;
   $("#fC").innerHTML=`<h2 id="fT">Simuler le hub</h2><p class="d">Dans la vraie version, tu régleras tout ça depuis le hub de la cuisine, et la borne changera toute seule.</p>
   <div class="grp"><h4>La borne</h4><div class="ops"><button class="op" data-ho="1" aria-pressed="${HUB.ouvert}">${rond()}<span class="ll">Ouverte</span></button><button class="op" data-ho="0" aria-pressed="${!HUB.ouvert}">${rond()}<span class="ll">Fermée</span></button></div>
-    ${champ("Commandes jusqu'à (vide = rien d'affiché)","fin",HUB.fin,"Ex. : 21 h")}${champ("Phrase quand elle est fermée","msg",HUB.msg,"Ex. : on reprend les commandes à 19 h")}</div>
+    ${champ("Commandes jusqu'à (vide = rien d'affiché)","fin",HUB.fin,"Ex. : 21 h")}${champ("Temps d'attente annoncé (vide = rien d'affiché)","attente",HUB.attente,"Ex. : 15 min")}${champ("Phrase quand elle est fermée","msg",HUB.msg,"Ex. : on reprend les commandes à 19 h")}</div>
   <div class="grp"><h4>Épuisé ce soir</h4><p class="aide">Touchez un plat : il passe en gris sur la borne et on ne peut plus le prendre.</p><div class="chips">${ITEMS.map(i=>{const on=HUB.epuises.includes(i.id);
     return`<button class="chip" data-he="${i.id}" aria-pressed="${on}">${on?I.x:""}${esc(i.jour?"Dessert du jour":i.id==="mois"?"Burger du mois":i.n)}</button>`}).join("")}</div></div>
   <div class="grp"><h4>Burger du mois de ${MOIS}</h4>${champ("La recette","mois.recette",HUB.mois.recette,"Ex. : steak de bœuf, raclette, lard fumé…",1)}
@@ -980,7 +994,7 @@ function rendreHub(){
 function sauverHub(){
   const h=HUB;h.mois.px=parseFloat(String(h.mois.px).replace(",","."))||REG0.mois.px;
   h.mois.r=[].concat(h.mois.r).join(",").split(",").map(s=>s.trim()).filter(Boolean).map(haut);
-  h.msg=h.msg.trim();h.fin=(h.fin||"").trim();h.mois.recette=h.mois.recette.trim();h.salade.txt=h.salade.txt.trim();h.focaccia.txt=h.focaccia.txt.trim();h.dessert.nom=haut(h.dessert.nom.trim());
+  h.msg=h.msg.trim();h.fin=(h.fin||"").trim();h.attente=(h.attente||"").trim();h.mois.recette=h.mois.recette.trim();h.salade.txt=h.salade.txt.trim();h.focaccia.txt=h.focaccia.txt.trim();h.dessert.nom=haut(h.dessert.nom.trim());
   REG=h;try{localStorage.setItem("borne2b-reg",JSON.stringify(REG))}catch(e){}
   fermer();appliquer();toast("Réglages enregistrés");
 }
