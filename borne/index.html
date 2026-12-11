@@ -76,20 +76,20 @@ h1,h2,h3,h4{font-family:var(--T);font-weight:700;margin:0;text-wrap:balance}
 #accueil h1,#ferme h1{font-size:clamp(40px,6vw,66px);line-height:.98;font-stretch:75%;margin-top:12px;max-width:15ch;color:var(--lu);text-shadow:0 0 22px rgba(247,179,47,.22)}
 #accueil .lead,#ferme .lead{margin:16px auto 0;font-size:clamp(17px,2.2vw,20px);max-width:38ch;color:rgba(255,246,230,.8)}
 /* « Ce soir » : trois lignes comme sur une ardoise, avec points de conduite */
-.cesoir{margin-top:clamp(18px,3vh,30px);width:min(500px,100%);text-align:left}
-.cesoir h2{font:600 15px var(--B);color:var(--j);margin:0 0 2px}
-.cs{display:flex;align-items:baseline;gap:10px;width:100%;min-height:56px;padding:13px 2px;border:0;border-top:1px solid rgba(255,241,214,.14);background:none;color:var(--bc);font:500 17px/1.25 var(--B);text-align:left}
-.cs:last-child{border-bottom:1px solid rgba(255,241,214,.14)}
-.cs b{font:600 19px/1.2 var(--T)}
-.cs .pt{flex:1;min-width:16px;border-bottom:2px dotted rgba(255,241,214,.28);transform:translateY(-5px)}
-.cs i{font-style:normal;color:rgba(255,246,230,.66);white-space:nowrap}
-.cs svg{width:18px;height:18px;color:var(--j);flex:none;align-self:center}
 /* Le bouton de départ : un bon de cuisine perforé, en papier lumière */
 .commencer{flex:none;margin-top:clamp(22px,4vh,38px);width:min(440px,100%);min-height:92px;border:0;background:var(--lu);color:var(--n);display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 26px 4px}
 .commencer span{font:700 32px/1 var(--T);font-stretch:75%}
 .commencer svg{width:28px;height:28px;flex:none}
+.commencer{position:relative;overflow:hidden}
+.commencer::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none}
+.anim .commencer{animation:goEntre .6s 1.2s cubic-bezier(.2,.8,.3,1.2) both,goRespire 2.8s 2s ease-in-out infinite}
+.anim .commencer::after{animation:goReflet 2.8s 2.2s ease-in-out infinite}
+.anim .commencer svg{animation:goFleche 2.8s 2s ease-in-out infinite}
+@keyframes goEntre{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes goRespire{0%,100%{transform:none}50%{transform:scale(1.035)}}
+@keyframes goReflet{0%{transform:translateX(-120%) skewX(-18deg)}45%,100%{transform:translateX(330%) skewX(-18deg)}}
+@keyframes goFleche{0%,30%,100%{transform:none}40%{transform:translateX(8px)}50%{transform:none}60%{transform:translateX(8px)}70%{transform:none}}
 .commencer:active{background:#FFE7BC}
-.indice{margin:12px 0 0;font-size:15px;color:rgba(255,246,230,.55)}
 #accueil .maq,#ferme .maq{color:rgba(255,246,230,.5)}
 .hubl{color:rgba(255,246,230,.55)!important;font-size:14px!important;font-weight:500!important;min-height:44px}
 #ferme .acc{padding-top:calc(var(--lw)*.34)}
@@ -334,7 +334,10 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 @keyframes pt{0%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-5px)}}
 #envoi .stk,#envoi .fum,#envoi .gout,#envoi .fl,#envoi .pan{transform-box:fill-box;transform-origin:50% 50%}
 #envoi.joue .stk{animation:saute 1.3s cubic-bezier(.45,0,.4,1) infinite}
-@keyframes saute{0%,12%{transform:none}45%{transform:translateY(-62px) scaleY(-.15) rotate(-6deg)}70%{transform:translateY(0) scaleY(-1)}78%{transform:translateY(2px) scaleY(-.92)}86%,100%{transform:scaleY(-1)}}
+@keyframes saute{0%,10%{transform:none}16%{transform:scale(1.12,.82)}45%{transform:translateY(-74px) rotate(-180deg)}68%{transform:translateY(0) rotate(-360deg)}74%{transform:scale(1.14,.8) rotate(-360deg)}84%,100%{transform:rotate(-360deg)}}
+#envoi .tss{font:700 30px var(--T);fill:var(--j);stroke:#1C1C1C;stroke-width:5px;paint-order:stroke;transform-box:fill-box;transform-origin:50% 50%;transform:rotate(-10deg)}
+#envoi.joue .tss{animation:tss 1.3s ease-out infinite}
+@keyframes tss{0%,64%{opacity:0;transform:rotate(-10deg) scale(.4)}74%{opacity:1;transform:rotate(-10deg) scale(1.15)}82%,92%{opacity:1;transform:rotate(-10deg) scale(1)}100%{opacity:0;transform:rotate(-10deg) scale(1)}}
 #envoi.joue .pan{animation:pan 1.3s ease-in-out infinite}
 @keyframes pan{0%,8%{transform:none}14%{transform:translateY(-4px) rotate(-2deg)}22%,68%{transform:none}74%{transform:translateY(3px)}82%,100%{transform:none}}
 #envoi.joue .fum{animation:fume 1.8s ease-out infinite;opacity:0}
@@ -434,9 +437,7 @@ body:not([data-e=carte]) .toast{bottom:30px}
       <p class="salut" id="salut">Bonsoir !</p>
       <h1>Commandez ici, on s'occupe du reste.</h1>
       <p class="lead">Burgers et frites maison, préparés à la minute. Vous réglez au comptoir en récupérant votre commande.</p>
-      <div class="cesoir" id="alaune"></div>
       <button class="commencer perfore" id="go"><span>Commencer ma commande</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <p class="indice">ou touchez un plat ci-dessus</p>
       <p class="maq" id="maq1">Maquette : rien n'est envoyé en cuisine pour l'instant.</p>
       <button class="lien hubl" data-hub>Maquette : simuler le hub de la cuisine</button>
     </div>
@@ -474,9 +475,9 @@ body:not([data-e=carte]) .toast{bottom:30px}
 
 <section class="ecran" id="envoi" aria-label="Envoi en cuisine" aria-live="polite">
   <svg class="poele" viewBox="0 0 320 175" aria-hidden="true">
-    <path class="fum" d="M118 40c-8-10 8-16 0-28" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"/>
-    <path class="fum" d="M150 34c-8-10 8-16 0-28" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"/>
-    <path class="fum" d="M182 40c-8-10 8-16 0-28" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"/>
+    <path class="fum" d="M118 40c-8-10 8-16 0-28" fill="none" stroke="#FFF1D6" stroke-width="5.5" stroke-linecap="round"/>
+    <path class="fum" d="M150 34c-8-10 8-16 0-28" fill="none" stroke="#FFF1D6" stroke-width="5.5" stroke-linecap="round"/>
+    <path class="fum" d="M182 40c-8-10 8-16 0-28" fill="none" stroke="#FFF1D6" stroke-width="5.5" stroke-linecap="round"/>
     <g><path class="fl" d="M92 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#FF8A3D"/><path class="fl" d="M106 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#F7B32F"/><path class="fl" d="M120 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#FF8A3D"/><path class="fl" d="M134 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#F7B32F"/><path class="fl" d="M148 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#FF8A3D"/><path class="fl" d="M162 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#F7B32F"/><path class="fl" d="M176 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#FF8A3D"/><path class="fl" d="M190 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#F7B32F"/></g>
     <g class="pan">
       <rect x="236" y="98" width="80" height="13" rx="6.5" fill="#1C1C1C" stroke="#F7B32F" stroke-width="2.5"/>
@@ -488,10 +489,12 @@ body:not([data-e=carte]) .toast{bottom:30px}
     <circle class="gout b" style="--dx:12px" cx="206" cy="98" r="2.6" fill="#FFE9B8"/>
     <circle class="gout c" style="--dx:-6px" cx="178" cy="104" r="2.2" fill="#FFE9B8"/>
     <g class="stk">
-      <ellipse cx="150" cy="95" rx="54" ry="12" fill="#7A4A2C"/>
-      <ellipse cx="150" cy="93" rx="50" ry="9" fill="#9A6038"/>
-      <path d="M122 91l14 6M144 89l16 7M170 89l12 5" stroke="#5A3218" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M90 90v10c0 9 26 15 60 15s60-6 60-15V90z" fill="#6B3618" stroke="#1C1C1C" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M90 90c0-9 14-14 26-14c6-4 14-5 22-3c8-3 18-3 26 0c8-2 18 0 24 4c10 1 22 5 22 13c0 9-26 15-60 15s-60-6-60-15z" fill="#A65A2A" stroke="#1C1C1C" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M112 86l16 8M141 82l20 10M173 83l15 8" stroke="#1C1C1C" stroke-width="5" stroke-linecap="round"/>
+      <path d="M102 85c6-4 13-6 20-6" fill="none" stroke="#FFE9B8" stroke-width="3.5" stroke-linecap="round"/>
     </g>
+    <text class="tss" x="262" y="66" text-anchor="middle">Tsss !</text>
   </svg>
   <h1 id="envoiT">C'est parti !</h1>
   <p class="lead">On envoie votre bon en cuisine</p>
@@ -923,15 +926,9 @@ const bon=o=>`<img class="bonlogo" src="logo.png" alt="Double B"><div class="bon
   <div class="bon-tot" style="--i:${o.lignes.length}"><span>À régler au comptoir</span><b>${eur(o.total,1)}</b></div><span class="tampon" style="--nb:${o.lignes.length}">${I.ok}Parti en cuisine</span>`;
 const relance=(el,c)=>{c=c||"anim";el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 function ecran(e){ECRAN=e;document.body.dataset.e=e;["accueil","fin","ferme","envoi"].forEach(x=>$("#"+x).classList.toggle("on",x===e));if(e==="accueil")relance($("#accueil"));rendrePanier()}
-/* « Ce soir » sur l'accueil */
-function alaune(){
-  const l=[["mois",`Burger du mois de ${MOIS}`,""],["popcorn","Pop-corn de poulet coréen","nouveau"],
-    REG.dessert.nom?["dessert",REG.dessert.nom,"dessert du jour"]:null].filter(x=>x&&!epuise(PAR[x[0]]));
-  $("#alaune").innerHTML=l.length?`<h2>Ce soir</h2>${l.map(([id,t,s])=>`<button class="cs" data-va="${id}"><b>${esc(t)}</b><span class="pt"></span>${s?`<i>${s}</i>`:""}${I.fl}</button>`).join("")}`:"";
-}
 function accueil(){
   clearInterval(finT);fermer();PANIER=[];CAT="burgers";SUGG=false;const h=new Date().getHours();$("#salut").textContent=h>=17||h<5?"Bonsoir !":"Bonjour !";
-  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";alaune();rendre();ecran(REG.ouvert?"accueil":"ferme");$("#main").scrollTop=0;
+  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";rendre();ecran(REG.ouvert?"accueil":"ferme");$("#main").scrollTop=0;
 }
 function commencer(id){
   const it=id&&PAR[id];CAT=it?it.cat:"burgers";ecran("carte");rendre();$("#main").scrollTop=0;
@@ -972,7 +969,7 @@ function sauverHub(){
 function appliquer(){
   const n=PANIER.length;PANIER=PANIER.filter(l=>!epuise(PAR[l.id])&&dispo(PAR[l.id]));
   if(PANIER.length<n&&ECRAN==="carte")setTimeout(()=>toast("Un plat de votre bon n'est plus disponible ce soir","x"),2300);
-  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";alaune();rendre();
+  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";rendre();
   if(ECRAN==="accueil"&&!REG.ouvert)ecran("ferme");else if(ECRAN==="ferme"&&REG.ouvert)accueil();
 }
 
