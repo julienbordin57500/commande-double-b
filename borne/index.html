@@ -29,6 +29,7 @@ input,textarea{font:inherit;color:var(--n);-webkit-user-select:text;user-select:
 h1,h2,h3,h4{font-family:var(--T);font-weight:700;margin:0;text-wrap:balance}
 .filet{height:9px;background:repeating-linear-gradient(115deg,var(--n) 0 2.5px,transparent 2.5px 10px);flex:none}
 .maq{margin:14px 0 0;font-size:14px;color:var(--g)}
+.brancher{font:inherit;color:inherit;text-decoration:underline;background:none;border:0;padding:6px 2px;cursor:pointer}
 /* Le papier perforé du bon de cuisine (charte : bon perforé) */
 .perfore{-webkit-mask:radial-gradient(circle at 6px 0,#0000 4px,#000 4.5px) top/12px 51% repeat-x,radial-gradient(circle at 6px 100%,#0000 4px,#000 4.5px) bottom/12px 51% repeat-x;
   mask:radial-gradient(circle at 6px 0,#0000 4px,#000 4.5px) top/12px 51% repeat-x,radial-gradient(circle at 6px 100%,#0000 4px,#000 4.5px) bottom/12px 51% repeat-x}
@@ -454,7 +455,7 @@ body:not([data-e=carte]) .toast{bottom:30px}
       <ol class="etapes"><li><b>1</b>Je choisis</li><li><b>2</b>Je tape mon prénom</li><li><b>3</b>Je paie au comptoir quand on m'appelle</li></ol>
       <button class="commencer perfore" id="go"><span>Commencer ma commande</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="horaire" id="horaire"></p>
-      <p class="maq" id="maq1">Maquette : rien n'est envoyé en cuisine pour l'instant.</p>
+      <p class="maq" id="maq1">Maquette : rien n'est envoyé en cuisine pour l'instant. <button class="lien brancher" id="brancher">Brancher la borne</button></p>
       <button class="lien hubl" data-hub>Maquette : simuler le hub de la cuisine</button>
     </div>
   </div>
@@ -1046,6 +1047,10 @@ addEventListener("keydown",e=>{
 $("#lampeA").innerHTML=lampe();$("#lampeF").innerHTML=lampe();$("#railLampe").innerHTML=lampe();
 $("#railOutils").innerHTML=`<button class="ro" data-allerg>${I.info}Allergènes</button><button class="ro" data-raz>${I.raz}Recommencer</button>`;
 if(!MAQUETTE){document.querySelectorAll("#maq1,#maqBon,[data-hub]").forEach(b=>b.remove())}
+/* Brancher la borne sans le lien : le code d'équipe donne la clé (gardée sur l'iPad, le code ne l'est pas) */
+document.getElementById("brancher")?.addEventListener("click",async e=>{e.stopPropagation();const c=prompt("Code d'équipe pour brancher la borne :");if(!c)return;
+  try{const k=await rpc("hub_cle_borne",{p_code:c.trim()});if(!k||typeof k!=="string")throw 0;localStorage.setItem("borne2b-cle",k);alert("Borne branchée : les commandes partent maintenant en cuisine.");location.replace(location.pathname+"?v="+Date.now())}
+  catch(_){alert(navigator.onLine?"Ce code n'est pas le bon.":"Pas de connexion internet.")}});
 accueil();charger();
 }
 </script>
