@@ -81,15 +81,20 @@ h1,h2,h3,h4{font-family:var(--T);font-weight:700;margin:0;text-wrap:balance}
 .commencer span{font:700 32px/1 var(--T);font-stretch:75%}
 .commencer svg{width:28px;height:28px;flex:none}
 .commencer{position:relative;overflow:hidden}
-.commencer::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none}
 .anim .commencer{animation:goEntre .6s 1.2s cubic-bezier(.2,.8,.3,1.2) both,goRespire 2.8s 2s ease-in-out infinite}
-.anim .commencer::after{animation:goReflet 2.8s 2.2s ease-in-out infinite}
 .anim .commencer svg{animation:goFleche 2.8s 2s ease-in-out infinite}
 @keyframes goEntre{from{opacity:0;transform:translateY(24px) scale(.94)}}
 @keyframes goRespire{0%,100%{transform:none}50%{transform:scale(1.035)}}
-@keyframes goReflet{0%{transform:translateX(-120%) skewX(-18deg)}45%,100%{transform:translateX(330%) skewX(-18deg)}}
 @keyframes goFleche{0%,30%,100%{transform:none}40%{transform:translateX(8px)}50%{transform:none}60%{transform:translateX(8px)}70%{transform:none}}
 .commencer:active{background:#FFE7BC}
+#horsligne{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));z-index:200;transform:translate(-50%,-160%);width:min(640px,calc(100% - 28px));padding:14px 18px;background:var(--n);color:var(--lu);border:2px solid var(--j);border-radius:8px;font:500 17px/1.35 var(--B);text-align:center;transition:transform .3s}
+#horsligne b{color:var(--j)}
+body.hl #horsligne{transform:translate(-50%,0)}
+.etapes{list-style:none;margin:clamp(18px,3vh,28px) 0 0;padding:0;display:flex;gap:10px;width:min(560px,100%)}
+.etapes li{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font:500 16px/1.25 var(--B);color:var(--bc);position:relative}
+.etapes li+li::before{content:"";position:absolute;top:17px;right:calc(50% + 26px);width:calc(100% - 42px);border-top:2px dotted rgba(255,241,214,.3)}
+.etapes b{width:36px;height:36px;border-radius:50%;border:2px solid var(--j);color:var(--j);display:grid;place-items:center;font:700 18px/1 var(--T)}
+.horaire{margin:14px 0 0;font:600 17px var(--B);color:var(--j)}
 #accueil .maq,#ferme .maq{color:rgba(255,246,230,.5)}
 .hubl{color:rgba(255,246,230,.55)!important;font-size:14px!important;font-weight:500!important;min-height:44px}
 #ferme .acc{padding-top:calc(var(--lw)*.34)}
@@ -357,6 +362,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .fin-t{flex:1 1 300px;max-width:440px;text-align:left}
 #fin h1{font-size:clamp(46px,6.4vw,72px);line-height:.92;font-stretch:75%}
 #fin .lead{margin:14px 0 0;font-size:clamp(17px,2.2vw,20px);max-width:32ch;color:var(--g)}
+#fin .num{margin:14px 0 0;font:600 19px var(--B);color:var(--g)}
+#fin .num b{display:inline-block;margin-left:6px;padding:4px 12px 2px;background:var(--j);color:var(--n);font:700 30px/1 var(--T);border-radius:4px;vertical-align:middle}
 #fin .gros{flex:none;min-height:74px;font-size:22px;margin-top:26px}
 .decompte{margin:12px 0 0;color:var(--g);font-size:14.5px}
 .bonw{position:relative;flex:0 1 360px;max-width:360px;width:100%}
@@ -436,8 +443,10 @@ body:not([data-e=carte]) .toast{bottom:30px}
     <div class="accb">
       <p class="salut" id="salut">Bonsoir !</p>
       <h1>Commandez ici, on s'occupe du reste.</h1>
-      <p class="lead">Burgers et frites maison, préparés à la minute. Vous réglez au comptoir en récupérant votre commande.</p>
+      <p class="lead">Burgers et frites maison, préparés à la minute.</p>
+      <ol class="etapes"><li><b>1</b>Je choisis</li><li><b>2</b>Je tape mon prénom</li><li><b>3</b>Je paie au comptoir quand on m'appelle</li></ol>
       <button class="commencer perfore" id="go"><span>Commencer ma commande</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="horaire" id="horaire"></p>
       <p class="maq" id="maq1">Maquette : rien n'est envoyé en cuisine pour l'instant.</p>
       <button class="lien hubl" data-hub>Maquette : simuler le hub de la cuisine</button>
     </div>
@@ -454,6 +463,8 @@ body:not([data-e=carte]) .toast{bottom:30px}
     </div>
   </div>
 </section>
+
+<div id="horsligne" role="alert"><b>Connexion perdue.</b> Votre commande est gardée : elle pourra partir dès que ça revient. Si ça dure, commandez au comptoir.</div>
 
 <div id="app">
   <header class="top">
@@ -507,6 +518,7 @@ body:not([data-e=carte]) .toast{bottom:30px}
     <div class="fin-g">
       <div class="fin-t">
         <h1 id="merci">Merci !</h1>
+        <p class="num">Commande n° <b id="finNum"></b></p>
         <p class="lead">Votre bon est parti en cuisine. On vous appelle par votre prénom dès que c'est prêt, et vous réglez au comptoir.</p>
         <button class="gros" id="finOk">Terminé</button>
         <p class="decompte" id="decompte"></p>
@@ -530,7 +542,7 @@ const MAQUETTE=true;
    ouvert = la borne prend des commandes ; msg = phrase de l'écran « fermée » ; epuises = plats épuisés ce soir ;
    textes du moment (burger du mois, salade, focaccia, dessert du jour) avec leurs allergènes.
    Dans la maquette : valeurs d'exemple, modifiables par « Simuler le hub » et gardées sur cet appareil. */
-const REG0={ouvert:true,msg:"",epuises:[],
+const REG0={ouvert:true,msg:"",fin:"21 h",epuises:[],
   mois:{recette:"Steak de bœuf, raclette fondue, lard fumé, oignons confits, sauce maison aux airelles.",px:12.9,r:["Raclette","Lard fumé","Oignons confits","Sauce aux airelles"],al:["Gluten","Œufs","Lait","Moutarde"]},
   salade:{txt:"Mesclun, chèvre chaud sur pain grillé, noix, pommes et miel.",al:["Gluten","Lait","Fruits à coque","Moutarde"]},
   focaccia:{txt:"Jambon cru, roquette, tomates séchées et copeaux de parmesan.",al:["Gluten","Lait"]},
@@ -538,6 +550,7 @@ const REG0={ouvert:true,msg:"",epuises:[],
 const copie=o=>JSON.parse(JSON.stringify(o));
 let REG=copie(REG0);
 try{const s=JSON.parse(localStorage.getItem("borne2b-reg"));if(s&&s.mois&&s.dessert&&s.dessert.al)REG=s}catch(e){}
+if(REG.fin==null)REG.fin=REG0.fin;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=(n,deux)=>{const v=Math.round(n*100)/100;return(deux||v%1?v.toFixed(2).replace(".",","):String(v))+" €"};
@@ -761,7 +774,7 @@ function une(it){
   return`<div ${att(it,"une "+(mois?"mois":"jour"),n)}>
     <div class="une-t"><span class="pastille">${mois?"Midi et soir, tout le mois":"Dessert du jour"}</span><h3>${esc(nomDe(it))}</h3><p>${esc(descDe(it))}</p>${note}</div>
     ${mois?`<span class="une-g">${G(it.id)}</span>`:`<div class="une-l">${lampe()}<span class="une-g">${G(it.id)}</span></div>`}
-    <div class="une-b">${mois?"":prixCarte(it)}${action(it,n)}${n&&!simple(it)?`<span class="dans"><span class="q">${n}</span>dans votre bon</span>`:""}</div></div>`;
+    <div class="une-b">${prixCarte(it)}${action(it,n)}${n&&!simple(it)?`<span class="dans"><span class="q">${n}</span>dans votre bon</span>`:""}</div></div>`;
 }
 const catsDispo=()=>CATS.filter(c=>ITEMS.some(i=>i.cat===c[0]&&dispo(i)));
 function rendre(){
@@ -909,26 +922,32 @@ function majPrenom(){
 }
 function envoyer(){
   const p=PRENOM.trim().replace(/-$/,""),b=$("[data-envoyer]");if(!p||b.dataset.go)return;
+  if(!navigator.onLine){reseau();return toast("Pas de connexion : réessayez dans un instant","x")}
   b.dataset.go=1;b.textContent="Envoi en cours…";const d=new Date();
-  DERNIERE={prenom:p,lignes:PANIER.map(l=>({...l})),total:total(),heure:`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`,dessert:REG.dessert.nom};
+  DERNIERE={num:numero(),prenom:p,lignes:PANIER.map(l=>({...l})),total:total(),heure:`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`,dessert:REG.dessert.nom};
   /* Version réelle : ici, la commande sera enregistrée et une notification partira vers le hub de la cuisine. */
   fermer();PANIER=[];$("#envoiT").textContent=`C'est parti, ${p} !`;ecran("envoi");relance($("#envoi"),"joue");
   setTimeout(montrerFin,matchMedia("(prefers-reduced-motion:reduce)").matches?1200:2800); /* version réelle : au moins ce temps, et jusqu'à la réponse du serveur */
 }
+function numero(){const j=new Date().toDateString();let c={};try{c=JSON.parse(localStorage.getItem("borne2b-num"))||{}}catch(e){}
+  c={j,n:c.j===j?c.n+1:1};try{localStorage.setItem("borne2b-num",JSON.stringify(c))}catch(e){}return c.n}
+/* Internet coupé : bandeau en haut, la commande reste gardée */
+function reseau(){document.body.classList.toggle("hl",!navigator.onLine)}
+addEventListener("online",reseau);addEventListener("offline",reseau);reseau();
 let finT;
 function montrerFin(){
-  $("#merci").textContent=`Merci ${DERNIERE.prenom} !`;$("#finBon").innerHTML=bon(DERNIERE);$("#finBon").style.setProperty("--nb",DERNIERE.lignes.length);
+  $("#finNum").textContent=DERNIERE.num;$("#merci").textContent=`Merci ${DERNIERE.prenom} !`;$("#finBon").innerHTML=bon(DERNIERE);$("#finBon").style.setProperty("--nb",DERNIERE.lignes.length);
   ecran("fin");relance($("#fin"),"joue");let s=30;const maj=()=>{$("#decompte").textContent=`Retour à l'accueil dans ${s} s`;if(s--<=0)accueil()};
   clearInterval(finT);maj();finT=setInterval(()=>{if(!$("#voile").classList.contains("on"))maj()},1000);
 }
-const bon=o=>`<img class="bonlogo" src="logo.png" alt="Double B"><div class="bon-t"><b>${esc(o.prenom)}</b><span>À emporter · ${o.heure}</span></div>
+const bon=o=>`<img class="bonlogo" src="logo.png" alt="Double B"><div class="bon-t"><b>${esc(o.prenom)}</b><span>N° ${o.num} · À emporter · ${o.heure}</span></div>
   ${o.lignes.map((l,i)=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);return`<div class="bl" style="--i:${i}"><b>${l.q} × ${esc(it.jour?"Dessert du jour ("+o.dessert+")":nomDe(it,1))}</b>${d.opts.map(x=>`<span>${esc(x)}</span>`).join("")}${d.sans.map(x=>`<span class="bs">✕ ${esc(x)}</span>`).join("")}</div>`}).join("")}
   <div class="bon-tot" style="--i:${o.lignes.length}"><span>À régler au comptoir</span><b>${eur(o.total,1)}</b></div><span class="tampon" style="--nb:${o.lignes.length}">${I.ok}Parti en cuisine</span>`;
 const relance=(el,c)=>{c=c||"anim";el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 function ecran(e){ECRAN=e;document.body.dataset.e=e;["accueil","fin","ferme","envoi"].forEach(x=>$("#"+x).classList.toggle("on",x===e));if(e==="accueil")relance($("#accueil"));rendrePanier()}
 function accueil(){
   clearInterval(finT);fermer();PANIER=[];CAT="burgers";SUGG=false;const h=new Date().getHours();$("#salut").textContent=h>=17||h<5?"Bonsoir !":"Bonjour !";
-  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";rendre();ecran(REG.ouvert?"accueil":"ferme");$("#main").scrollTop=0;
+  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";$("#horaire").textContent=REG.fin?`Commandes jusqu'à ${REG.fin} ce soir`:"";rendre();ecran(REG.ouvert?"accueil":"ferme");$("#main").scrollTop=0;
 }
 function commencer(id){
   const it=id&&PAR[id];CAT=it?it.cat:"burgers";ecran("carte");rendre();$("#main").scrollTop=0;
@@ -946,7 +965,7 @@ function rendreHub(){
   const champ=(lab,f,val,ph,ta)=>`<label class="champ">${lab}${ta?`<textarea data-hf="${f}" placeholder="${ph}">${esc(val)}</textarea>`:`<input data-hf="${f}" value="${esc(val)}" placeholder="${ph}">`}</label>`;
   $("#fC").innerHTML=`<h2 id="fT">Simuler le hub</h2><p class="d">Dans la vraie version, tu régleras tout ça depuis le hub de la cuisine, et la borne changera toute seule.</p>
   <div class="grp"><h4>La borne</h4><div class="ops"><button class="op" data-ho="1" aria-pressed="${HUB.ouvert}">${rond()}<span class="ll">Ouverte</span></button><button class="op" data-ho="0" aria-pressed="${!HUB.ouvert}">${rond()}<span class="ll">Fermée</span></button></div>
-    ${champ("Phrase quand elle est fermée","msg",HUB.msg,"Ex. : on reprend les commandes à 19 h")}</div>
+    ${champ("Commandes jusqu'à (vide = rien d'affiché)","fin",HUB.fin,"Ex. : 21 h")}${champ("Phrase quand elle est fermée","msg",HUB.msg,"Ex. : on reprend les commandes à 19 h")}</div>
   <div class="grp"><h4>Épuisé ce soir</h4><p class="aide">Touchez un plat : il passe en gris sur la borne et on ne peut plus le prendre.</p><div class="chips">${ITEMS.map(i=>{const on=HUB.epuises.includes(i.id);
     return`<button class="chip" data-he="${i.id}" aria-pressed="${on}">${on?I.x:""}${esc(i.jour?"Dessert du jour":i.id==="mois"?"Burger du mois":i.n)}</button>`}).join("")}</div></div>
   <div class="grp"><h4>Burger du mois de ${MOIS}</h4>${champ("La recette","mois.recette",HUB.mois.recette,"Ex. : steak de bœuf, raclette, lard fumé…",1)}
@@ -961,7 +980,7 @@ function rendreHub(){
 function sauverHub(){
   const h=HUB;h.mois.px=parseFloat(String(h.mois.px).replace(",","."))||REG0.mois.px;
   h.mois.r=[].concat(h.mois.r).join(",").split(",").map(s=>s.trim()).filter(Boolean).map(haut);
-  h.msg=h.msg.trim();h.mois.recette=h.mois.recette.trim();h.salade.txt=h.salade.txt.trim();h.focaccia.txt=h.focaccia.txt.trim();h.dessert.nom=haut(h.dessert.nom.trim());
+  h.msg=h.msg.trim();h.fin=(h.fin||"").trim();h.mois.recette=h.mois.recette.trim();h.salade.txt=h.salade.txt.trim();h.focaccia.txt=h.focaccia.txt.trim();h.dessert.nom=haut(h.dessert.nom.trim());
   REG=h;try{localStorage.setItem("borne2b-reg",JSON.stringify(REG))}catch(e){}
   fermer();appliquer();toast("Réglages enregistrés");
 }
@@ -969,7 +988,7 @@ function sauverHub(){
 function appliquer(){
   const n=PANIER.length;PANIER=PANIER.filter(l=>!epuise(PAR[l.id])&&dispo(PAR[l.id]));
   if(PANIER.length<n&&ECRAN==="carte")setTimeout(()=>toast("Un plat de votre bon n'est plus disponible ce soir","x"),2300);
-  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";rendre();
+  $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";$("#horaire").textContent=REG.fin?`Commandes jusqu'à ${REG.fin} ce soir`:"";rendre();
   if(ECRAN==="accueil"&&!REG.ouvert)ecran("ferme");else if(ECRAN==="ferme"&&REG.ouvert)accueil();
 }
 
