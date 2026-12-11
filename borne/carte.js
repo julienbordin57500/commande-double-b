@@ -58,3 +58,6 @@ const CATS=[["burgers","Burgers","Nos burgers","Le pain au choix : bun brioché
   ["cote","À côté","À côté","Avec les frites, une sauce classique est offerte : ketchup, mayonnaise, barbecue ou andalouse."],
   ["desserts","Desserts","Le dessert",""],["boissons","Boissons","Nos boissons",""]];
 const PAR=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+/* Temps d'attente annoncé : « auto » = selon les commandes à préparer (celle du client comprise) */
+const attenteAuto=n=>n<=1?"environ 10 à 15 min":n===2?"environ 15 à 20 min":"environ 25 min";
+const attenteTexte=(a,n)=>!a?"":a==="auto"?attenteAuto(n):a+" environ";

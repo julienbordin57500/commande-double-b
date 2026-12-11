@@ -85,10 +85,33 @@ main{padding:14px 16px calc(var(--sb) + 104px)}
 .bon-h .h b{display:block;font:600 16px var(--B);color:var(--n)}
 .bon-h .h .tard{color:var(--rouge)}
 .lg{border-top:1px dashed rgba(28,28,28,.25);margin-top:12px;padding-top:10px}
-.l{padding:6px 0}
-.l b{font:600 18px/1.25 var(--B)}
-.l .q{display:inline-block;min-width:28px;font:700 18px var(--T)}
-.l span{display:block;font-size:15px;color:var(--g);padding-left:28px}
+.l{padding:7px 0}
+.lt,.ag{display:flex;align-items:center;gap:10px}
+.lt b{font:600 19px/1.2 var(--B)}
+.q{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:8px;background:var(--cr2);display:grid;place-items:center;font:700 19px/1 var(--T)}
+.q.plus{background:var(--n);color:var(--j)}
+.fm{flex:none;margin-left:auto;padding:5px 11px;border-radius:6px;font:700 15px/1 var(--B)}
+.fm.menu{background:var(--j);color:var(--n)}
+.fm.seul{border:2px solid rgba(28,28,28,.35);color:var(--g);padding:3px 10px}
+.l>span{display:block;font-size:15px;color:var(--g);padding-left:44px}
+.l.bo .lt b{font-weight:500;font-size:17px}
+.sortir{background:var(--sf);border:2px solid var(--n);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.sortir h3{font-size:19px;font-stretch:75%;margin-bottom:8px}
+.ag{padding:5px 0}.ag b{font:600 17px var(--B)}.ag small{margin-left:auto;font:600 14px var(--B);color:var(--g);white-space:nowrap}
+.ag.bo b{font-weight:500}.ag.fr{border-top:1px dashed rgba(28,28,28,.2);margin-top:4px;padding-top:9px}
+.rbar{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 6px 6px 14px;margin-bottom:6px;border-radius:10px;background:var(--n);color:var(--lu);font:600 15.5px var(--B);transition:background .3s,color .3s}
+.rbar button{margin-left:auto;min-height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--j);color:var(--n);font:600 15px var(--B);transition:opacity .25s,transform .15s}
+.rbar.zero{background:var(--cr2);color:var(--g)}.rbar.zero button{opacity:0;pointer-events:none}
+.aide2{font-size:14px;color:var(--g);margin:10px 2px 0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:14px 0 6px}
+.kpi div{background:var(--sf);border-radius:10px;padding:12px}
+.kpi b{display:block;font:700 26px/1.05 var(--T);font-stretch:85%}.kpi span{display:block;margin-top:4px;font-size:13.5px;line-height:1.25;color:var(--g)}
+.bh{font-size:19px;font-stretch:75%;margin:18px 0 8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;align-items:center;gap:10px;padding:4px 0;font-size:15px}
+.bar .bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar b{font-weight:700;min-width:1.5em;text-align:right}
+.bar .bt{height:12px;border-radius:6px;background:var(--cr2);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:var(--j);animation:barre .6s var(--doux,ease) both}
+@keyframes barre{from{width:0}}
+.feuille .bp{color:var(--n);margin:4px 0}
 .l .sans{color:var(--rouge);font-weight:700}
 .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed var(--n);margin-top:8px;padding-top:10px;font-size:15px}
 .tot b{font:700 24px var(--T)}
@@ -115,8 +138,8 @@ main{padding:14px 16px calc(var(--sb) + 104px)}
 .sw{flex:none;width:58px;height:34px;border-radius:17px;background:var(--n);position:relative;transition:background .2s}
 .sw::after{content:"";position:absolute;top:4px;left:28px;width:26px;height:26px;border-radius:50%;background:var(--j);transition:left .32s var(--ressort,ease),background .2s}
 .ko .sw{background:var(--cr2)}.ko .sw::after{left:4px;background:var(--sf);box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.etq{flex:none;font:600 13px var(--B);padding:4px 8px;border-radius:4px;background:var(--cr2);color:var(--g)}
-.ko .etq{background:var(--rouge);color:#fff}
+.etq{flex:none;font:600 13px var(--B);padding:4px 8px;border-radius:4px;background:var(--rouge);color:#fff;opacity:0;transform:scale(.7);transition:opacity .2s,transform .3s var(--ressort,ease)}
+.ko .etq{opacity:1;transform:none}
 
 /* Réglages */
 .carte{background:var(--sf);border-radius:12px;padding:16px;margin-bottom:14px}
@@ -138,7 +161,7 @@ textarea.champ{min-height:84px;resize:vertical}
 .photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--cr2)}
 .lien{word-break:break-all;font-size:13px;color:var(--g);background:var(--cr);padding:10px;border-radius:8px;margin:10px 0}
 .ligne2{display:flex;gap:10px;margin-top:10px}.ligne2>*{flex:1}
-.hist{display:flex;justify-content:space-between;padding:10px 2px;border-top:1px solid rgba(28,28,28,.08);font-size:15.5px}
+.hist{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;padding:10px 2px;border:0;border-top:1px solid rgba(28,28,28,.08);background:none;font-size:15.5px;text-align:left}
 .hist:first-of-type{border-top:0}
 .prov{font-size:13.5px;color:var(--rouge);margin:8px 0 0}
 
@@ -247,15 +270,25 @@ let tT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on
 const heure=d=>{d=new Date(d);return`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`};
 const depuis=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/60000));return m<1?"à l'instant":m<60?`il y a ${m} min`:`il y a ${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`};
 const aujourdhui=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
-const minAttente=()=>{const m=String(REG&&REG.attente||"").match(/\d+/);return m?+m[0]:20};
+const minAttente=()=>{const a=String(REG&&REG.attente||"");if(a==="auto")return 25;const m=a.match(/\d+/);return m?+m[0]:20};
 
-/* ---------- Son : « ding-dong » joué par le téléphone (il faut un premier toucher sur iPhone) ---------- */
-let AC=null;
-function sonPret(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){AC=null}rendreCmd()}
-function dingDong(){if(!AC)return;if(AC.state==="suspended")AC.resume();const t=AC.currentTime;
-  [[0,880],[.28,660],[.9,880],[1.18,660]].forEach(([d,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;
-    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.6);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.65)})}
-document.addEventListener("touchend",sonPret,{once:true});document.addEventListener("click",sonPret,{once:true});
+/* ---------- Son : « ding-dong ». Sur iPhone, un son ne peut partir qu'après un premier toucher : on le « réveille » à ce moment-là.
+   Fichier son fabriqué ici (pas de fichier à télécharger) et joué par un lecteur audio, plus fiable sur iPhone. */
+let AUD=null,SONOK=false;
+function wavDing(){const sr=22050,n=Math.floor(sr*1.9),v=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  const N=[[0,880],[.28,660],[.9,880],[1.18,660]];
+  for(let i=0;i<n;i++){const t=i/sr;let x=0;for(const[d,f]of N){const u=t-d;if(u>=0&&u<.7)x+=Math.sin(2*Math.PI*f*u)*Math.min(1,u/.01)*Math.exp(-u*6)*.45+Math.sin(4*Math.PI*f*u)*Math.exp(-u*9)*.08}
+    v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32000,true)}
+  return URL.createObjectURL(new Blob([v],{type:"audio/wav"}))}
+function sonPret(jouer){
+  try{if(navigator.audioSession)navigator.audioSession.type="transient"}catch(e){}   /* iPhone : le son passe même en mode silencieux */
+  if(!AUD){try{AUD=new Audio(wavDing());AUD.preload="auto"}catch(e){AUD=null}}
+  if(AUD){if(jouer){AUD.muted=false;AUD.currentTime=0;AUD.play().catch(()=>{})}
+    else if(!SONOK){AUD.muted=true;AUD.play().then(()=>{AUD.pause();AUD.currentTime=0;AUD.muted=false}).catch(()=>{AUD.muted=false})}}
+  if(!SONOK){SONOK=true;if(VUE==="cmd")rendreCmd()}}
+function dingDong(){if(!AUD)return;AUD.muted=false;AUD.currentTime=0;AUD.play().catch(()=>{})}
+document.addEventListener("touchend",()=>sonPret(),{once:true});document.addEventListener("click",()=>sonPret(),{once:true});
 
 /* ---------- Connexion ---------- */
 async function entrer(){
@@ -283,7 +316,7 @@ function demarrer(){
   setInterval(()=>{if(VUE==="cmd"&&!document.hidden)rendreCmd()},30000);
   if(location.hash==="#reglages")ouvrirVue("reg");
 }
-const fusion=r=>{r=r||{};const d={ouvert:false,msg:"",fin:"21 h",attente:"15 min",epuises:[],epuises_jour:null,
+const fusion=r=>{r=r||{};const d={ouvert:false,msg:"",fin:"21 h",attente:"auto",epuises:[],epuises_jour:null,
   mois:{recette:"",px:0,photo:"",r:[],al:[]},salade:{txt:"",al:[]},focaccia:{txt:"",al:[]},dessert:{nom:"",al:[]}};
   const o={...d,...r};["mois","salade","focaccia","dessert"].forEach(k=>o[k]={...d[k],...(r[k]||{})});
   if(o.epuises_jour!==aujourdhui())o.epuises=[];return o};
@@ -305,14 +338,23 @@ function regler(chg,msg){Object.assign(REG,chg);if("ouvert" in chg&&REG._vue){RE
 let rT;function reglerTard(chg){Object.assign(REG,chg);if(!rT)SALE++;clearTimeout(rT);rT=setTimeout(()=>{rT=0;SALE--;regler({},"Enregistré")},900)}
 
 /* ---------- Onglet Commandes ---------- */
-function ligneHTML(l){return`<div class="l"><b><span class="q">${+l.q||1}×</span>${esc(l.nom)}</b>${(l.det||[]).map(x=>`<span>${esc(x)}</span>`).join("")}${(l.sans||[]).map(x=>`<span class="sans">✕ ${esc(x)}</span>`).join("")}</div>`}
+/* Menu ou seul : la borne l'envoie (l.f) ; pour les anciennes commandes, on le lit dans le détail */
+const formule=l=>l.f||((l.det||[]).includes("Seul")?"seul":(l.det||[]).some(x=>/^En menu/.test(x))?"menu":"");
+const ORD=Object.fromEntries(CATS.map(([c],i)=>[c,i])),trier=ls=>[...(ls||[])].sort((a,b)=>(ORD[a.cat]??9)-(ORD[b.cat]??9));
+function ligneHTML(l){const f=formule(l),q=+l.q||1,det=(l.det||[]).filter(x=>x!=="Seul"&&!/^En menu/.test(x));
+  return`<div class="l${l.cat==="boissons"?" bo":""}"><div class="lt"><span class="q${q>1?" plus":""}">${q}</span><b>${esc(l.nom)}</b>${f?`<span class="fm ${f}">${f==="menu"?"Menu":"Seul"}</span>`:""}</div>${f==="menu"?`<span>+ frites maison</span>`:""}${det.map(x=>`<span>${esc(x)}</span>`).join("")}${(l.sans||[]).map(x=>`<span class="sans">✕ ${esc(x)}</span>`).join("")}</div>`}
+/* Tout ce qu'il y a à sortir, toutes commandes à préparer confondues */
+function aSortir(cmds){const m=new Map();let frites=0;
+  cmds.forEach(c=>trier(c.lignes).forEach(l=>{const q=+l.q||1,f=formule(l),k=l.nom;const o=m.get(k)||{nom:k,cat:l.cat,q:0,menu:0,seul:0};o.q+=q;if(f)o[f]+=q;if(f==="menu")frites+=q;m.set(k,o)}));
+  const l=[...m.values()].sort((a,b)=>(ORD[a.cat]??9)-(ORD[b.cat]??9)||b.q-a.q);
+  return{l,frites}}
 function bonHTML(c){
   const tard=c.statut==="nouvelle"&&(Date.now()-new Date(c.cree_le))/60000>minAttente();
   const acts=c.statut==="nouvelle"?`<button class="btn" data-st="prete" data-id="${c.id}">${I.ok}Prête</button><button class="btn2" data-plus="${c.id}" aria-label="Autres actions">⋯</button>`
     :`<button class="btn clair" data-st="finie" data-id="${c.id}">${I.sac}Récupérée et payée</button><button class="btn2" data-plus="${c.id}" aria-label="Autres actions">⋯</button>`;
   return`<article class="bon${NEUFS.has(c.id)?" neuf":""}${ENTRE.has(c.id)?" entre":""}" data-c="${c.id}"><div class="bon-h"><span class="num">${c.num}</span><h3>${esc(c.prenom)}</h3>
     <div class="h"><b>${heure(c.cree_le)}</b><span class="${tard?"tard":""}">${c.statut==="prete"?(c.prete_le?"prête "+depuis(c.prete_le):"prête"):depuis(c.cree_le)}</span></div></div>
-    <div class="lg">${(c.lignes||[]).map(ligneHTML).join("")}</div>
+    <div class="lg">${trier(c.lignes).map(ligneHTML).join("")}</div>
     <div class="tot"><span>À encaisser au comptoir</span><b>${eur(c.total)}</b></div><div class="acts">${acts}</div></article>`}
 function rendreCmd(){
   if(!REG)return;const v=REG._vue||REG;
@@ -320,11 +362,12 @@ function rendreCmd(){
     fin=CMDS.filter(c=>c.statut==="finie"||c.statut==="annulee"),ok=CMDS.filter(c=>c.statut!=="annulee");
   const tot=ok.reduce((s,c)=>s+ +c.total,0);
   let h="";
-  if(!AC)h+=`<button class="bandeau" data-son>${I.son}<span><b>Touchez ici pour activer le son</b><br>Un « ding-dong » à chaque nouvelle commande.</span></button>`;
+  if(!SONOK)h+=`<button class="bandeau" data-son>${I.son}<span><b>Touchez ici pour activer le son</b><br>Un « ding-dong » à chaque nouvelle commande.</span></button>`;
   h+=`<div class="soir"><small>Ce soir à la borne</small><div class="gros"><b>${ok.length} commande${ok.length>1?"s":""}</b><span>${eur(tot)}</span></div>
-    <div class="reg"><button data-aller="reg">Jusqu'à <b>${esc(REG.fin||"—")}</b></button><button data-aller="reg">Attente <b>${esc(REG.attente||"—")}</b></button>${REG.epuises.length?`<button data-aller="carte"><b>${REG.epuises.length}</b> épuisé${REG.epuises.length>1?"s":""}</button>`:""}</div></div>`;
+    <div class="reg"><button data-aller="reg">Jusqu'à <b>${esc(REG.fin||"—")}</b></button><button data-aller="reg">Attente <b>${REG.attente==="auto"?esc(attenteAuto(nouv.length+1).replace("environ ","")):esc(REG.attente||"—")}</b></button>${REG.epuises.length?`<button data-aller="carte"><b>${REG.epuises.length}</b> épuisé${REG.epuises.length>1?"s":""}</button>`:""}${ok.length?`<button data-bilan="${aujourdhui()}">Bilan du soir</button>`:""}</div></div>`;
   if(!v.ouvert&&!CMDS.length)h+=`<button class="bandeau noir" id="ouvrir2">${I.cloche}<span><b>La borne est fermée.</b><br>Touchez ici pour l'ouvrir aux clients.</span></button>`;
   h+=`<div class="sec"><h2>À préparer</h2><span>${nouv.length||""}</span></div>`;
+  if(nouv.length>1){const a=aSortir(nouv);h+=`<div class="sortir"><h3>À sortir en tout</h3>${a.l.map(x=>`<div class="ag${x.cat==="boissons"?" bo":""}"><span class="q${x.q>1?" plus":""}">${x.q}</span><b>${esc(x.nom)}</b>${x.menu||x.seul?`<small>${[x.menu?`${x.menu} menu${x.menu>1?"s":""}`:"",x.seul?`${x.seul} seul${x.seul>1?"s":""}`:""].filter(Boolean).join(" · ")}</small>`:""}</div>`).join("")}${a.frites?`<div class="ag fr"><span class="q${a.frites>1?" plus":""}">${a.frites}</span><b>Frites des menus</b></div>`:""}</div>`}
   h+=nouv.length?nouv.map(bonHTML).join(""):`<div class="vide"><b>Rien à préparer</b>Les commandes de la borne arrivent ici toutes seules.</div>`;
   if(pretes.length)h+=`<div class="sec"><h2>Prêtes, à récupérer</h2><span>${pretes.length}</span></div>`+pretes.map(bonHTML).join("");
   if(fin.length)h+=`<div class="sec"><h2>Terminées</h2><span>${fin.length}</span><button data-finies>${FINIES?"Cacher":"Voir"}</button></div>`+
@@ -355,32 +398,52 @@ $("#v-cmd").addEventListener("click",e=>{
     return feuille(`<h2>N° ${c.num} · ${esc(c.prenom)}</h2><p>${eur(c.total)}</p>`,[...l,["Annuler la commande","annulee"],["Fermer",""]]).then(a=>{
       if(a==="annulee")return feuille(`<h2>Annuler la commande de ${esc(c.prenom)} ?</h2><p>Par exemple si le client est parti sans payer.</p>`,[["Oui, annuler","annulee"],["Non",""]]).then(b=>{if(b)statut(c.id,"annulee")});
       if(a)statut(c.id,a)})}
-  if(e.target.closest("[data-son]")){sonPret();dingDong();return}
+  if(e.target.closest("[data-son]")){sonPret(true);return}
   if(e.target.closest("[data-finies]")){FINIES=!FINIES;return rendreCmd()}
+  const bi=e.target.closest("[data-bilan]");if(bi)return ouvrirBilan(bi.dataset.bilan);
   const a=e.target.closest("[data-aller]");if(a)return ouvrirVue(a.dataset.aller);
   if(e.target.closest("#ouvrir2"))return regler({ouvert:true},"Borne ouverte : les clients peuvent commander");
 });
+
+/* ---------- Bilan d'un soir ---------- */
+async function ouvrirBilan(jour){let l;
+  if(jour===aujourdhui())l=CMDS;else{try{l=await rpc("hub_bilan",{p_jour:jour})}catch(e){return toast("Pas de connexion")}}
+  const ok=l.filter(c=>c.statut!=="annulee"),ann=l.length-ok.length,tot=ok.reduce((s,c)=>s+ +c.total,0),a=aSortir(ok);
+  const bg=a.l.filter(x=>x.menu||x.seul),men=bg.reduce((s,x)=>s+x.menu,0),seul=bg.reduce((s,x)=>s+x.seul,0);
+  const pr=ok.filter(c=>c.prete_le).map(c=>(new Date(c.prete_le)-new Date(c.cree_le))/60000).filter(m=>m>0&&m<180),moy=pr.length?Math.round(pr.reduce((s,m)=>s+m,0)/pr.length):null;
+  const hs={};ok.forEach(c=>{const h=new Date(c.cree_le).getHours();hs[h]=(hs[h]||0)+1});const hk=Object.keys(hs).map(Number).sort((x,y)=>x-y),hmax=Math.max(1,...Object.values(hs));
+  const top=a.l.filter(x=>x.cat!=="boissons").slice().sort((x,y)=>y.q-x.q).slice(0,6),tmax=Math.max(1,...top.map(x=>x.q));
+  const d=new Date(jour+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const barre=(lib,n,max,txt)=>`<div class="bar"><span class="bl">${lib}</span><span class="bt"><i style="width:${Math.max(6,n/max*100)}%"></i></span><b>${txt??n}</b></div>`;
+  feuille(`<h2>Bilan du ${esc(d)}</h2>${!ok.length?"<p>Pas de commande ce soir-là.</p>":`
+    <div class="kpi"><div><b>${ok.length}</b><span>commande${ok.length>1?"s":""}</span></div><div><b>${eur(tot)}</b><span>à la borne</span></div>${moy!=null?`<div><b>${moy} min</b><span>de préparation (moyenne)</span></div>`:""}</div>
+    ${top.length?`<h3 class="bh">Les plus demandés</h3>${top.map(x=>barre(esc(x.nom),x.q,tmax)).join("")}`:""}
+    ${men+seul?`<h3 class="bh">Burgers</h3><p class="bp"><b>${men}</b> en menu · <b>${seul}</b> seul${seul>1?"s":""}</p>`:""}
+    ${hk.length>1?`<h3 class="bh">Heure par heure</h3>${hk.map(h=>barre(h+" h",hs[h],hmax)).join("")}`:""}
+    ${ann?`<p class="bp">${ann} commande${ann>1?"s":""} annulée${ann>1?"s":""} (non comptée${ann>1?"s":""}).</p>`:""}`}`,[["Fermer",""]])}
 
 /* ---------- Onglet Ruptures ---------- */
 function rendreCarte(){
   const ko=new Set(REG.epuises);
   let h=`<p class="aide">Touchez un plat épuisé : il passe en gris sur la borne et plus personne ne peut le commander. Tout revient en stock demain matin.</p>`;
-  if(ko.size)h+=`<button class="btn clair" data-tout style="width:100%;margin-bottom:6px">Tout remettre en stock (${ko.size})</button>`;
+  h+=`<div class="rbar"><span id="rnb"></span><button data-tout>Tout remettre</button></div>`;
   CATS.forEach(([cat,lib])=>{const l=ITEMS.filter(i=>i.cat===cat);if(!l.length)return;
     h+=`<h3 class="cat">${lib}</h3>`+l.map(i=>{const nom=i.id==="mois"?"Burger du mois":i.jour?(REG.dessert.nom?`Dessert du jour (${REG.dessert.nom})`:"Dessert du jour"):i.n;
       const pas=i.jour&&!REG.dessert.nom;
-      return`<button class="plat${ko.has(i.id)?" ko":""}" data-p="${i.id}"${pas?" disabled":""}><span class="t">${esc(nom)}${pas?"<small>Pas de dessert ce soir (Réglages)</small>":""}</span>${ko.has(i.id)?'<span class="etq">Épuisé</span>':""}<span class="sw" aria-hidden="true"></span></button>`}).join("")});
-  $("#v-carte").innerHTML=h;
+      return`<button class="plat${ko.has(i.id)?" ko":""}" data-p="${i.id}"${pas?" disabled":""}><span class="t">${esc(nom)}${pas?"<small>Pas de dessert ce soir (Réglages)</small>":""}</span><span class="etq">Épuisé</span><span class="sw" aria-hidden="true"></span></button>`}).join("")});
+  $("#v-carte").innerHTML=h;majRbar();
 }
 $("#v-carte").addEventListener("click",e=>{
-  if(e.target.closest("[data-tout]")){regler({epuises:[],epuises_jour:aujourdhui()},"Tout est de nouveau disponible");return rendreCarte()}
+  if(e.target.closest("[data-tout]")){regler({epuises:[],epuises_jour:aujourdhui()},"Tout est de nouveau disponible");document.querySelectorAll("#v-carte .plat.ko").forEach(x=>x.classList.remove("ko"));return majRbar()}
   const b=e.target.closest("[data-p]");if(!b||b.disabled)return;const id=b.dataset.p,l=new Set(REG.epuises);
   const nom=b.querySelector(".t").firstChild.textContent;
-  l.has(id)?l.delete(id):l.add(id);regler({epuises:[...l],epuises_jour:aujourdhui()},l.has(id)?`${nom} : épuisé ce soir`:`${nom} : de nouveau disponible`);rendreCarte();
+  l.has(id)?l.delete(id):l.add(id);b.classList.toggle("ko",l.has(id));regler({epuises:[...l],epuises_jour:aujourdhui()},l.has(id)?`${nom} : épuisé ce soir`:`${nom} : de nouveau disponible`);majRbar();
 });
 
+function majRbar(){const n=REG.epuises.length,t=$("#rnb");if(!t)return;t.textContent=n?`${n} plat${n>1?"s":""} épuisé${n>1?"s":""} ce soir`:"Tout est disponible";$("#v-carte .rbar").classList.toggle("zero",!n)}
+
 /* ---------- Onglet Réglages ---------- */
-const FINS=["20 h","20 h 30","21 h","21 h 30","22 h"],ATT=["10 min","15 min","20 min","30 min","45 min",""];
+const FINS=["20 h","20 h 30","21 h","21 h 30","22 h"],ATT=["auto","10 min","15 min","20 min","30 min","45 min",""];
 const chips=k=>`<div class="chips" data-al="${k}">${ALLERG.map(a=>`<button aria-pressed="${REG[k].al.includes(a)}" data-a="${a}">${a}</button>`).join("")}</div>`;
 function rendreReg(){
   const standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
@@ -391,7 +454,8 @@ function rendreReg(){
     <span class="lab">Commandes jusqu'à (elle se ferme toute seule)</span>
     <div class="choix" data-fin>${FINS.map(f=>`<button aria-pressed="${REG.fin===f}" data-f="${f}">${f.replace(/ /g," ")}</button>`).join("")}<button aria-pressed="${!FINS.includes(REG.fin)}" data-f="?">${FINS.includes(REG.fin)?"Autre…":esc(REG.fin||"Sans heure")}</button></div>
     <span class="lab">Temps d'attente annoncé aux clients</span>
-    <div class="choix" data-att>${ATT.map(a=>`<button aria-pressed="${(REG.attente||"")===a}" data-t="${a}">${a?a.replace(/ /g," "):"Ne rien dire"}</button>`).join("")}</div>
+    <div class="choix" data-att>${ATT.map(a=>`<button aria-pressed="${(REG.attente||"")===a}" data-t="${a}">${a==="auto"?"Automatique":a?a.replace(/ /g," "):"Ne rien dire"}</button>`).join("")}</div>
+    ${REG.attente==="auto"?`<p class="aide2">Selon les commandes à préparer : 1 → ${attenteAuto(1)}, 2 → ${attenteAuto(2)}, 3 et plus → ${attenteAuto(3)}.</p>`:""}
     <label class="lab" for="r-msg">Phrase quand elle est fermée</label>
     <input class="champ" id="r-msg" data-k="msg" value="${esc(REG.msg)}" placeholder="Ex. : on reprend les commandes à 19 h"></div>
 
@@ -411,6 +475,8 @@ function rendreReg(){
   <div class="carte"><h2>Focaccia</h2><textarea class="champ" data-k="focaccia.txt" placeholder="La garniture">${esc(REG.focaccia.txt)}</textarea><span class="lab">Ses allergènes</span>${chips("focaccia")}
     <p class="prov">Allergènes de la carte : liste provisoire, à vérifier ensemble avant la mise en service.</p></div>
 
+  <div class="carte"><h2>Le son</h2><p>Un « ding-dong » à chaque commande quand le hub est ouvert. Montez le volume de l'iPhone.</p><button class="btn clair" id="t-son" style="width:100%">${I.son}Tester le son</button></div>
+
   <div class="carte"><h2>Notifications</h2>
     ${!standalone&&/iPhone|iPad/.test(navigator.userAgent)?`<p>Pour recevoir les commandes même téléphone verrouillé : touchez <b>Partager</b> en bas de Safari, puis <b>« Sur l'écran d'accueil »</b>. Ouvrez ensuite le hub depuis sa nouvelle icône et revenez ici.</p>`
       :pushOk?`<p id="p-etat">Une notification à chaque nouvelle commande, même téléphone verrouillé.</p><button class="btn" id="p-on">${I.cloche}Recevoir les commandes en notification</button>`
@@ -421,7 +487,7 @@ function rendreReg(){
 
   <div class="carte"><h2>Les soirs passés</h2><div id="hist"><p>Chargement…</p></div></div>
   <button class="btn2" id="sortir" style="width:100%">Se déconnecter de ce téléphone</button>`;
-  rpc("hub_historique",{p_jours:30}).then(l=>{$("#hist").innerHTML=l.length?l.map(x=>`<div class="hist"><span>${new Date(x.jour+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</span><b>${x.n} · ${eur(x.total)}</b></div>`).join(""):"<p>Pas encore de commande à la borne.</p>"}).catch(()=>{});
+  rpc("hub_historique",{p_jours:30}).then(l=>{$("#hist").innerHTML=l.length?l.map(x=>`<button class="hist" data-bilan="${x.jour}"><span>${new Date(x.jour+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</span><b>${x.n} · ${eur(x.total)} ›</b></button>`).join(""):"<p>Pas encore de commande à la borne.</p>"}).catch(()=>{});
   majPush();
 }
 function valeur(k,v){const [a,b]=k.split(".");if(!b)return reglerTard({[a]:v});
@@ -430,10 +496,12 @@ function valeur(k,v){const [a,b]=k.split(".");if(!b)return reglerTard({[a]:v});
   REG[a]={...REG[a],[b]:x};reglerTard({})}
 $("#v-reg").addEventListener("input",e=>{const k=e.target.dataset.k;if(k)valeur(k,e.target.value)});
 $("#v-reg").addEventListener("click",async e=>{
+  if(e.target.closest("#t-son"))return sonPret(true);
+  const bi=e.target.closest("[data-bilan]");if(bi)return ouvrirBilan(bi.dataset.bilan);
   const o=e.target.closest("[data-o]");if(o){regler({ouvert:o.dataset.o==="1"},o.dataset.o==="1"?"Borne ouverte":"Borne fermée");return rendreReg()}
   const f=e.target.closest("[data-f]");if(f){let v=f.dataset.f;if(v==="?"){v=prompt("Heure de fin des commandes (ex. : 21 h 15). Vide = pas d'heure.",REG.fin||"");if(v===null)return;v=v.trim()}
     regler({fin:v},v?`Commandes jusqu'à ${v}`:"Plus d'heure de fin");return rendreReg()}
-  const t=e.target.closest("[data-t]");if(t){regler({attente:t.dataset.t},t.dataset.t?`Attente annoncée : ${t.dataset.t}`:"Plus de temps d'attente affiché");return rendreReg()}
+  const t=e.target.closest("[data-t]");if(t){regler({attente:t.dataset.t},t.dataset.t==="auto"?"Attente calculée toute seule":t.dataset.t?`Attente annoncée : ${t.dataset.t}`:"Plus de temps d'attente affiché");return rendreReg()}
   const a=e.target.closest("[data-a]");if(a){const k=a.parentNode.dataset.al,l=new Set(REG[k].al);l.has(a.dataset.a)?l.delete(a.dataset.a):l.add(a.dataset.a);
     REG[k]={...REG[k],al:ALLERG.filter(x=>l.has(x))};a.setAttribute("aria-pressed",l.has(a.dataset.a));reglerTard({});return}
   if(e.target.closest("#b-lien")){try{const c=await rpc("hub_cle_borne");const u=new URL("../borne/#cle="+c,location.href).href;

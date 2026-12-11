@@ -558,7 +558,7 @@ async function rpc(fn,args){const r=await fetch(API+fn,{method:"POST",headers:{a
    ouvert = la borne prend des commandes ; msg = phrase de l'écran « fermée » ; epuises = plats épuisés ce soir ;
    textes du moment (burger du mois, salade, focaccia, dessert du jour) avec leurs allergènes.
    Dans la maquette : valeurs d'exemple, modifiables par « Simuler le hub » et gardées sur cet appareil. */
-const REG0={v:2,ouvert:true,msg:"",fin:"21 h",attente:"15 min",epuises:[],
+const REG0={v:2,ouvert:true,msg:"",fin:"21 h",attente:"auto",epuises:[],
   mois:{recette:"Brioche toastée au beurre, homard, mayonnaise à la sriracha, dés de mangue et oignon rouge.",px:19.9,photo:"mois.jpg",r:["Sauce sriracha","Dés de mangue","Oignon rouge"],al:["Crustacés","Gluten","Lait","Œufs"]},
   salade:{txt:"Mesclun, chèvre chaud sur pain grillé, noix, pommes et miel.",al:["Gluten","Lait","Fruits à coque","Moutarde"]},
   focaccia:{txt:"Jambon cru, roquette, tomates séchées et copeaux de parmesan.",al:["Gluten","Lait"]},
@@ -887,12 +887,12 @@ async function envoyer(){
   if(!navigator.onLine){reseau();return toast("Pas de connexion\u00a0: réessayez dans un instant","x")}
   b.dataset.go=1;b.textContent="Envoi en cours…";const d=new Date(),tot=Math.round(total()*100)/100;
   const lignes=PANIER.map(l=>{const it=PAR[l.id],x=det(it,l.sel,l.sans);
-    return{q:l.q,nom:it.jour?"Dessert du jour ("+REG.dessert.nom+")":nomDe(it,1),det:x.opts,sans:x.sans,px:Math.round(prixU(it,l.sel)*l.q*100)/100,cat:it.cat}});
+    return{q:l.q,nom:it.jour?"Dessert du jour ("+REG.dessert.nom+")":nomDe(it,1),det:x.opts,sans:x.sans,px:Math.round(prixU(it,l.sel)*l.q*100)/100,cat:it.cat,...(menuDe(it)?{f:l.sel.formule===1?"menu":"seul"}:{})}});
   DERNIERE={num:0,prenom:p,lignes:PANIER.map(l=>({...l})),total:tot,heure:`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`,dessert:REG.dessert.nom};
   const garde=PANIER,t0=Date.now(),dur=matchMedia("(prefers-reduced-motion:reduce)").matches?1200:2800;
   fermer();PANIER=[];$("#envoiT").textContent=`C'est parti, ${p}\u00a0!`;ecran("envoi");relance($("#envoi"),"joue");
   try{
-    DERNIERE.num=MAQUETTE?numero():(await rpc("borne_commander",{p_cle:CLE,p_prenom:p,p_lignes:lignes,p_total:tot})).num;
+    if(MAQUETTE){DERNIERE.num=numero();DERNIERE.enCours=1}else{const r=await rpc("borne_commander",{p_cle:CLE,p_prenom:p,p_lignes:lignes,p_total:tot});DERNIERE.num=r.num;DERNIERE.enCours=r.en_cours||1}
     setTimeout(montrerFin,Math.max(0,dur-(Date.now()-t0)));
   }catch(e){
     PANIER=garde;ecran("carte");ouvrirPrenom(1);
@@ -908,7 +908,7 @@ addEventListener("online",reseau);addEventListener("offline",reseau);reseau();
 let finT;
 function montrerFin(){
   $("#finNum").textContent=DERNIERE.num;$("#finPaie").textContent=PAIEMENT[0].toLowerCase()+PAIEMENT.slice(1);
-  $("#finLead").textContent=`Votre bon est parti en cuisine.${REG.attente?` Il sera prêt dans ${REG.attente} environ.`:""} On vous appelle par votre prénom, et vous réglez au comptoir.`;$("#merci").textContent=`Merci ${DERNIERE.prenom} !`;$("#finBon").innerHTML=bon(DERNIERE);$("#finBon").style.setProperty("--nb",DERNIERE.lignes.length);
+  $("#finLead").textContent=`Votre bon est parti en cuisine.${REG.attente?` Il sera prêt dans ${attenteTexte(REG.attente,DERNIERE.enCours)}.`:""} On vous appelle par votre prénom, et vous réglez au comptoir.`;$("#merci").textContent=`Merci ${DERNIERE.prenom} !`;$("#finBon").innerHTML=bon(DERNIERE);$("#finBon").style.setProperty("--nb",DERNIERE.lignes.length);
   ecran("fin");relance($("#fin"),"joue");let s=30;const maj=()=>{$("#decompte").textContent=`Retour à l'accueil dans ${s} s`;if(s--<=0)accueil()};
   clearInterval(finT);maj();finT=setInterval(()=>{if(!$("#voile").classList.contains("on"))maj()},1000);
 }
