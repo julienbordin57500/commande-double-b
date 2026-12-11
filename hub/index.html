@@ -109,11 +109,11 @@ main{padding:14px 16px calc(var(--sb) + 104px)}
 .aide{color:var(--g);font-size:15px;margin:2px 2px 14px}
 .cat{font:700 21px var(--T);font-stretch:75%;margin:20px 2px 8px}
 .plat{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;margin-bottom:6px;border:0;border-radius:10px;background:var(--sf);text-align:left}
-.plat .t{flex:1;font:600 16.5px/1.25 var(--B)}
+.plat .t{flex:1;font:600 16.5px/1.25 var(--B);transition:color .25s}
 .plat .t small{display:block;font:400 14px var(--B);color:var(--g)}
 .plat.ko .t{color:var(--g2);text-decoration:line-through}
 .sw{flex:none;width:58px;height:34px;border-radius:17px;background:var(--n);position:relative;transition:background .2s}
-.sw::after{content:"";position:absolute;top:4px;left:28px;width:26px;height:26px;border-radius:50%;background:var(--j);transition:left .2s}
+.sw::after{content:"";position:absolute;top:4px;left:28px;width:26px;height:26px;border-radius:50%;background:var(--j);transition:left .32s var(--ressort,ease),background .2s}
 .ko .sw{background:var(--cr2)}.ko .sw::after{left:4px;background:var(--sf);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .etq{flex:none;font:600 13px var(--B);padding:4px 8px;border-radius:4px;background:var(--cr2);color:var(--g)}
 .ko .etq{background:var(--rouge);color:#fff}
@@ -143,14 +143,50 @@ textarea.champ{min-height:84px;resize:vertical}
 .prov{font-size:13.5px;color:var(--rouge);margin:8px 0 0}
 
 /* Fenêtre du bas et message */
-.voile{position:fixed;inset:0;z-index:50;background:rgba(26,18,11,.5);display:none;align-items:flex-end}
-.voile.on{display:flex}
-.feuille{width:100%;background:var(--cr);border-radius:16px 16px 0 0;padding:22px 18px calc(var(--sb) + 18px);max-height:88dvh;overflow:auto}
+.voile{position:fixed;inset:0;z-index:50;background:rgba(26,18,11,.5);display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .32s}
+.voile.on{opacity:1;visibility:visible;transition:opacity .25s}
+.feuille{width:100%;background:var(--cr);border-radius:16px 16px 0 0;padding:22px 18px calc(var(--sb) + 18px);max-height:88dvh;overflow:auto;transform:translateY(100%);transition:transform .32s var(--doux)}
+.voile.on .feuille{transform:none}
 .feuille h2{font-size:28px;font-stretch:75%}
 .feuille p{color:var(--g);margin:8px 0 18px}
 .feuille .acts{flex-direction:column}
+/* Fluidité (2026-12-11, demande de Julien : « plus fluide, que ça donne envie ») */
+:root{--ressort:cubic-bezier(.2,1.3,.4,1);--doux:cubic-bezier(.2,.8,.2,1);--vert:#23955A}
+.vue.on{animation:vueIn .26s var(--doux)}
+@keyframes vueIn{from{opacity:0;transform:translateY(8px)}}
+button{transition:transform .15s var(--doux),background-color .2s,color .2s,border-color .2s}
+.btn:active,.btn2:active,.choix button:active,.seg button:active,.chips button:active,.plat:active,.soir .reg button:active{transform:scale(.97)}
+.onglets button{transition:color .25s}
+.bon{position:relative}
+.bon.entre{animation:entre .5s var(--ressort) both}
+@keyframes entre{from{opacity:0;transform:translateY(-14px) scale(.97)}}
+.bon.neuf.entre{animation:entre .5s var(--ressort) both,appel 1.1s ease-out .3s 2}
+@keyframes appel{from{box-shadow:0 0 0 0 rgba(247,179,47,.55)}to{box-shadow:0 0 0 16px rgba(247,179,47,0)}}
+.soir .gros b.bouge{animation:bouge .45s var(--ressort)}
+@keyframes bouge{40%{transform:scale(1.07)}}
+/* La coche verte quand une commande est prête */
+.valid{position:absolute;inset:0;z-index:2;border-radius:10px;display:grid;place-items:center;align-content:center;gap:10px;background:rgba(255,250,242,.9);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fondu .2s ease-out both}
+@keyframes fondu{from{opacity:0}}
+.valid .rond{position:relative;width:92px;height:92px;display:grid;place-items:center}
+.valid svg{position:relative;z-index:1;width:92px;height:92px;animation:pop .5s var(--ressort) both}
+@keyframes pop{from{transform:scale(.3)}}
+.valid .c{fill:var(--vert);stroke:var(--vert);stroke-width:3;stroke-dasharray:160;stroke-dashoffset:160;animation:cercle .38s ease-out forwards}
+@keyframes cercle{to{stroke-dashoffset:0}}
+.valid .k{fill:none;stroke:#fff;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:coche .32s .26s ease-out forwards}
+@keyframes coche{to{stroke-dashoffset:0}}
+.valid .onde{position:absolute;inset:0;border-radius:50%;border:3px solid var(--vert);animation:onde .7s .2s ease-out both}
+@keyframes onde{from{transform:scale(.8);opacity:.8}to{transform:scale(1.9);opacity:0}}
+.valid i{position:absolute;z-index:2;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--j);transform:rotate(var(--a)) translateY(0) scale(0);animation:eclat .62s .22s var(--doux) both}
+.valid i:nth-child(even){background:var(--vert);width:6px;height:6px;margin:-3px}
+.valid i:nth-child(3n){border-radius:2px;width:4px;height:12px;margin:-6px -2px}
+@keyframes eclat{0%{transform:rotate(var(--a)) translateY(-44px) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateY(var(--d,-70px)) scale(.2);opacity:0}}
+.valid>div:last-child{text-align:center}
+.valid b{display:block;font:700 26px var(--T);font-stretch:75%;color:var(--vert);animation:monte .3s .4s var(--doux) both}
+.valid small{display:block;font:500 15px var(--B);color:var(--g);text-align:center;animation:monte .3s .5s var(--doux) both}
+@keyframes monte{from{opacity:0;transform:translateY(6px)}}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 92px);z-index:60;padding:14px 16px;border-radius:10px;background:var(--n);color:var(--lu);font:600 15.5px var(--B);text-align:center;transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s}
 .toast.on{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sk{height:120px;border-radius:12px;background:linear-gradient(90deg,var(--cr2),#F0E8DB,var(--cr2));margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(min-width:700px){main{max-width:640px;margin:0 auto}}
@@ -233,13 +269,14 @@ $("#entrer").onclick=entrer;$("#code").addEventListener("keydown",e=>{if(e.key==
 async function charger(silence){
   const r=await rpc("hub_etat");
   const neufs=VUS?r.commandes.filter(c=>!VUS.has(c.id)&&c.statut==="nouvelle"):[];
-  VUS=new Set(r.commandes.map(c=>c.id));CMDS=r.commandes;if(!SALE||!REG)REG=fusion(r.reg);REG._vue=r.vue;
+  VUS=new Set(r.commandes.map(c=>c.id));CMDS=r.commandes;ATTENTE.forEach((st,id)=>{const x=CMDS.find(c=>c.id===id);if(x)x.statut=st});neufs.forEach(c=>ENTRE.add(c.id));if(!SALE||!REG)REG=fusion(r.reg);REG._vue=r.vue;
   if(neufs.length&&!silence){dingDong();toast(neufs.length>1?`${neufs.length} nouvelles commandes`:`Nouvelle commande : ${neufs[0].prenom}`);NEUFS=new Set([...NEUFS,...neufs.map(c=>c.id)])}
-  rendreEtat();if(VUE==="cmd")rendreCmd();
+  rendreEtat();if(VUE==="cmd"&&!ANIM)rendreCmd();
   const n=CMDS.filter(c=>c.statut==="nouvelle").length;$("#nb").textContent=n;$("#nb").classList.toggle("cache",!n);
   try{if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}
 }
-let NEUFS=new Set(),boucle;
+let NEUFS=new Set(),ENTRE=new Set(),ATTENTE=new Map(),ANIM=0,boucle,DERNB=-1;
+const REDUIT=matchMedia("(prefers-reduced-motion: reduce)").matches,dort=ms=>new Promise(r=>setTimeout(r,ms));
 function demarrer(){
   clearInterval(boucle);boucle=setInterval(()=>{if(!document.hidden)charger().catch(()=>{})},5000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)charger().catch(()=>{})});
@@ -273,7 +310,7 @@ function bonHTML(c){
   const tard=c.statut==="nouvelle"&&(Date.now()-new Date(c.cree_le))/60000>minAttente();
   const acts=c.statut==="nouvelle"?`<button class="btn" data-st="prete" data-id="${c.id}">${I.ok}Prête</button><button class="btn2" data-plus="${c.id}" aria-label="Autres actions">⋯</button>`
     :`<button class="btn clair" data-st="finie" data-id="${c.id}">${I.sac}Récupérée et payée</button><button class="btn2" data-plus="${c.id}" aria-label="Autres actions">⋯</button>`;
-  return`<article class="bon${NEUFS.has(c.id)?" neuf":""}"><div class="bon-h"><span class="num">${c.num}</span><h3>${esc(c.prenom)}</h3>
+  return`<article class="bon${NEUFS.has(c.id)?" neuf":""}${ENTRE.has(c.id)?" entre":""}" data-c="${c.id}"><div class="bon-h"><span class="num">${c.num}</span><h3>${esc(c.prenom)}</h3>
     <div class="h"><b>${heure(c.cree_le)}</b><span class="${tard?"tard":""}">${c.statut==="prete"?(c.prete_le?"prête "+depuis(c.prete_le):"prête"):depuis(c.cree_le)}</span></div></div>
     <div class="lg">${(c.lignes||[]).map(ligneHTML).join("")}</div>
     <div class="tot"><span>À encaisser au comptoir</span><b>${eur(c.total)}</b></div><div class="acts">${acts}</div></article>`}
@@ -292,10 +329,25 @@ function rendreCmd(){
   if(pretes.length)h+=`<div class="sec"><h2>Prêtes, à récupérer</h2><span>${pretes.length}</span></div>`+pretes.map(bonHTML).join("");
   if(fin.length)h+=`<div class="sec"><h2>Terminées</h2><span>${fin.length}</span><button data-finies>${FINIES?"Cacher":"Voir"}</button></div>`+
     (FINIES?fin.sort((a,b)=>b.num-a.num).map(c=>`<div class="mini ${c.statut}"><span class="num">${c.num}</span><b>${esc(c.prenom)}</b>${c.statut==="annulee"?"<span>annulée</span>":""}<span class="m">${eur(c.total)}</span><button data-st="${c.statut==="annulee"?"nouvelle":"prete"}" data-id="${c.id}">Remettre</button></div>`).join(""):"");
-  $("#v-cmd").innerHTML=h;
+  $("#v-cmd").innerHTML=h;ENTRE.clear();
+  const g=$("#v-cmd .soir .gros b");if(DERNB>=0&&ok.length!==DERNB&&g)g.classList.add("bouge");DERNB=ok.length;
 }
-async function statut(id,st){const c=CMDS.find(x=>x.id===id);if(!c)return;const avant=c.statut;c.statut=st;if(st==="prete")c.prete_le=new Date().toISOString();NEUFS.delete(id);rendreCmd();
-  try{await rpc("hub_statut",{p_id:id,p_statut:st});charger(true).catch(()=>{})}catch(e){c.statut=avant;rendreCmd();toast("Pas enregistré : vérifiez la connexion")}}
+/* La coche verte animée, puis le bon se replie et va dans « Prêtes » */
+async function valider(el){
+  const o=document.createElement("div");o.className="valid";
+  o.innerHTML=`<div class="rond"><span class="onde"></span>${Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--d:${-78-(i%3)*14}px"></i>`).join("")}<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="c" cx="26" cy="26" r="24"/><path class="k" d="M15.5 27l7 7 14-15"/></svg></div><div><b>Prête !</b><small>À appeler au comptoir</small></div>`;
+  el.appendChild(o);await dort(1050)}
+async function replier(el,cote){
+  const h=el.offsetHeight;el.style.overflow="hidden";
+  const a=el.animate(cote?[{transform:"none",opacity:1},{transform:"translateX(60px)",opacity:0}]:[{opacity:1},{opacity:.0}],{duration:cote?240:180,easing:"ease-in",fill:"forwards"});await a.finished;
+  await el.animate([{height:h+"px",marginBottom:"12px",paddingTop:"16px",paddingBottom:"16px"},{height:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px"}],{duration:260,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}).finished}
+async function statut(id,st){const c=CMDS.find(x=>x.id===id);if(!c||ATTENTE.has(id))return;const avant=c.statut;ATTENTE.set(id,st);
+  const envoi=rpc("hub_statut",{p_id:id,p_statut:st});envoi.catch(()=>{});
+  const el=document.querySelector(`.bon[data-c="${id}"]`);
+  if(el&&!REDUIT){ANIM++;el.querySelectorAll("button").forEach(b=>b.disabled=true);
+    try{if(st==="prete")await valider(el);await replier(el,st!=="prete")}catch(e){}ANIM--}
+  c.statut=st;if(st==="prete")c.prete_le=new Date().toISOString();NEUFS.delete(id);if(st==="prete"||st==="nouvelle")ENTRE.add(id);rendreCmd();
+  try{await envoi;ATTENTE.delete(id);charger(true).catch(()=>{})}catch(e){ATTENTE.delete(id);c.statut=avant;rendreCmd();toast("Pas enregistré : vérifiez la connexion")}}
 $("#v-cmd").addEventListener("click",e=>{
   const s=e.target.closest("[data-st]");if(s)return statut(s.dataset.id,s.dataset.st);
   const p=e.target.closest("[data-plus]");if(p){const c=CMDS.find(x=>x.id===p.dataset.plus);if(!c)return;
