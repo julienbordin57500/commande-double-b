@@ -78,6 +78,19 @@ main{padding:14px 16px calc(var(--sb) + 104px)}
 .vide b{display:block;font:700 20px var(--T);color:var(--n);margin-bottom:4px}
 .bon{background:var(--sf);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 rgba(28,28,28,.06);border:2px solid transparent;transition:border-color .4s}
 .bon.neuf{border-color:var(--j)}
+/* Deux zones bien séparées : à préparer (jaune) / prêtes à encaisser (vert) */
+.zone{display:flex;align-items:center;gap:10px;margin:26px -16px 12px;padding:12px 16px;background:var(--j);color:var(--n)}
+.zone h2{font-size:24px;font-stretch:75%}
+.zone .zn{margin-left:auto;min-width:36px;height:36px;padding:0 10px;border-radius:18px;background:var(--n);color:var(--j);display:grid;place-items:center;font:700 19px var(--T)}
+.zone.pret{margin-top:40px;background:var(--vert,#23955A);color:#fff;border-top:5px solid var(--n)}
+.zone.pret svg{width:26px;height:26px;stroke-width:3}
+.zone.pret .zn{background:#fff;color:var(--vert,#23955A)}
+.zaide{margin:-4px 2px 12px;font-size:14px;color:var(--g)}
+.bon.pr{background:#EAF5EE;border:2px solid rgba(35,149,90,.35);padding:14px}
+.bon.pr .num{background:var(--vert,#23955A);color:#fff}
+.bon.pr .h b{display:flex;align-items:center;gap:4px;justify-content:flex-end;color:var(--vert,#23955A)}.bon.pr .h b svg{width:18px;height:18px}
+.res{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:15.5px;color:var(--g)}.res b{color:var(--n)}
+.btn.vert{background:var(--vert,#23955A);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
 .bon-h{display:flex;align-items:center;gap:12px}
 .num{flex:none;min-width:52px;height:52px;padding:0 8px;border-radius:8px;background:var(--j);display:grid;place-items:center;font:700 28px/1 var(--T)}
 .bon-h h3{font-size:26px;line-height:1.05;font-stretch:75%;overflow-wrap:anywhere}
@@ -352,7 +365,14 @@ function aSortir(cmds){const m=new Map();let frites=0;
   cmds.forEach(c=>trier(c.lignes).forEach(l=>{const q=+l.q||1,f=formule(l),k=l.nom;const o=m.get(k)||{nom:k,cat:l.cat,q:0,menu:0,seul:0};o.q+=q;if(f)o[f]+=q;if(f==="menu")frites+=q;m.set(k,o)}));
   const l=[...m.values()].sort((a,b)=>(ORD[a.cat]??9)-(ORD[b.cat]??9)||b.q-a.q);
   return{l,frites}}
+/* Bon « prête » : court et vert, juste de quoi remettre le sac et encaisser */
+function bonPret(c){const res=trier(c.lignes).map(l=>{const f=formule(l);return`<span><b>${+l.q||1}</b> ${esc(l.nom)}${f==="menu"?" (menu)":""}</span>`}).join("");
+  return`<article class="bon pr${ENTRE.has(c.id)?" entre":""}" data-c="${c.id}"><div class="bon-h"><span class="num">${c.num}</span><h3>${esc(c.prenom)}</h3>
+    <div class="h"><b>${I.ok}Prête</b><span>${c.prete_le?depuis(c.prete_le):""}</span></div></div>
+    <div class="res">${res}</div>
+    <div class="acts"><button class="btn vert" data-st="finie" data-id="${c.id}">${I.sac}Récupérée · ${eur(c.total)}</button><button class="btn2" data-plus="${c.id}" aria-label="Autres actions">⋯</button></div></article>`}
 function bonHTML(c){
+  if(c.statut==="prete")return bonPret(c);
   const tard=c.statut==="nouvelle"&&(Date.now()-new Date(c.cree_le))/60000>minAttente();
   const acts=c.statut==="nouvelle"?`<button class="btn" data-st="prete" data-id="${c.id}">${I.ok}Prête</button><button class="btn2" data-plus="${c.id}" aria-label="Autres actions">⋯</button>`
     :`<button class="btn clair" data-st="finie" data-id="${c.id}">${I.sac}Récupérée et payée</button><button class="btn2" data-plus="${c.id}" aria-label="Autres actions">⋯</button>`;
@@ -370,10 +390,10 @@ function rendreCmd(){
   h+=`<div class="soir"><small>Ce soir à la borne</small><div class="gros"><b>${ok.length} commande${ok.length>1?"s":""}</b><span>${eur(tot)}</span></div>
     <div class="reg"><button data-aller="reg">Jusqu'à <b>${esc(REG.fin||"—")}</b></button><button data-aller="reg">Attente <b>${REG.attente==="auto"?esc(attenteAuto(nouv.length+1).replace("environ ","")):esc(REG.attente||"—")}</b></button>${REG.epuises.length?`<button data-aller="carte"><b>${REG.epuises.length}</b> épuisé${REG.epuises.length>1?"s":""}</button>`:""}${ok.length?`<button data-bilan="${aujourdhui()}">Bilan du soir</button>`:""}</div></div>`;
   if(!v.ouvert&&!CMDS.length)h+=`<button class="bandeau noir" id="ouvrir2">${I.cloche}<span><b>La borne est fermée.</b><br>Touchez ici pour l'ouvrir aux clients.</span></button>`;
-  h+=`<div class="sec"><h2>À préparer</h2><span>${nouv.length||""}</span></div>`;
+  h+=`<div class="zone prep"><h2>À préparer</h2><span class="zn">${nouv.length}</span></div>`;
   if(nouv.length>1){const a=aSortir(nouv);h+=`<div class="sortir"><h3>À sortir en tout</h3>${a.l.map(x=>`<div class="ag${x.cat==="boissons"?" bo":""}"><span class="q${x.q>1?" plus":""}">${x.q}</span><b>${esc(x.nom)}</b>${x.menu||x.seul?`<small>${[x.menu?`${x.menu} menu${x.menu>1?"s":""}`:"",x.seul?`${x.seul} seul${x.seul>1?"s":""}`:""].filter(Boolean).join(" · ")}</small>`:""}</div>`).join("")}${a.frites?`<div class="ag fr"><span class="q${a.frites>1?" plus":""}">${a.frites}</span><b>Frites des menus</b></div>`:""}</div>`}
   h+=nouv.length?nouv.map(bonHTML).join(""):`<div class="vide"><b>Rien à préparer</b>Les commandes de la borne arrivent ici toutes seules.</div>`;
-  if(pretes.length)h+=`<div class="sec"><h2>Prêtes, à récupérer</h2><span>${pretes.length}</span></div>`+pretes.map(bonHTML).join("");
+  if(pretes.length)h+=`<div class="zone pret">${I.ok}<h2>Prêtes · à encaisser</h2><span class="zn">${pretes.length}</span></div><p class="zaide">Le client paie au comptoir, puis touchez « Récupérée ».</p>`+pretes.map(bonHTML).join("");
   if(fin.length)h+=`<div class="sec"><h2>Terminées</h2><span>${fin.length}</span><button data-finies>${FINIES?"Cacher":"Voir"}</button></div>`+
     (FINIES?fin.sort((a,b)=>b.num-a.num).map(c=>`<div class="mini ${c.statut}"><span class="num">${c.num}</span><b>${esc(c.prenom)}</b>${c.statut==="annulee"?"<span>annulée</span>":""}<span class="m">${eur(c.total)}</span><button data-st="${c.statut==="annulee"?"nouvelle":"prete"}" data-id="${c.id}">Remettre</button></div>`).join(""):"");
   $("#v-cmd").innerHTML=h;ENTRE.clear();
