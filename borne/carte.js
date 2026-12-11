@@ -23,6 +23,10 @@ const texteSauces=o=>{const l=SAUCES.filter(([n])=>(o||{})[n]).map(([n])=>(o[n]>
 const MENU={id:"formule",t:"Seul ou en menu ?",req:1,tot:1,m:"Choisissez : seul ou en menu",ch:[{l:"Le burger seul",c:"Seul"},{l:"En menu, avec frites maison",c:"En menu (frites maison)",d:2.7,k:"menu"}]};
 const PAIN={id:"pain",t:"Le pain",def:0,ch:[{l:"Bun brioché",c:"Bun brioché"},{l:"Demi-baguette"}]};
 const SAUCE_MENU={...SAUCE,si:["formule","menu"]};
+/* Thé glacé JOMO : les parfums changent selon les arrivages, réglés dans le hub (REG.jomo) */
+const JOMO0=["Pêche hibiscus","Mangue passion","Grenade litchi","Fruits rouges"];
+const PARFUM_JOMO={id:"parfum",t:"Quel parfum ?",req:1,m:"Choisissez un parfum",ch:[]};
+const majJomo=l=>{PARFUM_JOMO.ch=(Array.isArray(l)?l:JOMO0).filter(Boolean).map(x=>({l:x,c:x}))};majJomo(JOMO0);
 const B=(id,n,d,px,r,x)=>({id,cat:"burgers",n,d,px,g:[MENU,PAIN,SAUCE_MENU],r,...x});
 const S=(id,n,d,px,x)=>({id,cat:"boissons",n,d,px,...x});
 const ITEMS=[
@@ -48,9 +52,9 @@ const ITEMS=[
   {id:"croquante",cat:"cote",n:"Salade croquante",d:"Salade verte, carottes râpées et tomates, pour une touche croquante.",px:2,r:["Carottes râpées","Tomates"]},
   {id:"dessert",cat:"desserts",n:"Dessert du jour",d:"Préparé sur place ou choisi avec soin.",px:5.5,jour:1,hub:1,tags:["Du jour"]},
   S("coca","Coca-Cola","33 cl",3),S("zero","Coca-Cola zéro","33 cl",3),S("cherry","Coca-Cola cherry","33 cl",3),S("orangina","Orangina","33 cl",3),
-  S("icetea","Lipton Ice Tea pêche","33 cl",3),S("jomo","Thé glacé bio JOMO","35 cl, saveur selon l'arrivage",4.2),
-  S("eau","Eau plate Carola","50 cl ou 1 L",2.8,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:2.1}]}]}),
-  S("gaz","Eau gazeuse Carola","50 cl ou 1 L",3.1,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:1.8}]}]}),
+  S("icetea","Lipton Ice Tea pêche","33 cl",3),S("jomo","Thé glacé bio JOMO","35 cl, parfum au choix",4.2,{g:[PARFUM_JOMO]}),
+  S("eau","Cristaline plate","50 cl",2.8),
+  S("gaz","Cristaline gazeuse","50 cl",3.1),
   S("jus","Jus de fruits","25 cl",3.9,{g:[{id:"parfum",t:"Quel jus ?",req:1,m:"Choisissez un jus",ch:["Tomate","Abricot","Ananas"].map(l=>({l,c:"Jus "+bas(l)}))}]})
 ];
 const CATS=[["burgers","Burgers","Nos burgers","Le pain au choix : bun brioché ou demi-baguette. Le smash est servi dans un potato bun, le burger du mois dans sa brioche."],

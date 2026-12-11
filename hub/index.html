@@ -164,6 +164,10 @@ textarea.champ{min-height:84px;resize:vertical}
 .hist{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;padding:10px 2px;border:0;border-top:1px solid rgba(28,28,28,.08);background:none;font-size:15.5px;text-align:left}
 .hist:first-of-type{border-top:0}
 .prov{font-size:13.5px;color:var(--rouge);margin:8px 0 0}
+.parfums{display:flex;flex-wrap:wrap;gap:8px}
+.pf{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px 0 14px;border-radius:22px;background:var(--jc);font:600 15.5px var(--B);animation:entre .35s var(--ressort,ease)}
+.pf button{width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--g);font-size:15px}
+.pf button:active{background:rgba(28,28,28,.08)}
 
 /* Fenêtre du bas et message */
 .voile{position:fixed;inset:0;z-index:50;background:rgba(26,18,11,.5);display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .32s}
@@ -316,10 +320,10 @@ function demarrer(){
   setInterval(()=>{if(VUE==="cmd"&&!document.hidden)rendreCmd()},30000);
   if(location.hash==="#reglages")ouvrirVue("reg");
 }
-const fusion=r=>{r=r||{};const d={ouvert:false,msg:"",fin:"21 h",attente:"auto",epuises:[],epuises_jour:null,
+const fusion=r=>{r=r||{};const d={ouvert:false,msg:"",fin:"21 h",attente:"auto",jomo:[...JOMO0],epuises:[],epuises_jour:null,
   mois:{recette:"",px:0,photo:"",r:[],al:[]},salade:{txt:"",al:[]},focaccia:{txt:"",al:[]},dessert:{nom:"",al:[]}};
   const o={...d,...r};["mois","salade","focaccia","dessert"].forEach(k=>o[k]={...d[k],...(r[k]||{})});
-  if(o.epuises_jour!==aujourdhui())o.epuises=[];return o};
+  if(!Array.isArray(o.jomo))o.jomo=[...JOMO0];if(o.epuises_jour!==aujourdhui())o.epuises=[];return o};
 
 /* ---------- En-tête : la borne ouverte / fermée ---------- */
 function rendreEtat(){const v=REG._vue||REG,b=$("#etat");b.classList.toggle("ferme",!v.ouvert);
@@ -440,6 +444,9 @@ $("#v-carte").addEventListener("click",e=>{
   l.has(id)?l.delete(id):l.add(id);b.classList.toggle("ko",l.has(id));regler({epuises:[...l],epuises_jour:aujourdhui()},l.has(id)?`${nom} : épuisé ce soir`:`${nom} : de nouveau disponible`);majRbar();
 });
 
+function ajouterParfum(){const i=$("#j-new");let v=(i&&i.value||"").trim().replace(/\s+/g," ");if(!v)return i&&i.focus();v=v[0].toUpperCase()+v.slice(1);
+  if(REG.jomo.some(x=>x.toLowerCase()===v.toLowerCase()))return toast("Ce parfum est déjà dans la liste");regler({jomo:[...REG.jomo,v]},`${v} ajouté`);rendreReg()}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="j-new")ajouterParfum()});
 function majRbar(){const n=REG.epuises.length,t=$("#rnb");if(!t)return;t.textContent=n?`${n} plat${n>1?"s":""} épuisé${n>1?"s":""} ce soir`:"Tout est disponible";$("#v-carte .rbar").classList.toggle("zero",!n)}
 
 /* ---------- Onglet Réglages ---------- */
@@ -462,6 +469,10 @@ function rendreReg(){
   <div class="carte"><h2>Dessert du jour</h2><p>Vide = pas de dessert ce soir sur la borne. 5,50 €.</p>
     <input class="champ" data-k="dessert.nom" value="${esc(REG.dessert.nom)}" placeholder="Ex. : tiramisu maison">
     <span class="lab">Ses allergènes</span>${chips("dessert")}</div>
+
+  <div class="carte"><h2>Thés glacés JOMO</h2><p>Les parfums proposés sur la borne. Le client choisit son parfum quand il ajoute un thé. Touchez ✕ pour retirer un parfum qui n'est plus là.</p>
+    <div class="parfums">${REG.jomo.length?REG.jomo.map((x,i)=>`<span class="pf">${esc(x)}<button data-jx="${i}" aria-label="Retirer ${esc(x)}">✕</button></span>`).join(""):`<p class="prov">Aucun parfum : le thé glacé n'est pas proposé sur la borne.</p>`}</div>
+    <div class="ligne2"><input class="champ" id="j-new" placeholder="Nouveau parfum, ex. : citron gingembre" enterkeyhint="done"><button class="btn" id="j-add" style="flex:none;padding:0 18px">Ajouter</button></div></div>
 
   <div class="carte"><h2>Burger du mois</h2>
     ${REG.mois.photo?`<img class="photo" src="${esc(REG.mois.photo)}" alt="">`:""}
@@ -497,6 +508,8 @@ function valeur(k,v){const [a,b]=k.split(".");if(!b)return reglerTard({[a]:v});
 $("#v-reg").addEventListener("input",e=>{const k=e.target.dataset.k;if(k)valeur(k,e.target.value)});
 $("#v-reg").addEventListener("click",async e=>{
   if(e.target.closest("#t-son"))return sonPret(true);
+  const jx=e.target.closest("[data-jx]");if(jx){const l=[...REG.jomo],[x]=l.splice(+jx.dataset.jx,1);regler({jomo:l},`${x} retiré`);return rendreReg()}
+  if(e.target.closest("#j-add"))return ajouterParfum();
   const bi=e.target.closest("[data-bilan]");if(bi)return ouvrirBilan(bi.dataset.bilan);
   const o=e.target.closest("[data-o]");if(o){regler({ouvert:o.dataset.o==="1"},o.dataset.o==="1"?"Borne ouverte":"Borne fermée");return rendreReg()}
   const f=e.target.closest("[data-f]");if(f){let v=f.dataset.f;if(v==="?"){v=prompt("Heure de fin des commandes (ex. : 21 h 15). Vide = pas d'heure.",REG.fin||"");if(v===null)return;v=v.trim()}
