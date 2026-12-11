@@ -44,7 +44,7 @@ input,textarea{font:inherit;color:var(--n)}
 .etat.ferme{background:transparent;color:var(--n)}
 .etat.ferme i{background:var(--g2);box-shadow:none}
 
-main{padding:14px 16px calc(var(--sb) + 104px)}
+main{padding:14px 16px calc(var(--sb) + 104px);overflow-anchor:none}
 .vue{display:none}.vue.on{display:block}
 
 /* Barre du bas */
@@ -321,7 +321,7 @@ async function charger(silence){
   const neufs=VUS?r.commandes.filter(c=>!VUS.has(c.id)&&c.statut==="nouvelle"):[];
   VUS=new Set(r.commandes.map(c=>c.id));CMDS=r.commandes;ATTENTE.forEach((st,id)=>{const x=CMDS.find(c=>c.id===id);if(x)x.statut=st});neufs.forEach(c=>ENTRE.add(c.id));if(!SALE||!REG)REG=fusion(r.reg);REG._vue=r.vue;
   if(neufs.length&&!silence){dingDong();toast(neufs.length>1?`${neufs.length} nouvelles commandes`:`Nouvelle commande : ${neufs[0].prenom}`);NEUFS=new Set([...NEUFS,...neufs.map(c=>c.id)])}
-  rendreEtat();if(VUE==="cmd"&&!ANIM)rendreCmd();
+  rendreEtat();if(VUE==="cmd"&&!ANIM)glisser(rendreCmd);
   const n=CMDS.filter(c=>c.statut==="nouvelle").length;$("#nb").textContent=n;$("#nb").classList.toggle("cache",!n);
   try{if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}
 }
@@ -387,15 +387,15 @@ function rendreCmd(){
   const tot=ok.reduce((s,c)=>s+ +c.total,0);
   let h="";
   if(!SONOK)h+=`<button class="bandeau" data-son>${I.son}<span><b>Touchez ici pour activer le son</b><br>Un « ding-dong » à chaque nouvelle commande.</span></button>`;
-  h+=`<div class="soir"><small>Ce soir à la borne</small><div class="gros"><b>${ok.length} commande${ok.length>1?"s":""}</b><span>${eur(tot)}</span></div>
+  h+=`<div class="soir" data-k="soir"><small>Ce soir à la borne</small><div class="gros"><b>${ok.length} commande${ok.length>1?"s":""}</b><span>${eur(tot)}</span></div>
     <div class="reg"><button data-aller="reg">Jusqu'à <b>${esc(REG.fin||"—")}</b></button><button data-aller="reg">Attente <b>${REG.attente==="auto"?esc(attenteAuto(nouv.length+1).replace("environ ","")):esc(REG.attente||"—")}</b></button>${REG.epuises.length?`<button data-aller="carte"><b>${REG.epuises.length}</b> épuisé${REG.epuises.length>1?"s":""}</button>`:""}${ok.length?`<button data-bilan="${aujourdhui()}">Bilan du soir</button>`:""}</div></div>`;
   if(!v.ouvert&&!CMDS.length)h+=`<button class="bandeau noir" id="ouvrir2">${I.cloche}<span><b>La borne est fermée.</b><br>Touchez ici pour l'ouvrir aux clients.</span></button>`;
-  h+=`<div class="zone prep"><h2>À préparer</h2><span class="zn">${nouv.length}</span></div>`;
-  if(nouv.length>1){const a=aSortir(nouv);h+=`<div class="sortir"><h3>À sortir en tout</h3>${a.l.map(x=>`<div class="ag${x.cat==="boissons"?" bo":""}"><span class="q${x.q>1?" plus":""}">${x.q}</span><b>${esc(x.nom)}</b>${x.menu||x.seul?`<small>${[x.menu?`${x.menu} menu${x.menu>1?"s":""}`:"",x.seul?`${x.seul} seul${x.seul>1?"s":""}`:""].filter(Boolean).join(" · ")}</small>`:""}</div>`).join("")}${a.frites?`<div class="ag fr"><span class="q${a.frites>1?" plus":""}">${a.frites}</span><b>Frites des menus</b></div>`:""}</div>`}
-  h+=nouv.length?nouv.map(bonHTML).join(""):`<div class="vide"><b>Rien à préparer</b>Les commandes de la borne arrivent ici toutes seules.</div>`;
-  if(pretes.length)h+=`<div class="zone pret">${I.ok}<h2>Prêtes · à encaisser</h2><span class="zn">${pretes.length}</span></div><p class="zaide">Le client paie au comptoir, puis touchez « Récupérée ».</p>`+pretes.map(bonHTML).join("");
-  if(fin.length)h+=`<div class="sec"><h2>Terminées</h2><span>${fin.length}</span><button data-finies>${FINIES?"Cacher":"Voir"}</button></div>`+
-    (FINIES?fin.sort((a,b)=>b.num-a.num).map(c=>`<div class="mini ${c.statut}"><span class="num">${c.num}</span><b>${esc(c.prenom)}</b>${c.statut==="annulee"?"<span>annulée</span>":""}<span class="m">${eur(c.total)}</span><button data-st="${c.statut==="annulee"?"nouvelle":"prete"}" data-id="${c.id}">Remettre</button></div>`).join(""):"");
+  h+=`<div class="zone prep" data-k="zprep"><h2>À préparer</h2><span class="zn">${nouv.length}</span></div>`;
+  if(nouv.length>1){const a=aSortir(nouv);h+=`<div class="sortir" data-k="sortir"><h3>À sortir en tout</h3>${a.l.map(x=>`<div class="ag${x.cat==="boissons"?" bo":""}"><span class="q${x.q>1?" plus":""}">${x.q}</span><b>${esc(x.nom)}</b>${x.menu||x.seul?`<small>${[x.menu?`${x.menu} menu${x.menu>1?"s":""}`:"",x.seul?`${x.seul} seul${x.seul>1?"s":""}`:""].filter(Boolean).join(" · ")}</small>`:""}</div>`).join("")}${a.frites?`<div class="ag fr"><span class="q${a.frites>1?" plus":""}">${a.frites}</span><b>Frites des menus</b></div>`:""}</div>`}
+  h+=nouv.length?nouv.map(bonHTML).join(""):`<div class="vide" data-k="vide"><b>Rien à préparer</b>Les commandes de la borne arrivent ici toutes seules.</div>`;
+  if(pretes.length)h+=`<div class="zone pret" data-k="zpret">${I.ok}<h2>Prêtes · à encaisser</h2><span class="zn">${pretes.length}</span></div><p class="zaide" data-k="zaide">Le client paie au comptoir, puis touchez « Récupérée ».</p>`+pretes.map(bonHTML).join("");
+  if(fin.length)h+=`<div class="sec" data-k="zfin"><h2>Terminées</h2><span>${fin.length}</span><button data-finies>${FINIES?"Cacher":"Voir"}</button></div>`+
+    (FINIES?fin.sort((a,b)=>b.num-a.num).map(c=>`<div class="mini ${c.statut}" data-k="m${c.id}"><span class="num">${c.num}</span><b>${esc(c.prenom)}</b>${c.statut==="annulee"?"<span>annulée</span>":""}<span class="m">${eur(c.total)}</span><button data-st="${c.statut==="annulee"?"nouvelle":"prete"}" data-id="${c.id}">Remettre</button></div>`).join(""):"");
   $("#v-cmd").innerHTML=h;ENTRE.clear();
   const g=$("#v-cmd .soir .gros b");if(DERNB>=0&&ok.length!==DERNB&&g)g.classList.add("bouge");DERNB=ok.length;
 }
@@ -403,17 +403,27 @@ function rendreCmd(){
 async function valider(el){
   const o=document.createElement("div");o.className="valid";
   o.innerHTML=`<div class="rond"><span class="onde"></span>${Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--d:${-78-(i%3)*14}px"></i>`).join("")}<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="c" cx="26" cy="26" r="24"/><path class="k" d="M15.5 27l7 7 14-15"/></svg></div><div><b>Prête !</b><small>À appeler au comptoir</small></div>`;
-  el.appendChild(o);await dort(1050)}
-async function replier(el,cote){
-  const h=el.offsetHeight;el.style.overflow="hidden";
-  const a=el.animate(cote?[{transform:"none",opacity:1},{transform:"translateX(60px)",opacity:0}]:[{opacity:1},{opacity:.0}],{duration:cote?240:180,easing:"ease-in",fill:"forwards"});await a.finished;
-  await el.animate([{height:h+"px",marginBottom:"12px",paddingTop:"16px",paddingBottom:"16px"},{height:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px"}],{duration:260,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}).finished}
+  el.appendChild(o);await dort(900)}
+/* Sortie d'un bon : il s'efface (glisse à droite s'il est récupéré) */
+function sortir(el,cote){el.style.pointerEvents="none";
+  return el.animate(cote?[{transform:"none",opacity:1},{transform:"translateX(70%)",opacity:0}]:[{transform:"none",opacity:1},{transform:"scale(.96)",opacity:0}],
+    {duration:cote?280:220,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"}).finished}
+/* Fluidité : on note la place de chaque bloc, on redessine, puis chacun glisse en douceur de son ancienne place à la nouvelle
+   (au lieu de « cranter »). Les blocs qui apparaissent arrivent en fondu. */
+function glisser(maj,saufs){
+  if(REDUIT){maj();return}
+  const av=new Map();document.querySelectorAll("#v-cmd [data-c],#v-cmd [data-k]").forEach(e=>{const k=e.dataset.c||e.dataset.k;if(!(saufs&&saufs.has(k)))av.set(k,e.getBoundingClientRect().top)});
+  maj();
+  document.querySelectorAll("#v-cmd [data-c],#v-cmd [data-k]").forEach(e=>{const k=e.dataset.c||e.dataset.k,t=av.get(k);
+    if(t!=null){const dy=t-e.getBoundingClientRect().top;if(Math.abs(dy)>1)e.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"})}
+    else if(!e.classList.contains("entre"))e.animate([{opacity:0,transform:"translateY(10px) scale(.98)"},{opacity:1,transform:"none"}],{duration:360,delay:140,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})})}
 async function statut(id,st){const c=CMDS.find(x=>x.id===id);if(!c||ATTENTE.has(id))return;const avant=c.statut;ATTENTE.set(id,st);
   const envoi=rpc("hub_statut",{p_id:id,p_statut:st});envoi.catch(()=>{});
   const el=document.querySelector(`.bon[data-c="${id}"]`);
   if(el&&!REDUIT){ANIM++;el.querySelectorAll("button").forEach(b=>b.disabled=true);
-    try{if(st==="prete")await valider(el);await replier(el,st!=="prete")}catch(e){}ANIM--}
-  c.statut=st;if(st==="prete")c.prete_le=new Date().toISOString();NEUFS.delete(id);if(st==="prete"||st==="nouvelle")ENTRE.add(id);rendreCmd();
+    try{if(st==="prete")await valider(el);await sortir(el,st==="finie"||st==="annulee")}catch(e){}ANIM--}
+  c.statut=st;if(st==="prete")c.prete_le=new Date().toISOString();NEUFS.delete(id);
+  glisser(rendreCmd,new Set([id]));
   try{await envoi;ATTENTE.delete(id);charger(true).catch(()=>{})}catch(e){ATTENTE.delete(id);c.statut=avant;rendreCmd();toast("Pas enregistré : vérifiez la connexion")}}
 $("#v-cmd").addEventListener("click",e=>{
   const s=e.target.closest("[data-st]");if(s)return statut(s.dataset.id,s.dataset.st);
