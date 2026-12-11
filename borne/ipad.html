@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache"><title>Borne Double B</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2B211B;color:#FFF6E6;font:600 22px/1.4 system-ui,-apple-system,sans-serif;text-align:center}p{margin:12px 24px}small{display:block;font-weight:400;font-size:16px;opacity:.6}</style>
+</head><body><div><p id="t">Branchement de la borne…</p><small id="s">Un instant</small></div>
+<script>
+/* Page ouverte par le lien du hub (« Partager le lien de la borne ») : …/borne/ipad.html?v=…#cle=…
+   1) garde la clé sur l'iPad ; 2) efface les anciennes copies (service worker de l'appli de l'équipe, caches) qui
+   pouvaient servir une vieille borne en maquette ; 3) ouvre la borne fraîche, déjà branchée. */
+(async()=>{
+  const m=location.hash.match(/cle=([\w-]+)/);
+  if(!m){location.replace("./?v="+Date.now());return}
+  try{localStorage.setItem("borne2b-cle",m[1])}catch(e){document.getElementById("t").textContent="Impossible de garder la clé : Safari en navigation privée ?";return}
+  history.replaceState(null,"",location.pathname);
+  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.filter(r=>!/\/hub\//.test(r.scope)).map(r=>r.unregister()))}}catch(e){}
+  try{if(self.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=="hub-2b"&&k!=="2b-meta").map(k=>caches.delete(k)))}}catch(e){}
+  document.getElementById("t").textContent="Borne branchée ✓";document.getElementById("s").textContent="Ouverture…";
+  setTimeout(()=>location.replace("./?v="+Date.now()),700);
+})();
+</script></body></html>

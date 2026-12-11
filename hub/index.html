@@ -547,7 +547,7 @@ $("#v-reg").addEventListener("click",async e=>{
   const t=e.target.closest("[data-t]");if(t){regler({attente:t.dataset.t},t.dataset.t==="auto"?"Attente calculée toute seule":t.dataset.t?`Attente annoncée : ${t.dataset.t}`:"Plus de temps d'attente affiché");return rendreReg()}
   const a=e.target.closest("[data-a]");if(a){const k=a.parentNode.dataset.al,l=new Set(REG[k].al);l.has(a.dataset.a)?l.delete(a.dataset.a):l.add(a.dataset.a);
     REG[k]={...REG[k],al:ALLERG.filter(x=>l.has(x))};a.setAttribute("aria-pressed",l.has(a.dataset.a));reglerTard({});return}
-  if(e.target.closest("#b-lien")){try{const c=await rpc("hub_cle_borne");const u=new URL("../borne/?v="+Date.now().toString(36)+"#cle="+c,location.href).href;
+  if(e.target.closest("#b-lien")){try{const c=await rpc("hub_cle_borne");const u=new URL("../borne/ipad.html?v="+Date.now().toString(36)+"#cle="+c,location.href).href;
       if(navigator.share)await navigator.share({title:"Borne Double B",text:"Ouvrir sur l'iPad de la borne :",url:u}).catch(()=>{});
       else{$("#lien").textContent=u;$("#lien").classList.remove("cache");try{await navigator.clipboard.writeText(u);toast("Lien copié")}catch(_){}}}catch(_){toast("Pas de connexion")}return}
   if(e.target.closest("#p-on"))return activerPush();
