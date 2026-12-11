@@ -281,6 +281,18 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .ta b{font-weight:600}
 .ta span{color:var(--g)}
 .sugt{margin:22px 0 10px;font:600 19px var(--T)}
+/* Récapitulatif avant d'envoyer : tout le bon en grand, le client valide */
+.f-corps>.bonlogo{margin:0 0 14px;height:36px}
+.recapb{margin-top:16px;border-top:2px dashed var(--n)}
+.rl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--pointille)}
+.rl:last-child{border-bottom:0}
+.rl .vig{width:58px;height:58px;background:rgba(234,225,210,.75)}.rl .vig svg{width:50px;height:50px}
+.rl b{display:block;font:600 19px/1.25 var(--T)}
+.rl .det{display:block;color:var(--g);font-size:14.5px;line-height:1.38;margin-top:2px}
+.rl .sans{display:block;font-weight:700;font-size:14.5px;margin-top:2px}
+.rl .px{font:700 19px var(--T);white-space:nowrap}
+.rtot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:14px;border-top:2px dashed var(--n);font-size:16px}
+.rtot b{font:700 34px var(--T)}
 .ops.une-s{background:var(--jc)}
 /* Simulateur du hub (maquette) */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -329,6 +341,24 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .bl .bs{font-weight:700}
 .bon-tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;font-size:16px}
 .bon-tot b{font:700 28px var(--T)}
+/* Le tampon « Parti en cuisine » : le seul élément penché de l'écran */
+.tampon{position:absolute;right:16px;bottom:62px;transform:rotate(-10deg);display:flex;align-items:center;gap:6px;padding:7px 11px 6px;border:3px solid #C8322B;border-radius:6px;color:#C8322B;font:700 21px/1 var(--T);background:rgba(255,241,214,.55)}
+.tampon svg{width:19px;height:19px}
+/* L'animation quand la commande part : le bon descend sur la tringle, la pince se referme, les lignes s'écrivent, puis le tampon */
+#fin.joue .fin-t>*{animation:finMonte .5s ease-out both}
+#fin.joue .fin-t>:nth-child(2){animation-delay:.12s}
+#fin.joue .fin-t>:nth-child(n+3){animation-delay:.3s}
+@keyframes finMonte{from{opacity:0;transform:translateY(14px)}}
+#fin.joue .bon{animation:pend .6s cubic-bezier(.2,.8,.3,1.12) both,choc .22s ease-out both;animation-delay:0s,calc(1.05s + var(--nb)*.09s)}
+@keyframes pend{from{opacity:0;transform:translateY(-80px) rotate(-2deg)}}
+@keyframes choc{40%{transform:translateY(3px)}}
+#fin.joue .bonw>.pince{animation:pinceF .35s .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pinceF{from{opacity:0;transform:translateY(-24px) scaleY(.6)}}
+#fin.joue .bl,#fin.joue .bon-tot{animation:ligneF .3s ease-out both;animation-delay:calc(.6s + var(--i)*.09s)}
+@keyframes ligneF{from{opacity:0;transform:translateX(-10px)}}
+#fin.joue .tampon{animation:tamponF .32s cubic-bezier(.3,1.4,.6,1) both;animation-delay:calc(.85s + var(--nb)*.09s)}
+@keyframes tamponF{from{opacity:0;transform:rotate(-10deg) scale(2.6)}}
+#fin.joue #maqBon{animation:finMonte .4s 1.6s ease-out both}
 
 .toast{position:fixed;left:50%;bottom:calc(var(--barh) + env(safe-area-inset-bottom) + 18px);transform:translate(-50%,16px);opacity:0;visibility:hidden;background:var(--n);color:var(--bc);padding:14px 20px 14px 18px;border-radius:var(--r);font-weight:600;font-size:16.5px;z-index:50;transition:transform .25s ease,opacity .25s,visibility .25s;max-width:calc(100% - 32px);box-shadow:inset 4px 0 0 var(--j);display:flex;gap:10px;align-items:center;pointer-events:none}
 .toast svg{width:18px;height:18px;color:var(--j);flex:none}
@@ -361,6 +391,7 @@ body:not([data-e=carte]) .toast{bottom:30px}
   .f-tete{gap:14px}.f-tete .vig{width:76px;height:76px}.f-tete .vig svg{width:64px;height:64px}
   .k{height:48px;font-size:18px}.rang{gap:5px}.clavier{gap:6px}
   .ta{grid-template-columns:1fr;gap:2px}
+  .rl{gap:12px}.rl .vig{width:46px;height:46px}.rl .vig svg{width:40px;height:40px}.rtot b{font-size:28px}
   .fin-t{text-align:center}#fin .lead{margin-inline:auto}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -781,7 +812,15 @@ const dessertDispo=()=>!!REG.dessert.nom&&!epuise(PAR.dessert);
 const boissonsDispo=()=>ITEMS.filter(i=>i.cat==="boissons"&&simple(i)&&!epuise(i));
 const aBoisson=()=>!boissonsDispo().length||PANIER.some(l=>PAR[l.id].cat==="boissons");
 const aDessert=()=>!dessertDispo()||PANIER.some(l=>PAR[l.id].cat==="desserts");
-function valider(){if(!PANIER.length)return;if(!SUGG&&(!aBoisson()||!aDessert())){SUGG={b:!aBoisson(),d:!aDessert(),ajout:0};ouvrir("sugg","","");rendreSugg()}else ouvrirPrenom()}
+function valider(){if(!PANIER.length)return;if(!SUGG&&(!aBoisson()||!aDessert())){SUGG={b:!aBoisson(),d:!aDessert(),ajout:0};ouvrir("sugg","","");rendreSugg()}else ouvrirRecap()}
+/* Le récapitulatif : le client voit tout son bon en grand avec le total, et valide avant de donner son prénom */
+function ouvrirRecap(){
+  if(!PANIER.length)return fermer();
+  const l=PANIER.map(l=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);
+    return`<div class="rl">${vig(it,0)}<div><b>${l.q} × ${esc(it.jour?"Dessert du jour : "+REG.dessert.nom:nomDe(it))}</b>${d.opts.length?`<span class="det">${d.opts.map(esc).join(" · ")}</span>`:""}${d.sans.map(x=>`<span class="sans">✕ ${esc(x)}</span>`).join("")}</div><span class="px">${eur(prixU(it,l.sel)*l.q,1)}</span></div>`}).join("");
+  ouvrir("recap",`<img class="bonlogo" src="logo.png" alt="Double B"><h2 id="fT">Tout est bon ?</h2><p class="d">Vérifiez votre commande avant de l'envoyer en cuisine.</p><div class="recapb">${l}</div><div class="rtot"><span>À régler au comptoir</span><b>${eur(total(),1)}</b></div>`,
+    '<button class="btn2" data-retour>Je modifie</button><button class="gros" data-okrecap>C\'est bon, continuer</button>',"papier");
+}
 function rendreSugg(){
   const{b,d,ajout}=SUGG,titre=b&&d?"Une boisson ou un dessert ?":b?"Une boisson avec ça ?":"Et le dessert du jour ?";
   const op=it=>{const n=nbDe(it.id);return`<button class="op${n?" on":""}" data-su="${it.id}">${rond(1)}${vig(it,0)}<span class="ll">${esc(it.jour?REG.dessert.nom:it.n)}${it.jour?"<small>Dessert du jour</small>":it.d?`<small>${esc(it.d)}</small>`:""}</span>${n?`<span class="q">${n}</span>`:""}<span class="pp">${eur(base(it))}</span></button>`};
@@ -800,7 +839,7 @@ function ouvrirPrenom(){
     <div class="clavier">${RANGS.map(r=>`<div class="rang">${r.map(k=>`<button class="k" data-k="${k}">${k}</button>`).join("")}</div>`).join("")}
     <div class="rang der"><button class="k" data-k=" " aria-label="Espace">Espace</button><button class="k eff" data-k="del" aria-label="Effacer une lettre">${I.eff}Effacer</button></div></div>
     <div class="recap"><span>${nbArt()} article${nbArt()>1?"s":""} · à régler au comptoir</span><b>${eur(total(),1)}</b></div>`,
-    `<button class="btn2" data-retour>Retour</button><button class="gros" data-envoyer aria-disabled="true">Envoyer en cuisine</button>`,"clav");
+    `<button class="btn2" data-recap>Retour</button><button class="gros" data-envoyer aria-disabled="true">Envoyer en cuisine</button>`,"clav");
   majPrenom();
 }
 function taper(k){
@@ -821,14 +860,14 @@ function envoyer(){
 }
 let finT;
 function montrerFin(){
-  $("#merci").textContent=`Merci ${DERNIERE.prenom} !`;$("#finBon").innerHTML=bon(DERNIERE);
-  ecran("fin");let s=30;const maj=()=>{$("#decompte").textContent=`Retour à l'accueil dans ${s} s`;if(s--<=0)accueil()};
+  $("#merci").textContent=`Merci ${DERNIERE.prenom} !`;$("#finBon").innerHTML=bon(DERNIERE);$("#finBon").style.setProperty("--nb",DERNIERE.lignes.length);
+  ecran("fin");relance($("#fin"),"joue");let s=30;const maj=()=>{$("#decompte").textContent=`Retour à l'accueil dans ${s} s`;if(s--<=0)accueil()};
   clearInterval(finT);maj();finT=setInterval(()=>{if(!$("#voile").classList.contains("on"))maj()},1000);
 }
 const bon=o=>`<img class="bonlogo" src="logo.png" alt="Double B"><div class="bon-t"><b>${esc(o.prenom)}</b><span>À emporter · ${o.heure}</span></div>
-  ${o.lignes.map(l=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);return`<div class="bl"><b>${l.q} × ${esc(it.jour?"Dessert du jour ("+o.dessert+")":nomDe(it,1))}</b>${d.opts.map(x=>`<span>${esc(x)}</span>`).join("")}${d.sans.map(x=>`<span class="bs">✕ ${esc(x)}</span>`).join("")}</div>`}).join("")}
-  <div class="bon-tot"><span>À régler au comptoir</span><b>${eur(o.total,1)}</b></div>`;
-const relance=el=>{el.classList.remove("anim");void el.offsetWidth;el.classList.add("anim")};
+  ${o.lignes.map((l,i)=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);return`<div class="bl" style="--i:${i}"><b>${l.q} × ${esc(it.jour?"Dessert du jour ("+o.dessert+")":nomDe(it,1))}</b>${d.opts.map(x=>`<span>${esc(x)}</span>`).join("")}${d.sans.map(x=>`<span class="bs">✕ ${esc(x)}</span>`).join("")}</div>`}).join("")}
+  <div class="bon-tot" style="--i:${o.lignes.length}"><span>À régler au comptoir</span><b>${eur(o.total,1)}</b></div><span class="tampon" style="--nb:${o.lignes.length}">${I.ok}Parti en cuisine</span>`;
+const relance=(el,c)=>{c=c||"anim";el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 function ecran(e){ECRAN=e;document.body.dataset.e=e;["accueil","fin","ferme"].forEach(x=>$("#"+x).classList.toggle("on",x===e));if(e==="accueil")relance($("#accueil"));rendrePanier()}
 /* « Ce soir » sur l'accueil */
 function alaune(){
@@ -933,8 +972,9 @@ $("#voile").addEventListener("click",e=>{
     const ha=e.target.closest("[data-ha]");if(ha){const[it,a]=ha.dataset.ha.split("|"),l=HUB[it].al;l.includes(a)?l.splice(l.indexOf(a),1):l.push(a);HUB[it].al=ALLERG.filter(x=>l.includes(x));return rendreHub()}
     if(e.target.closest("[data-hub-ok]"))return sauverHub();return}
   if(k==="sugg"){const su=e.target.closest("[data-su]");if(su){ajouter(PAR[su.dataset.su],{},[],1,null,true);SUGG.ajout=1;return rendreSugg()}
-    if(e.target.closest("[data-suite]"))return ouvrirPrenom();return}
-  if(k==="prenom"){const t=e.target.closest("[data-k]");if(t)return taper(t.dataset.k);if(e.target.closest("[data-envoyer]"))return envoyer();return}
+    if(e.target.closest("[data-suite]"))return ouvrirRecap();return}
+  if(k==="recap"){if(e.target.closest("[data-okrecap]"))return ouvrirPrenom();return}
+  if(k==="prenom"){const t=e.target.closest("[data-k]");if(t)return taper(t.dataset.k);if(e.target.closest("[data-recap]"))return ouvrirRecap();if(e.target.closest("[data-envoyer]"))return envoyer();return}
   if(k!=="plat"||!SH)return;
   const ch=e.target.closest("[data-ch]");if(ch){SH.sel[ch.dataset.ch]=+ch.dataset.i;return rendrePlat()}
   const sp=e.target.closest("[data-sp]"),sm=e.target.closest("[data-sm]");
