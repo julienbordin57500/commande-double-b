@@ -543,9 +543,17 @@ body:not([data-e=carte]) .toast{bottom:30px}
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="carte.js"></script>
 <script>
 {
-const MAQUETTE=true;
+/* ---------- Branchement : sans clé, la borne reste une maquette (rien n'est envoyé) ----------
+   La clé se donne une fois depuis le hub (Réglages › « La borne sur l'iPad ») : lien …/borne/#cle=…, gardé sur l'iPad. */
+const API="https://kokjumjhpasxxxrpspng.supabase.co/rest/v1/rpc/",PUB="sb_publishable_HIJXH1eJ_CP-A4G3AecDKg_NbBUD0m2";
+(()=>{const m=location.hash.match(/cle=([\w-]+)/);if(m){try{localStorage.setItem("borne2b-cle",m[1])}catch(e){}history.replaceState(null,"",location.pathname)}})();
+const CLE=(()=>{try{return localStorage.getItem("borne2b-cle")||""}catch(e){return""}})();
+const MAQUETTE=!CLE;
+async function rpc(fn,args){const r=await fetch(API+fn,{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+  const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((d&&d.message)||t||"erreur");return d}
 /* ---------- Réglages du soir : ils viendront du hub de la cuisine ----------
    ouvert = la borne prend des commandes ; msg = phrase de l'écran « fermée » ; epuises = plats épuisés ce soir ;
    textes du moment (burger du mois, salade, focaccia, dessert du jour) avec leurs allergènes.
@@ -558,7 +566,7 @@ const REG0={v:2,ouvert:true,msg:"",fin:"21 h",attente:"15 min",epuises:[],
 const PAIEMENT="Carte, espèces, Apple Pay ou Google Pay";
 const copie=o=>JSON.parse(JSON.stringify(o));
 let REG=copie(REG0);
-try{const s=JSON.parse(localStorage.getItem("borne2b-reg"));if(s&&s.v===REG0.v&&s.mois&&s.dessert&&s.dessert.al)REG=s}catch(e){}
+if(MAQUETTE)try{const s=JSON.parse(localStorage.getItem("borne2b-reg"));if(s&&s.v===REG0.v&&s.mois&&s.dessert&&s.dessert.al)REG=s}catch(e){}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -672,62 +680,7 @@ function lampe(){const s="lp"+(++nLp);
 
 /* ---------- Allergènes : LISTE PROVISOIRE ----------
    Faite d'après les ingrédients écrits sur la carte. À refaire avec Julien avant la mise en service (recettes, pains, sauces, fritures). */
-const ALLERG=["Gluten","Crustacés","Œufs","Poissons","Arachides","Soja","Lait","Fruits à coque","Céleri","Moutarde","Sésame","Sulfites","Lupin","Mollusques"];
-const ALG={boeuf:["Gluten","Œufs","Lait","Moutarde","Sulfites"],poulet:["Gluten","Œufs","Lait","Sulfites"],pulled:["Gluten","Œufs","Lait","Soja","Moutarde"],
-  vege:["Gluten","Œufs","Lait","Sulfites"],smash:["Gluten","Œufs","Lait","Moutarde","Sulfites"],saucisses:["Lait","Moutarde"],escalope:["Gluten","Œufs"],
-  poutine:["Gluten","Lait"],vosgiennes:["Lait"],enfant:["Gluten","Œufs","Lait"],popcorn:["Gluten","Œufs","Soja","Sésame"],frites:[],cheddar:["Gluten","Lait"],croquante:[],
-  coca:[],zero:[],cherry:[],orangina:[],icetea:[],jomo:[],eau:[],gaz:[],jus:[]};
-Object.keys(ALG).forEach(k=>ALG[k]=ALLERG.filter(x=>ALG[k].includes(x))); /* toujours dans l'ordre officiel */
-const AL_NOTE={enfant:"Le dessert change : demandez-nous."};
-
-/* ---------- La carte (d'après la carte imprimée du Double B) ----------
-   Un plat : id, cat, n (nom), d (description), px (prix de base), une (à la une), hub (texte et allergènes réglés depuis le hub),
-   g (choix : req = à choisir, tot = afficher le prix total, si = seulement si un autre choix est fait, d = supplément, c = texte du bon, al = allergènes en plus),
-   r (ingrédients qu'on peut retirer). */
-/* Sauces avec des frites : une sauce classique offerte, chaque classique en plus 0,15 €, chaque sauce maison 0,90 €. [nom, maison, allergènes] */
-const SAUCES=[["Ketchup",0,[]],["Mayonnaise",0,["Œufs","Moutarde"]],["Barbecue",0,["Moutarde"]],["Andalouse",0,["Œufs","Moutarde"]],["Truffe",1,["Œufs","Moutarde"]],["Curry",1,["Œufs","Moutarde"]],["Spicy",1,["Œufs","Moutarde"]]];
-const SAUCE={id:"sauces",type:"sauces",t:"Vos sauces"};
-const nbSauces=o=>{let c=0,m=0;SAUCES.forEach(([n,ma])=>{const q=(o||{})[n]||0;ma?m+=q:c+=q});return{c,m}};
-const prixSauces=o=>{const{c,m}=nbSauces(o);return Math.max(0,c-1)*.15+m*.9};
-const texteSauces=o=>{const l=SAUCES.filter(([n])=>(o||{})[n]).map(([n])=>(o[n]>1?o[n]+" × ":"")+bas(n));const t=nbSauces(o);return!l.length?"":(t.c+t.m===1?"Sauce ":"Sauces : ")+l.join(", ")};
-const MENU={id:"formule",t:"Seul ou en menu ?",req:1,tot:1,m:"Choisissez : seul ou en menu",ch:[{l:"Le burger seul",c:"Seul"},{l:"En menu, avec frites maison",c:"En menu (frites maison)",d:2.7,k:"menu"}]};
-const PAIN={id:"pain",t:"Le pain",def:0,ch:[{l:"Bun brioché",c:"Bun brioché"},{l:"Demi-baguette"}]};
-const SAUCE_MENU={...SAUCE,si:["formule","menu"]};
-const B=(id,n,d,px,r,x)=>({id,cat:"burgers",n,d,px,g:[MENU,PAIN,SAUCE_MENU],r,...x});
-const S=(id,n,d,px,x)=>({id,cat:"boissons",n,d,px,...x});
-const ITEMS=[
-  B("mois","Burger du mois","La recette du mois est écrite sur le tableau du restaurant.",19.9,[],{une:1,hub:1,g:[MENU,SAUCE_MENU]}),
-  B("boeuf","Le Bœuf","Steak de bœuf façon bouchère 180 g, crème de cheddar, salade iceberg, tomates, sauce maison burger aux cornichons.",14.5,["Crème de cheddar","Salade iceberg","Tomates","Sauce burger aux cornichons"]),
-  B("poulet","Le Poulet","Poulet crispy pané au panko, cheddar, pickles d'oignons rouges, tomates, salade iceberg, sauce maison yaourt aux herbes.",13.2,["Cheddar","Pickles d'oignons rouges","Tomates","Salade iceberg","Sauce yaourt aux herbes"],{tags:["Halal"]}),
-  B("pulled","Le Pulled Pork","Effiloché de porc cuit à basse température, salade coleslaw, sauce maison thaï.",13.2,["Salade coleslaw","Sauce thaï"]),
-  B("vege","Le Végétarien","Chèvre pané au panko, carottes râpées, salade iceberg, tomates, pickles de légumes de saison, sauce maison crème et miel.",12,["Carottes râpées","Salade iceberg","Tomates","Pickles de légumes","Sauce crème et miel"]),
-  {id:"smash",cat:"burgers",n:"Le Smash",d:"Steak smashé 100 g, oignons rouges caramélisés, cornichons, sauce maison paprika fumé. Servi dans un potato bun.",px:8.5,
-    g:[{id:"taille",t:"Simple ou double ?",def:0,ch:[{l:"Simple",c:"Simple"},{l:"Double steak",c:"Double steak",d:2}]},MENU,SAUCE_MENU],r:["Oignons caramélisés","Cornichons","Sauce paprika fumé"]},
-  {id:"saucisses",cat:"plats",n:"Saucisses blanches curry",d:"Saucisses blanches poêlées, sauce curry tomatée et douce, frites maison.",px:12,g:[SAUCE]},
-  {id:"escalope",cat:"plats",n:"Escalope de porc panée façon viennoise",d:"Une escalope croustillante et dorée, frites maison et salade verte.",px:12.7,
-    g:[{id:"champi",t:"Avec la sauce crème champignon ?",def:0,ch:[{l:"Sans",c:""},{l:"Avec la sauce",c:"Sauce crème champignon",d:1.9,al:["Lait"]}]},SAUCE],r:["Salade verte"]},
-  {id:"salade",cat:"plats",n:"Salade du moment",d:"La recette du moment change souvent : demandez-nous.",px:13,hub:1},
-  {id:"focaccia",cat:"plats",n:"Notre focaccia",d:"Pâte à focaccia maison, garnie selon nos inspirations.",px:13.5,hub:1},
-  {id:"poutine",cat:"plats",n:"Notre poutine",d:"Frites maison nappées d'une sauce gravy maison, fromage fondant, effiloché de bœuf.",px:13,r:["Fromage fondant","Effiloché de bœuf"]},
-  {id:"vosgiennes",cat:"plats",n:"Frites vosgiennes",d:"Frites maison nappées d'une sauce crème onctueuse, petits lardons et champignons de Paris poêlés.",px:9.7,r:["Lardons","Champignons"]},
-  {id:"enfant",cat:"plats",n:"Menu enfant",d:"Burger steak smashé, sauce au choix, petite frite maison et dessert.",px:7.5,g:[SAUCE]},
-  {id:"popcorn",cat:"cote",n:"Pop-corn de poulet coréen",d:"Bouchées de poulet marinées aux saveurs coréennes, panées et enrobées d'une sauce épicée. Parfait pour partager à deux.",px:4.5,tags:["Épicé"],
-    g:[{id:"poids",t:"Quelle quantité ?",req:1,tot:1,m:"Choisissez la quantité",ch:[{l:"100 g"},{l:"200 g",d:3}]}]},
-  {id:"frites",cat:"cote",n:"Portion de frites maison",d:"Pommes de terre fraîches, coupées et cuites sur place, épices douces.",px:3.5,g:[SAUCE]},
-  {id:"cheddar",cat:"cote",n:"Frites cheddar",d:"Frites maison nappées d'une crème de cheddar et d'oignons frits croustillants.",px:4.5,r:["Oignons frits"]},
-  {id:"croquante",cat:"cote",n:"Salade croquante",d:"Salade verte, carottes râpées et tomates, pour une touche croquante.",px:2,r:["Carottes râpées","Tomates"]},
-  {id:"dessert",cat:"desserts",n:"Dessert du jour",d:"Préparé sur place ou choisi avec soin.",px:5.5,jour:1,hub:1,tags:["Du jour"]},
-  S("coca","Coca-Cola","33 cl",3),S("zero","Coca-Cola zéro","33 cl",3),S("cherry","Coca-Cola cherry","33 cl",3),S("orangina","Orangina","33 cl",3),
-  S("icetea","Lipton Ice Tea pêche","33 cl",3),S("jomo","Thé glacé bio JOMO","35 cl, saveur selon l'arrivage",4.2),
-  S("eau","Eau plate Carola","50 cl ou 1 L",2.8,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:2.1}]}]}),
-  S("gaz","Eau gazeuse Carola","50 cl ou 1 L",3.1,{g:[{id:"t",t:"Quelle taille ?",req:1,tot:1,m:"Choisissez la taille",ch:[{l:"50 cl"},{l:"1 L",d:1.8}]}]}),
-  S("jus","Jus de fruits","25 cl",3.9,{g:[{id:"parfum",t:"Quel jus ?",req:1,m:"Choisissez un jus",ch:["Tomate","Abricot","Ananas"].map(l=>({l,c:"Jus "+bas(l)}))}]})
-];
-const CATS=[["burgers","Burgers","Nos burgers","Le pain au choix : bun brioché ou demi-baguette. Le smash est servi dans un potato bun, le burger du mois dans sa brioche."],
-  ["plats","Plats","Nos plats",""],
-  ["cote","À côté","À côté","Avec les frites, une sauce classique est offerte : ketchup, mayonnaise, barbecue ou andalouse."],
-  ["desserts","Desserts","Le dessert",""],["boissons","Boissons","Nos boissons",""]];
-const PAR=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+/* La carte (plats, prix, choix, allergènes) est dans carte.js : le hub de la cuisine la lit aussi. */
 
 /* Ce qui dépend du hub */
 const dispo=it=>!it.jour||!!REG.dessert.nom;
@@ -911,8 +864,8 @@ function rendreSugg(){
 /* Le prénom, écrit sur le bon avec un grand clavier à l'écran (pas le clavier de l'iPad, plus simple pour tout le monde) */
 const RANGS=[["A","Z","E","R","T","Y","U","I","O","P"],["Q","S","D","F","G","H","J","K","L","M"],["W","X","C","V","B","N","É","È","Ç","-"]];
 const joli=s=>s.toLowerCase().replace(/(^|[\s-])([^\s-])/g,(m,a,b)=>a+b.toUpperCase());
-function ouvrirPrenom(){
-  PRENOM="";
+function ouvrirPrenom(garder){
+  if(!garder)PRENOM="";
   ouvrir("prenom",`<h2 id="fT">Votre prénom, pour le bon</h2><p class="d">On vous appelle par votre prénom dès que c'est prêt.</p><div class="affiche" id="aff"></div>
     <div class="clavier">${RANGS.map(r=>`<div class="rang">${r.map(k=>`<button class="k" data-k="${k}">${k}</button>`).join("")}</div>`).join("")}
     <div class="rang der"><button class="k" data-k=" " aria-label="Espace">Espace</button><button class="k eff" data-k="del" aria-label="Effacer une lettre">${I.eff}Effacer</button></div></div>
@@ -929,14 +882,23 @@ function majPrenom(){
   $("#aff").innerHTML=PRENOM?esc(PRENOM)+'<i class="caret"></i>':'<i class="caret"></i><span class="ph">Touchez les lettres de votre prénom</span>';
   $("[data-envoyer]").setAttribute("aria-disabled",String(PRENOM.trim().length<1));
 }
-function envoyer(){
+async function envoyer(){
   const p=PRENOM.trim().replace(/-$/,""),b=$("[data-envoyer]");if(!p||b.dataset.go)return;
-  if(!navigator.onLine){reseau();return toast("Pas de connexion : réessayez dans un instant","x")}
-  b.dataset.go=1;b.textContent="Envoi en cours…";const d=new Date();
-  DERNIERE={num:numero(),prenom:p,lignes:PANIER.map(l=>({...l})),total:total(),heure:`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`,dessert:REG.dessert.nom};
-  /* Version réelle : ici, la commande sera enregistrée et une notification partira vers le hub de la cuisine. */
-  fermer();PANIER=[];$("#envoiT").textContent=`C'est parti, ${p} !`;ecran("envoi");relance($("#envoi"),"joue");
-  setTimeout(montrerFin,matchMedia("(prefers-reduced-motion:reduce)").matches?1200:2800); /* version réelle : au moins ce temps, et jusqu'à la réponse du serveur */
+  if(!navigator.onLine){reseau();return toast("Pas de connexion\u00a0: réessayez dans un instant","x")}
+  b.dataset.go=1;b.textContent="Envoi en cours…";const d=new Date(),tot=Math.round(total()*100)/100;
+  const lignes=PANIER.map(l=>{const it=PAR[l.id],x=det(it,l.sel,l.sans);
+    return{q:l.q,nom:it.jour?"Dessert du jour ("+REG.dessert.nom+")":nomDe(it,1),det:x.opts,sans:x.sans,px:Math.round(prixU(it,l.sel)*l.q*100)/100,cat:it.cat}});
+  DERNIERE={num:0,prenom:p,lignes:PANIER.map(l=>({...l})),total:tot,heure:`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`,dessert:REG.dessert.nom};
+  const garde=PANIER,t0=Date.now(),dur=matchMedia("(prefers-reduced-motion:reduce)").matches?1200:2800;
+  fermer();PANIER=[];$("#envoiT").textContent=`C'est parti, ${p}\u00a0!`;ecran("envoi");relance($("#envoi"),"joue");
+  try{
+    DERNIERE.num=MAQUETTE?numero():(await rpc("borne_commander",{p_cle:CLE,p_prenom:p,p_lignes:lignes,p_total:tot})).num;
+    setTimeout(montrerFin,Math.max(0,dur-(Date.now()-t0)));
+  }catch(e){
+    PANIER=garde;ecran("carte");ouvrirPrenom(1);
+    toast(/fermée/.test(e.message)?"La borne vient de fermer\u00a0: commandez au comptoir, merci\u00a0!":"La commande n'est pas partie. Réessayez, ou commandez au comptoir.","x");
+    if(/fermée/.test(e.message))charger();
+  }
 }
 function numero(){const j=new Date().toDateString();let c={};try{c=JSON.parse(localStorage.getItem("borne2b-num"))||{}}catch(e){}
   c={j,n:c.j===j?c.n+1:1};try{localStorage.setItem("borne2b-num",JSON.stringify(c))}catch(e){}return c.n}
@@ -1001,6 +963,13 @@ function appliquer(){
   $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";$("#horaire").textContent=REG.fin?`Commandes jusqu'à ${REG.fin} ce soir`:"";rendre();
   if(ECRAN==="accueil"&&!REG.ouvert)ecran("ferme");else if(ECRAN==="ferme"&&REG.ouvert)accueil();
 }
+
+/* Version branchée : réglages du hub relus toutes les 20 s (et au retour sur l'écran) */
+const fusion=r=>{const o=Object.assign(copie(REG0),r||{});["mois","salade","focaccia","dessert"].forEach(k=>o[k]=Object.assign(copie(REG0[k]),(r||{})[k]||{}));
+  o.epuises=Array.isArray(o.epuises)?o.epuises:[];return o};
+let PRET=MAQUETTE;
+async function charger(){if(MAQUETTE)return;try{const r=await rpc("borne_etat");REG=fusion(r.reg);const prem=!PRET;PRET=true;if(prem)accueil();else appliquer()}catch(e){}}
+if(!MAQUETTE){setInterval(charger,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)charger()});addEventListener("online",charger)}
 
 /* ---------- Inactivité : si quelqu'un part sans finir, on revient à l'accueil ---------- */
 let dernier=Date.now(),idleT;
@@ -1074,7 +1043,7 @@ addEventListener("keydown",e=>{
 $("#lampeA").innerHTML=lampe();$("#lampeF").innerHTML=lampe();$("#railLampe").innerHTML=lampe();
 $("#railOutils").innerHTML=`<button class="ro" data-allerg>${I.info}Allergènes</button><button class="ro" data-raz>${I.raz}Recommencer</button>`;
 if(!MAQUETTE){document.querySelectorAll("#maq1,#maqBon,[data-hub]").forEach(b=>b.remove())}
-accueil();
+accueil();charger();
 }
 </script>
 </body>

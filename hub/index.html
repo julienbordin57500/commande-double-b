@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hub Double B</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hub 2B">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F4EEE3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..700&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<style>
+/* Hub de la cuisine (Double B) : l'iPhone de Julien. Même charte que la borne : crème, brun fumé, jaune, noir.
+   Trois onglets en bas : Commandes, Carte (ruptures), Réglages. */
+:root{color-scheme:light;--cr:#F4EEE3;--cr2:#EAE1D2;--sf:#FFFAF2;--j:#F7B32F;--jc:#FFE9B8;--n:#1C1C1C;--g:#5A5148;--g2:#8A8075;--lu:#FFF1D6;--bf:#2E1D11;--bn:#1A120B;--rouge:#C8322B;
+  --T:"Bricolage Grotesque",system-ui,sans-serif;--B:"DM Sans",system-ui,sans-serif;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cr);color:var(--n);font:400 16px/1.4 var(--B)}
+body{min-height:100dvh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--T);font-weight:700;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:var(--n)}
+.cache{display:none!important}
+
+/* Connexion */
+#login{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--st) + 30px) 24px calc(var(--sb) + 30px);background:linear-gradient(var(--bf),var(--bn));color:var(--lu)}
+#login img{width:150px;align-self:center;background:var(--cr);padding:10px 16px;border-radius:10px}
+#login h1{font-size:40px;font-stretch:75%;margin-top:28px;text-align:center}
+#login p{text-align:center;color:#E9DCC6;margin:8px 0 22px}
+#login input{width:100%;height:60px;border-radius:8px;border:2px solid var(--j);background:var(--sf);padding:0 16px;font-size:22px;text-align:center;letter-spacing:.08em}
+#login .err{color:#FFB4A8;min-height:22px;margin:10px 0 0}
+#login .btn{flex:none;width:100%;min-height:60px;margin-top:8px}
+
+/* En-tête */
+.tete{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 10px) 16px 10px;background:rgba(244,238,227,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(28,28,28,.08)}
+.tete img{height:34px}
+.tete h1{flex:1;font-size:24px;font-stretch:75%}
+.etat{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--n);background:var(--n);color:var(--lu);font:600 15px var(--B);white-space:nowrap;flex:none}
+.etat i{width:10px;height:10px;border-radius:50%;background:var(--j);box-shadow:0 0 0 3px rgba(247,179,47,.3)}
+.etat.ferme{background:transparent;color:var(--n)}
+.etat.ferme i{background:var(--g2);box-shadow:none}
+
+main{padding:14px 16px calc(var(--sb) + 104px)}
+.vue{display:none}.vue.on{display:block}
+
+/* Barre du bas */
+.onglets{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--bf);padding:6px 6px calc(var(--sb) + 6px);border-top:3px solid var(--j)}
+.onglets button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;border:0;background:none;color:rgba(255,241,214,.62);font:600 13px var(--B);position:relative;border-radius:8px}
+.onglets button svg{width:26px;height:26px}
+.onglets button[aria-selected=true]{color:var(--j)}
+.onglets .nb{position:absolute;top:2px;left:calc(50% + 6px);min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--j);color:var(--n);font:700 13px/22px var(--B)}
+
+/* Bandeaux */
+.bandeau{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;padding:14px 16px;border:0;border-radius:10px;background:var(--jc);font:500 15.5px/1.3 var(--B);text-align:left}
+.bandeau svg{width:24px;height:24px;flex:none}
+.bandeau.noir{background:var(--n);color:var(--lu)}
+
+/* Résumé du soir */
+.soir{background:linear-gradient(135deg,var(--bf),var(--bn));color:var(--lu);border-radius:12px;padding:18px;margin-bottom:18px}
+.soir small{font:600 14px var(--B);color:var(--j)}
+.soir .gros{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:4px}
+.soir .gros b{font:700 40px/1 var(--T);font-stretch:75%}
+.soir .gros span{font:600 18px var(--B);color:#E9DCC6}
+.soir .reg{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.soir .reg button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,241,214,.3);background:rgba(255,241,214,.06);color:var(--lu);font:500 14.5px var(--B)}
+.soir .reg b{color:var(--j);font-weight:600}
+
+/* Sections et bons */
+.sec{display:flex;align-items:baseline;gap:10px;margin:22px 2px 10px}
+.sec h2{font-size:24px;font-stretch:75%}
+.sec span{font:600 15px var(--B);color:var(--g)}
+.sec button{margin-left:auto;border:0;background:none;color:var(--g);font:600 14.5px var(--B);text-decoration:underline;text-underline-offset:3px;min-height:40px}
+.vide{padding:26px 18px;border:2px dashed rgba(28,28,28,.16);border-radius:12px;text-align:center;color:var(--g)}
+.vide b{display:block;font:700 20px var(--T);color:var(--n);margin-bottom:4px}
+.bon{background:var(--sf);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 rgba(28,28,28,.06);border:2px solid transparent;transition:border-color .4s}
+.bon.neuf{border-color:var(--j)}
+.bon-h{display:flex;align-items:center;gap:12px}
+.num{flex:none;min-width:52px;height:52px;padding:0 8px;border-radius:8px;background:var(--j);display:grid;place-items:center;font:700 28px/1 var(--T)}
+.bon-h h3{font-size:26px;line-height:1.05;font-stretch:75%;overflow-wrap:anywhere}
+.bon-h .h{margin-left:auto;text-align:right;font-size:14px;color:var(--g);white-space:nowrap}
+.bon-h .h b{display:block;font:600 16px var(--B);color:var(--n)}
+.bon-h .h .tard{color:var(--rouge)}
+.lg{border-top:1px dashed rgba(28,28,28,.25);margin-top:12px;padding-top:10px}
+.l{padding:6px 0}
+.l b{font:600 18px/1.25 var(--B)}
+.l .q{display:inline-block;min-width:28px;font:700 18px var(--T)}
+.l span{display:block;font-size:15px;color:var(--g);padding-left:28px}
+.l .sans{color:var(--rouge);font-weight:700}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed var(--n);margin-top:8px;padding-top:10px;font-size:15px}
+.tot b{font:700 24px var(--T)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;min-height:58px;border:0;border-radius:10px;background:var(--n);color:var(--lu);font:600 18px var(--B);box-shadow:inset 0 -4px 0 var(--j);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{width:22px;height:22px}
+.btn:active{transform:translateY(1px)}
+.btn2{min-height:58px;padding:0 16px;border:2px solid var(--n);border-radius:10px;background:transparent;font:600 16px var(--B)}
+.btn.clair{background:var(--sf);color:var(--n);border:2px solid var(--n);box-shadow:none}
+.mini{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--sf);border-radius:10px;margin-bottom:8px;font-size:15.5px}
+.mini .num{min-width:38px;height:38px;font-size:20px;background:var(--cr2)}
+.mini b{font:600 17px var(--B)}
+.mini .m{margin-left:auto;font-weight:600}
+.mini.annulee{opacity:.55}.mini.annulee b{text-decoration:line-through}
+.mini button{min-height:40px;border:0;background:none;color:var(--g);font:600 14px var(--B);text-decoration:underline}
+
+/* Carte : ruptures */
+.aide{color:var(--g);font-size:15px;margin:2px 2px 14px}
+.cat{font:700 21px var(--T);font-stretch:75%;margin:20px 2px 8px}
+.plat{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;margin-bottom:6px;border:0;border-radius:10px;background:var(--sf);text-align:left}
+.plat .t{flex:1;font:600 16.5px/1.25 var(--B)}
+.plat .t small{display:block;font:400 14px var(--B);color:var(--g)}
+.plat.ko .t{color:var(--g2);text-decoration:line-through}
+.sw{flex:none;width:58px;height:34px;border-radius:17px;background:var(--n);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:28px;width:26px;height:26px;border-radius:50%;background:var(--j);transition:left .2s}
+.ko .sw{background:var(--cr2)}.ko .sw::after{left:4px;background:var(--sf);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.etq{flex:none;font:600 13px var(--B);padding:4px 8px;border-radius:4px;background:var(--cr2);color:var(--g)}
+.ko .etq{background:var(--rouge);color:#fff}
+
+/* Réglages */
+.carte{background:var(--sf);border-radius:12px;padding:16px;margin-bottom:14px}
+.carte h2{font-size:22px;font-stretch:75%;margin-bottom:4px}
+.carte>p{margin:0 0 12px;color:var(--g);font-size:14.5px}
+.lab{display:block;font:600 15px var(--B);margin:14px 0 8px}
+.champ{width:100%;min-height:52px;border-radius:8px;border:1.5px solid rgba(28,28,28,.22);background:#fff;padding:12px 14px;font-size:17px}
+textarea.champ{min-height:84px;resize:vertical}
+.champ:focus{outline:2px solid var(--j);border-color:var(--n)}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.choix button{min-height:46px;padding:0 14px;border-radius:8px;border:1.5px solid rgba(28,28,28,.25);background:#fff;font:600 15.5px var(--B)}
+.choix button[aria-pressed=true]{background:var(--n);border-color:var(--n);color:var(--lu)}
+.seg{display:flex;background:var(--cr2);border-radius:10px;padding:4px}
+.seg button{flex:1;min-height:50px;border:0;border-radius:8px;background:none;font:600 16px var(--B);color:var(--g)}
+.seg button[aria-pressed=true]{background:var(--n);color:var(--lu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 11px;border-radius:19px;border:1.5px solid rgba(28,28,28,.2);background:#fff;font:500 14px var(--B)}
+.chips button[aria-pressed=true]{background:var(--jc);border-color:var(--n);font-weight:600}
+.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--cr2)}
+.lien{word-break:break-all;font-size:13px;color:var(--g);background:var(--cr);padding:10px;border-radius:8px;margin:10px 0}
+.ligne2{display:flex;gap:10px;margin-top:10px}.ligne2>*{flex:1}
+.hist{display:flex;justify-content:space-between;padding:10px 2px;border-top:1px solid rgba(28,28,28,.08);font-size:15.5px}
+.hist:first-of-type{border-top:0}
+.prov{font-size:13.5px;color:var(--rouge);margin:8px 0 0}
+
+/* Fenêtre du bas et message */
+.voile{position:fixed;inset:0;z-index:50;background:rgba(26,18,11,.5);display:none;align-items:flex-end}
+.voile.on{display:flex}
+.feuille{width:100%;background:var(--cr);border-radius:16px 16px 0 0;padding:22px 18px calc(var(--sb) + 18px);max-height:88dvh;overflow:auto}
+.feuille h2{font-size:28px;font-stretch:75%}
+.feuille p{color:var(--g);margin:8px 0 18px}
+.feuille .acts{flex-direction:column}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 92px);z-index:60;padding:14px 16px;border-radius:10px;background:var(--n);color:var(--lu);font:600 15.5px var(--B);text-align:center;transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s}
+.toast.on{transform:none;opacity:1}
+.sk{height:120px;border-radius:12px;background:linear-gradient(90deg,var(--cr2),#F0E8DB,var(--cr2));margin-bottom:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(min-width:700px){main{max-width:640px;margin:0 auto}}
+</style>
+</head>
+<body>
+
+<section id="login" class="cache">
+  <img src="../borne/logo.png" alt="Double B">
+  <h1>Le hub de la cuisine</h1>
+  <p>Tapez le code de l'équipe, une seule fois.</p>
+  <input id="code" type="password" inputmode="text" autocomplete="current-password" placeholder="Code de l'équipe" aria-label="Code de l'équipe">
+  <p class="err" id="err"></p>
+  <button class="btn" id="entrer">Entrer</button>
+</section>
+
+<div id="app" class="cache">
+  <header class="tete">
+    <img src="../borne/logo.png" alt="Double B">
+    <h1 id="titre">Commandes</h1>
+    <button class="etat" id="etat"><i></i><span>…</span></button>
+  </header>
+  <main>
+    <section class="vue on" id="v-cmd"><div class="sk"></div><div class="sk"></div></section>
+    <section class="vue" id="v-carte"></section>
+    <section class="vue" id="v-reg"></section>
+  </main>
+  <nav class="onglets" role="tablist">
+    <button data-v="cmd" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Commandes<span class="nb cache" id="nb"></span></button>
+    <button data-v="carte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Ruptures</button>
+    <button data-v="reg" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+  </nav>
+</div>
+
+<div class="voile" id="voile"><div class="feuille" id="feuille" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../borne/carte.js"></script>
+<script>
+{
+const API="https://kokjumjhpasxxxrpspng.supabase.co/rest/v1/rpc/",FN="https://kokjumjhpasxxxrpspng.supabase.co/functions/v1/borne",
+  PUB="sb_publishable_HIJXH1eJ_CP-A4G3AecDKg_NbBUD0m2",VAPID="BPZ56UYav4HDeqBDTsh1PD31OfV9qnB80yDXn1kQaMj0Nt06VCv8ZApQ6DcSjKpSGzg4Leen3YF8vpRRYQ_PrIY";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>(Math.round((+n||0)*100)/100).toFixed(2).replace(".",",")+" €";
+const sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={ok:sv('<path d="M5 12.5l4.5 4.5L19 7"/>'),son:sv('<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
+  cloche:sv('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'),sac:sv('<path d="M6 7h12l1 14H5z"/><path d="M9 7a3 3 0 0 1 6 0"/>')};
+const MOIS=new Date().toLocaleDateString("fr-FR",{month:"long"});
+let CODE=(()=>{try{return localStorage.getItem("hub2b-code")||""}catch(e){return""}})();
+let REG=null,CMDS=[],VUE="cmd",VUS=null,FINIES=false,HIST=null;
+
+async function rpc(fn,args){
+  const r=await fetch(API+fn,{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify({p_code:CODE,...(args||{})})});
+  const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){}
+  if(!r.ok){const e=new Error((d&&d.message)||t||"erreur");e.code=d&&d.code;throw e}return d}
+let tT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2400)}
+const heure=d=>{d=new Date(d);return`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`};
+const depuis=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/60000));return m<1?"à l'instant":m<60?`il y a ${m} min`:`il y a ${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`};
+const aujourdhui=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const minAttente=()=>{const m=String(REG&&REG.attente||"").match(/\d+/);return m?+m[0]:20};
+
+/* ---------- Son : « ding-dong » joué par le téléphone (il faut un premier toucher sur iPhone) ---------- */
+let AC=null;
+function sonPret(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){AC=null}rendreCmd()}
+function dingDong(){if(!AC)return;if(AC.state==="suspended")AC.resume();const t=AC.currentTime;
+  [[0,880],[.28,660],[.9,880],[1.18,660]].forEach(([d,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.6);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.65)})}
+document.addEventListener("touchend",sonPret,{once:true});document.addEventListener("click",sonPret,{once:true});
+
+/* ---------- Connexion ---------- */
+async function entrer(){
+  const c=$("#code").value.trim();if(!c)return;CODE=c;$("#err").textContent="";
+  try{await charger(true);try{localStorage.setItem("hub2b-code",c)}catch(e){}$("#login").classList.add("cache");$("#app").classList.remove("cache");demarrer()}
+  catch(e){$("#err").textContent=e.code==="28000"?"Ce code n'est pas le bon.":"Pas de connexion. Réessayez."}
+}
+$("#entrer").onclick=entrer;$("#code").addEventListener("keydown",e=>{if(e.key==="Enter")entrer()});
+
+/* ---------- Chargement : toutes les 5 s quand l'écran est allumé ---------- */
+async function charger(silence){
+  const r=await rpc("hub_etat");
+  const neufs=VUS?r.commandes.filter(c=>!VUS.has(c.id)&&c.statut==="nouvelle"):[];
+  VUS=new Set(r.commandes.map(c=>c.id));CMDS=r.commandes;if(!SALE||!REG)REG=fusion(r.reg);REG._vue=r.vue;
+  if(neufs.length&&!silence){dingDong();toast(neufs.length>1?`${neufs.length} nouvelles commandes`:`Nouvelle commande : ${neufs[0].prenom}`);NEUFS=new Set([...NEUFS,...neufs.map(c=>c.id)])}
+  rendreEtat();if(VUE==="cmd")rendreCmd();
+  const n=CMDS.filter(c=>c.statut==="nouvelle").length;$("#nb").textContent=n;$("#nb").classList.toggle("cache",!n);
+  try{if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}
+}
+let NEUFS=new Set(),boucle;
+function demarrer(){
+  clearInterval(boucle);boucle=setInterval(()=>{if(!document.hidden)charger().catch(()=>{})},5000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)charger().catch(()=>{})});
+  setInterval(()=>{if(VUE==="cmd"&&!document.hidden)rendreCmd()},30000);
+  if(location.hash==="#reglages")ouvrirVue("reg");
+}
+const fusion=r=>{r=r||{};const d={ouvert:false,msg:"",fin:"21 h",attente:"15 min",epuises:[],epuises_jour:null,
+  mois:{recette:"",px:0,photo:"",r:[],al:[]},salade:{txt:"",al:[]},focaccia:{txt:"",al:[]},dessert:{nom:"",al:[]}};
+  const o={...d,...r};["mois","salade","focaccia","dessert"].forEach(k=>o[k]={...d[k],...(r[k]||{})});
+  if(o.epuises_jour!==aujourdhui())o.epuises=[];return o};
+
+/* ---------- En-tête : la borne ouverte / fermée ---------- */
+function rendreEtat(){const v=REG._vue||REG,b=$("#etat");b.classList.toggle("ferme",!v.ouvert);
+  b.querySelector("span").textContent=v.ouvert?"Borne ouverte":REG.ouvert&&v.ferme_auto?"Fermée (heure passée)":"Borne fermée"}
+$("#etat").onclick=()=>{const v=REG._vue||REG;
+  if(v.ouvert)feuille(`<h2>Fermer la borne ?</h2><p>Les clients ne pourront plus commander sur l'iPad. Les commandes déjà reçues restent ici.</p>`,
+    [["Oui, fermer la borne","fermer"],["Non, la laisser ouverte",""]]).then(a=>{if(a==="fermer")regler({ouvert:false},"Borne fermée")});
+  else if(REG.ouvert&&v.ferme_auto)feuille(`<h2>L'heure de fin est passée</h2><p>La borne s'est fermée toute seule à ${esc(REG.fin)}. Pour la rouvrir ce soir, changez l'heure de fin dans Réglages.</p>`,[["Aller aux réglages","reg"],["Fermer",""]]).then(a=>{if(a)ouvrirVue("reg")});
+  else regler({ouvert:true},"Borne ouverte : les clients peuvent commander")};
+
+/* ---------- Enregistrer un réglage (tout de suite) ---------- */
+let enCours=Promise.resolve(),SALE=0;   /* SALE : un réglage pas encore enregistré, que le rechargement ne doit pas écraser */
+function regler(chg,msg){Object.assign(REG,chg);if("ouvert" in chg&&REG._vue){REG._vue={...REG._vue,ouvert:chg.ouvert,ferme_auto:false};rendreEtat()}SALE++;const envoi={...REG};delete envoi._vue;
+  enCours=enCours.then(()=>rpc("hub_reglages",{p_reg:envoi})).then(r=>{REG._vue=r.vue;rendreEtat();if(msg)toast(msg)}).catch(()=>toast("Pas enregistré : vérifiez la connexion")).finally(()=>{SALE=Math.max(0,SALE-1)});
+  rendreEtat();return enCours}
+let rT;function reglerTard(chg){Object.assign(REG,chg);if(!rT)SALE++;clearTimeout(rT);rT=setTimeout(()=>{rT=0;SALE--;regler({},"Enregistré")},900)}
+
+/* ---------- Onglet Commandes ---------- */
+function ligneHTML(l){return`<div class="l"><b><span class="q">${+l.q||1}×</span>${esc(l.nom)}</b>${(l.det||[]).map(x=>`<span>${esc(x)}</span>`).join("")}${(l.sans||[]).map(x=>`<span class="sans">✕ ${esc(x)}</span>`).join("")}</div>`}
+function bonHTML(c){
+  const tard=c.statut==="nouvelle"&&(Date.now()-new Date(c.cree_le))/60000>minAttente();
+  const acts=c.statut==="nouvelle"?`<button class="btn" data-st="prete" data-id="${c.id}">${I.ok}Prête</button><button class="btn2" data-plus="${c.id}" aria-label="Autres actions">⋯</button>`
+    :`<button class="btn clair" data-st="finie" data-id="${c.id}">${I.sac}Récupérée et payée</button><button class="btn2" data-plus="${c.id}" aria-label="Autres actions">⋯</button>`;
+  return`<article class="bon${NEUFS.has(c.id)?" neuf":""}"><div class="bon-h"><span class="num">${c.num}</span><h3>${esc(c.prenom)}</h3>
+    <div class="h"><b>${heure(c.cree_le)}</b><span class="${tard?"tard":""}">${c.statut==="prete"?(c.prete_le?"prête "+depuis(c.prete_le):"prête"):depuis(c.cree_le)}</span></div></div>
+    <div class="lg">${(c.lignes||[]).map(ligneHTML).join("")}</div>
+    <div class="tot"><span>À encaisser au comptoir</span><b>${eur(c.total)}</b></div><div class="acts">${acts}</div></article>`}
+function rendreCmd(){
+  if(!REG)return;const v=REG._vue||REG;
+  const nouv=CMDS.filter(c=>c.statut==="nouvelle").sort((a,b)=>a.num-b.num),pretes=CMDS.filter(c=>c.statut==="prete").sort((a,b)=>a.num-b.num),
+    fin=CMDS.filter(c=>c.statut==="finie"||c.statut==="annulee"),ok=CMDS.filter(c=>c.statut!=="annulee");
+  const tot=ok.reduce((s,c)=>s+ +c.total,0);
+  let h="";
+  if(!AC)h+=`<button class="bandeau" data-son>${I.son}<span><b>Touchez ici pour activer le son</b><br>Un « ding-dong » à chaque nouvelle commande.</span></button>`;
+  h+=`<div class="soir"><small>Ce soir à la borne</small><div class="gros"><b>${ok.length} commande${ok.length>1?"s":""}</b><span>${eur(tot)}</span></div>
+    <div class="reg"><button data-aller="reg">Jusqu'à <b>${esc(REG.fin||"—")}</b></button><button data-aller="reg">Attente <b>${esc(REG.attente||"—")}</b></button>${REG.epuises.length?`<button data-aller="carte"><b>${REG.epuises.length}</b> épuisé${REG.epuises.length>1?"s":""}</button>`:""}</div></div>`;
+  if(!v.ouvert&&!CMDS.length)h+=`<button class="bandeau noir" id="ouvrir2">${I.cloche}<span><b>La borne est fermée.</b><br>Touchez ici pour l'ouvrir aux clients.</span></button>`;
+  h+=`<div class="sec"><h2>À préparer</h2><span>${nouv.length||""}</span></div>`;
+  h+=nouv.length?nouv.map(bonHTML).join(""):`<div class="vide"><b>Rien à préparer</b>Les commandes de la borne arrivent ici toutes seules.</div>`;
+  if(pretes.length)h+=`<div class="sec"><h2>Prêtes, à récupérer</h2><span>${pretes.length}</span></div>`+pretes.map(bonHTML).join("");
+  if(fin.length)h+=`<div class="sec"><h2>Terminées</h2><span>${fin.length}</span><button data-finies>${FINIES?"Cacher":"Voir"}</button></div>`+
+    (FINIES?fin.sort((a,b)=>b.num-a.num).map(c=>`<div class="mini ${c.statut}"><span class="num">${c.num}</span><b>${esc(c.prenom)}</b>${c.statut==="annulee"?"<span>annulée</span>":""}<span class="m">${eur(c.total)}</span><button data-st="${c.statut==="annulee"?"nouvelle":"prete"}" data-id="${c.id}">Remettre</button></div>`).join(""):"");
+  $("#v-cmd").innerHTML=h;
+}
+async function statut(id,st){const c=CMDS.find(x=>x.id===id);if(!c)return;const avant=c.statut;c.statut=st;if(st==="prete")c.prete_le=new Date().toISOString();NEUFS.delete(id);rendreCmd();
+  try{await rpc("hub_statut",{p_id:id,p_statut:st});charger(true).catch(()=>{})}catch(e){c.statut=avant;rendreCmd();toast("Pas enregistré : vérifiez la connexion")}}
+$("#v-cmd").addEventListener("click",e=>{
+  const s=e.target.closest("[data-st]");if(s)return statut(s.dataset.id,s.dataset.st);
+  const p=e.target.closest("[data-plus]");if(p){const c=CMDS.find(x=>x.id===p.dataset.plus);if(!c)return;
+    const l=c.statut==="prete"?[["Pas encore prête (remettre à préparer)","nouvelle"]]:[];
+    return feuille(`<h2>N° ${c.num} · ${esc(c.prenom)}</h2><p>${eur(c.total)}</p>`,[...l,["Annuler la commande","annulee"],["Fermer",""]]).then(a=>{
+      if(a==="annulee")return feuille(`<h2>Annuler la commande de ${esc(c.prenom)} ?</h2><p>Par exemple si le client est parti sans payer.</p>`,[["Oui, annuler","annulee"],["Non",""]]).then(b=>{if(b)statut(c.id,"annulee")});
+      if(a)statut(c.id,a)})}
+  if(e.target.closest("[data-son]")){sonPret();dingDong();return}
+  if(e.target.closest("[data-finies]")){FINIES=!FINIES;return rendreCmd()}
+  const a=e.target.closest("[data-aller]");if(a)return ouvrirVue(a.dataset.aller);
+  if(e.target.closest("#ouvrir2"))return regler({ouvert:true},"Borne ouverte : les clients peuvent commander");
+});
+
+/* ---------- Onglet Ruptures ---------- */
+function rendreCarte(){
+  const ko=new Set(REG.epuises);
+  let h=`<p class="aide">Touchez un plat épuisé : il passe en gris sur la borne et plus personne ne peut le commander. Tout revient en stock demain matin.</p>`;
+  if(ko.size)h+=`<button class="btn clair" data-tout style="width:100%;margin-bottom:6px">Tout remettre en stock (${ko.size})</button>`;
+  CATS.forEach(([cat,lib])=>{const l=ITEMS.filter(i=>i.cat===cat);if(!l.length)return;
+    h+=`<h3 class="cat">${lib}</h3>`+l.map(i=>{const nom=i.id==="mois"?"Burger du mois":i.jour?(REG.dessert.nom?`Dessert du jour (${REG.dessert.nom})`:"Dessert du jour"):i.n;
+      const pas=i.jour&&!REG.dessert.nom;
+      return`<button class="plat${ko.has(i.id)?" ko":""}" data-p="${i.id}"${pas?" disabled":""}><span class="t">${esc(nom)}${pas?"<small>Pas de dessert ce soir (Réglages)</small>":""}</span>${ko.has(i.id)?'<span class="etq">Épuisé</span>':""}<span class="sw" aria-hidden="true"></span></button>`}).join("")});
+  $("#v-carte").innerHTML=h;
+}
+$("#v-carte").addEventListener("click",e=>{
+  if(e.target.closest("[data-tout]")){regler({epuises:[],epuises_jour:aujourdhui()},"Tout est de nouveau disponible");return rendreCarte()}
+  const b=e.target.closest("[data-p]");if(!b||b.disabled)return;const id=b.dataset.p,l=new Set(REG.epuises);
+  const nom=b.querySelector(".t").firstChild.textContent;
+  l.has(id)?l.delete(id):l.add(id);regler({epuises:[...l],epuises_jour:aujourdhui()},l.has(id)?`${nom} : épuisé ce soir`:`${nom} : de nouveau disponible`);rendreCarte();
+});
+
+/* ---------- Onglet Réglages ---------- */
+const FINS=["20 h","20 h 30","21 h","21 h 30","22 h"],ATT=["10 min","15 min","20 min","30 min","45 min",""];
+const chips=k=>`<div class="chips" data-al="${k}">${ALLERG.map(a=>`<button aria-pressed="${REG[k].al.includes(a)}" data-a="${a}">${a}</button>`).join("")}</div>`;
+function rendreReg(){
+  const standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+  const pushOk="PushManager" in window&&"serviceWorker" in navigator;
+  $("#v-reg").innerHTML=`
+  <div class="carte"><h2>La borne ce soir</h2>
+    <div class="seg" data-ouv><button aria-pressed="${!!REG.ouvert}" data-o="1">Ouverte</button><button aria-pressed="${!REG.ouvert}" data-o="0">Fermée</button></div>
+    <span class="lab">Commandes jusqu'à (elle se ferme toute seule)</span>
+    <div class="choix" data-fin>${FINS.map(f=>`<button aria-pressed="${REG.fin===f}" data-f="${f}">${f.replace(/ /g," ")}</button>`).join("")}<button aria-pressed="${!FINS.includes(REG.fin)}" data-f="?">${FINS.includes(REG.fin)?"Autre…":esc(REG.fin||"Sans heure")}</button></div>
+    <span class="lab">Temps d'attente annoncé aux clients</span>
+    <div class="choix" data-att>${ATT.map(a=>`<button aria-pressed="${(REG.attente||"")===a}" data-t="${a}">${a?a.replace(/ /g," "):"Ne rien dire"}</button>`).join("")}</div>
+    <label class="lab" for="r-msg">Phrase quand elle est fermée</label>
+    <input class="champ" id="r-msg" data-k="msg" value="${esc(REG.msg)}" placeholder="Ex. : on reprend les commandes à 19 h"></div>
+
+  <div class="carte"><h2>Dessert du jour</h2><p>Vide = pas de dessert ce soir sur la borne. 5,50 €.</p>
+    <input class="champ" data-k="dessert.nom" value="${esc(REG.dessert.nom)}" placeholder="Ex. : tiramisu maison">
+    <span class="lab">Ses allergènes</span>${chips("dessert")}</div>
+
+  <div class="carte"><h2>Burger du mois</h2>
+    ${REG.mois.photo?`<img class="photo" src="${esc(REG.mois.photo)}" alt="">`:""}
+    <label class="btn clair" style="margin-top:10px">${REG.mois.photo?"Changer la photo":"Ajouter la photo"}<input type="file" accept="image/*" id="r-photo" hidden></label>
+    <label class="lab">La recette (écrite sur la borne)</label><textarea class="champ" data-k="mois.recette">${esc(REG.mois.recette)}</textarea>
+    <label class="lab">Prix, burger seul (le menu ajoute 2,70 €)</label><input class="champ" data-k="mois.px" inputmode="decimal" value="${String(REG.mois.px||"").replace(".",",")}" placeholder="19,90">
+    <label class="lab">Ce que le client peut retirer (séparé par des virgules)</label><input class="champ" data-k="mois.r" value="${esc((REG.mois.r||[]).join(", "))}" placeholder="Ex. : sauce sriracha, oignon rouge">
+    <span class="lab">Ses allergènes</span>${chips("mois")}</div>
+
+  <div class="carte"><h2>Salade du moment</h2><textarea class="champ" data-k="salade.txt" placeholder="La recette">${esc(REG.salade.txt)}</textarea><span class="lab">Ses allergènes</span>${chips("salade")}</div>
+  <div class="carte"><h2>Focaccia</h2><textarea class="champ" data-k="focaccia.txt" placeholder="La garniture">${esc(REG.focaccia.txt)}</textarea><span class="lab">Ses allergènes</span>${chips("focaccia")}
+    <p class="prov">Allergènes de la carte : liste provisoire, à vérifier ensemble avant la mise en service.</p></div>
+
+  <div class="carte"><h2>Notifications</h2>
+    ${!standalone&&/iPhone|iPad/.test(navigator.userAgent)?`<p>Pour recevoir les commandes même téléphone verrouillé : touchez <b>Partager</b> en bas de Safari, puis <b>« Sur l'écran d'accueil »</b>. Ouvrez ensuite le hub depuis sa nouvelle icône et revenez ici.</p>`
+      :pushOk?`<p id="p-etat">Une notification à chaque nouvelle commande, même téléphone verrouillé.</p><button class="btn" id="p-on">${I.cloche}Recevoir les commandes en notification</button>`
+      :`<p>Ce téléphone ne permet pas les notifications. Gardez le hub ouvert : le son prévient à chaque commande.</p>`}</div>
+
+  <div class="carte"><h2>La borne sur l'iPad</h2><p>À faire une seule fois : ouvrez ce lien sur l'iPad de la borne (envoyez-le par AirDrop ou par message). Ensuite, l'iPad envoie les vraies commandes ici.</p>
+    <div class="ligne2"><button class="btn clair" id="b-lien">Partager le lien de la borne</button></div><p class="lien cache" id="lien"></p></div>
+
+  <div class="carte"><h2>Les soirs passés</h2><div id="hist"><p>Chargement…</p></div></div>
+  <button class="btn2" id="sortir" style="width:100%">Se déconnecter de ce téléphone</button>`;
+  rpc("hub_historique",{p_jours:30}).then(l=>{$("#hist").innerHTML=l.length?l.map(x=>`<div class="hist"><span>${new Date(x.jour+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</span><b>${x.n} · ${eur(x.total)}</b></div>`).join(""):"<p>Pas encore de commande à la borne.</p>"}).catch(()=>{});
+  majPush();
+}
+function valeur(k,v){const [a,b]=k.split(".");if(!b)return reglerTard({[a]:v});
+  let x=v;if(k==="mois.px"){x=parseFloat(String(v).replace(",","."));if(!(x>0))return}
+  if(k==="mois.r")x=String(v).split(",").map(s=>s.trim()).filter(Boolean).map(s=>s.charAt(0).toUpperCase()+s.slice(1));
+  REG[a]={...REG[a],[b]:x};reglerTard({})}
+$("#v-reg").addEventListener("input",e=>{const k=e.target.dataset.k;if(k)valeur(k,e.target.value)});
+$("#v-reg").addEventListener("click",async e=>{
+  const o=e.target.closest("[data-o]");if(o){regler({ouvert:o.dataset.o==="1"},o.dataset.o==="1"?"Borne ouverte":"Borne fermée");return rendreReg()}
+  const f=e.target.closest("[data-f]");if(f){let v=f.dataset.f;if(v==="?"){v=prompt("Heure de fin des commandes (ex. : 21 h 15). Vide = pas d'heure.",REG.fin||"");if(v===null)return;v=v.trim()}
+    regler({fin:v},v?`Commandes jusqu'à ${v}`:"Plus d'heure de fin");return rendreReg()}
+  const t=e.target.closest("[data-t]");if(t){regler({attente:t.dataset.t},t.dataset.t?`Attente annoncée : ${t.dataset.t}`:"Plus de temps d'attente affiché");return rendreReg()}
+  const a=e.target.closest("[data-a]");if(a){const k=a.parentNode.dataset.al,l=new Set(REG[k].al);l.has(a.dataset.a)?l.delete(a.dataset.a):l.add(a.dataset.a);
+    REG[k]={...REG[k],al:ALLERG.filter(x=>l.has(x))};a.setAttribute("aria-pressed",l.has(a.dataset.a));reglerTard({});return}
+  if(e.target.closest("#b-lien")){try{const c=await rpc("hub_cle_borne");const u=new URL("../borne/#cle="+c,location.href).href;
+      if(navigator.share)await navigator.share({title:"Borne Double B",text:"Ouvrir sur l'iPad de la borne :",url:u}).catch(()=>{});
+      else{$("#lien").textContent=u;$("#lien").classList.remove("cache");try{await navigator.clipboard.writeText(u);toast("Lien copié")}catch(_){}}}catch(_){toast("Pas de connexion")}return}
+  if(e.target.closest("#p-on"))return activerPush();
+  if(e.target.closest("#p-off"))return couperPush();
+  if(e.target.closest("#sortir")){try{localStorage.removeItem("hub2b-code")}catch(_){}location.reload()}
+});
+$("#v-reg").addEventListener("change",async e=>{if(e.target.id!=="r-photo"||!e.target.files[0])return;
+  toast("Envoi de la photo…");
+  try{const data=await reduire(e.target.files[0]);const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"photo",code:CODE,data})}).then(x=>x.json());
+    if(!r.ok)throw 0;REG.mois={...REG.mois,photo:r.url};await regler({},"Photo enregistrée : elle est sur la borne");rendreReg()}catch(_){toast("La photo n'est pas partie. Réessayez.")}});
+function reduire(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};im.onerror=ko;im.src=u})}
+
+/* ---------- Notifications (même téléphone verrouillé : hub ajouté à l'écran d'accueil) ---------- */
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function majPush(){const b=$("#p-on");if(!b)return;try{const r=await navigator.serviceWorker.getRegistration();const s=r&&await r.pushManager.getSubscription();
+  if(s&&Notification.permission==="granted"){$("#p-etat").textContent="✓ Ce téléphone reçoit une notification à chaque nouvelle commande.";b.outerHTML='<button class="btn2" id="p-off" style="width:100%">Ne plus recevoir les notifications</button>'}}catch(e){}}
+async function activerPush(){try{if(await Notification.requestPermission()!=="granted")return toast("Notifications refusées : réglez-les dans Réglages › Notifications");
+  const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+  await rpc("hub_push",{p_abo:s.toJSON(),p_on:true});toast("C'est bon : les commandes arriveront en notification");rendreReg()}catch(e){toast("Impossible d'activer les notifications")}}
+async function couperPush(){try{const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(s){await rpc("hub_push",{p_abo:s.toJSON(),p_on:false});await s.unsubscribe()}toast("Notifications coupées");rendreReg()}catch(e){}}
+
+/* ---------- Onglets et fenêtre du bas ---------- */
+const TITRES={cmd:"Commandes",carte:"Ruptures",reg:"Réglages"};
+function ouvrirVue(v){VUE=v;document.querySelectorAll(".onglets button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
+  document.querySelectorAll(".vue").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));$("#titre").textContent=TITRES[v];
+  if(v==="cmd")rendreCmd();if(v==="carte")rendreCarte();if(v==="reg")rendreReg();scrollTo(0,0)}
+document.querySelector(".onglets").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)ouvrirVue(b.dataset.v)});
+function feuille(html,boutons){return new Promise(ok=>{const v=$("#voile");
+  $("#feuille").innerHTML=html+`<div class="acts">${boutons.map(([t,a],i)=>`<button class="${i===0?"btn":"btn2"}" data-r="${a}">${t}</button>`).join("")}</div>`;
+  v.classList.add("on");v.onclick=e=>{const b=e.target.closest("[data-r]");if(b||e.target===v){v.classList.remove("on");ok(b?b.dataset.r:"")}}})}
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(CODE){$("#app").classList.remove("cache");charger(true).then(demarrer).catch(e=>{if(e.code==="28000"){$("#app").classList.add("cache");$("#login").classList.remove("cache")}else{toast("Pas de connexion");demarrer()}})}
+else $("#login").classList.remove("cache");
+}
+</script>
+</body>
+</html>

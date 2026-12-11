@@ -5,7 +5,7 @@
 // Polices et bibliothèques externes : rangées à part (STATIC), gardées d'une version à l'autre, sinon chaque mise à jour
 // obligeait les pages à les re-télécharger avant de s'afficher (pages bloquées si le réseau est faible).
 // Jamais plus de 5 s d'attente : sinon on affiche ce qu'on a. L'API Supabase passe toujours par le réseau.
-const CACHE = "commande-2b-v107";
+const CACHE = "commande-2b-v108";
 const STATIC = "2b-statique-v1";
 const SHELL = ["./", "index.html", "accueil.html", "hygiene.html", "menus.html", "chiffres.html", "evenements.html", "fidelite.html", "prospection.html", "manifest.webmanifest", "logo-hd.png", "icone-appli.svg", "profil.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const STATIC_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com"];
@@ -26,6 +26,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   const same = url.origin === location.origin;
   if (!same && !STATIC_HOSTS.includes(url.hostname)) return;
+  if (same && /\/(borne|hub)\//.test(url.pathname)) return;   // borne et hub : applis à part, jamais servies depuis la copie de l'appli de l'équipe
 
   if (same) {
     e.respondWith((async () => {
