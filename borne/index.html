@@ -103,6 +103,7 @@ body.hl #horsligne{transform:translate(-50%,0)}
 #accueil .maq,#ferme .maq{color:rgba(255,246,230,.5)}
 .hubl{color:rgba(255,246,230,.55)!important;font-size:14px!important;font-weight:500!important;min-height:44px}
 #ferme .acc{padding-top:calc(var(--lw)*.34)}
+#ferme .logoF{display:block;width:min(220px,46vw);margin:0 auto 28px;opacity:.42;filter:brightness(0) invert(.94) sepia(.35)}
 
 /* ---- La carte : des lignes comme sur la carte papier ---- */
 #app{height:100dvh;display:flex;flex-direction:column}
@@ -337,7 +338,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .clavier{margin-top:18px;display:grid;gap:8px}
 .rang{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
 .rang.der{grid-template-columns:3fr 2fr}
-.k{height:62px;border-radius:var(--r);border:1px solid var(--trait);background:var(--sf);font:600 23px var(--T);display:grid;place-items:center}
+.k{height:62px;border-radius:var(--r);border:1px solid var(--trait);background:var(--sf);font:600 24px var(--B);display:grid;place-items:center}
 .k:active{background:var(--jc);border-color:var(--n)}
 .k svg{width:24px;height:24px}
 .k.eff{display:flex;gap:8px;justify-content:center;font:600 17px var(--B)}
@@ -479,6 +480,7 @@ body:not([data-e=carte]) .toast{bottom:30px}
   <div class="acc">
     <div class="lampe eteinte" id="lampeF"></div>
     <div class="accb">
+      <img class="logoF" src="logo.png" alt="Double B">
       <h1>La borne est fermée pour le moment.</h1>
       <p class="lead" id="fermeMsg"></p>
       <button class="lien hubl" data-hub>Maquette : simuler le hub de la cuisine</button>
@@ -567,7 +569,8 @@ const API="https://kokjumjhpasxxxrpspng.supabase.co/rest/v1/rpc/",PUB="sb_publis
 (()=>{const m=location.hash.match(/cle=([\w-]+)/);if(m){try{localStorage.setItem("borne2b-cle",m[1])}catch(e){}history.replaceState(null,"",location.pathname)}})();
 const CLE=(()=>{try{return localStorage.getItem("borne2b-cle")||""}catch(e){return""}})();
 const MAQUETTE=!CLE;
-async function rpc(fn,args){const r=await fetch(API+fn,{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+async function rpc(fn,args,ms){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||12000);
+  const r=await fetch(API+fn,{method:"POST",signal:ac.signal,headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify(args||{})}).finally(()=>clearTimeout(to));
   const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((d&&d.message)||t||"erreur");return d}
 /* ---------- Réglages du soir : ils viendront du hub de la cuisine ----------
    ouvert = la borne prend des commandes ; msg = phrase de l'écran « fermée » ; epuises = plats épuisés ce soir ;
@@ -908,14 +911,17 @@ async function envoyer(){
   const garde=PANIER,t0=Date.now(),dur=matchMedia("(prefers-reduced-motion:reduce)").matches?1200:2800;
   fermer();PANIER=[];$("#envoiT").textContent=`C'est parti, ${p}\u00a0!`;ecran("envoi");relance($("#envoi"),"joue");
   try{
-    if(MAQUETTE){DERNIERE.num=numero();DERNIERE.enCours=1}else{const r=await rpc("borne_commander",{p_cle:CLE,p_prenom:p,p_lignes:lignes,p_total:tot});DERNIERE.num=r.num;DERNIERE.enCours=r.en_cours||1}
+    REF=REF||(self.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
+    if(MAQUETTE){DERNIERE.num=numero();DERNIERE.enCours=1}else{const r=await rpc("borne_commander",{p_cle:CLE,p_prenom:p,p_lignes:lignes,p_total:tot,p_ref:REF},20000);DERNIERE.num=r.num;DERNIERE.enCours=r.en_cours||1}
+    REF="";
     setTimeout(montrerFin,Math.max(0,dur-(Date.now()-t0)));
   }catch(e){
     PANIER=garde;ecran("carte");ouvrirPrenom(1);
-    toast(/fermée/.test(e.message)?"La borne vient de fermer\u00a0: commandez au comptoir, merci\u00a0!":"La commande n'est pas partie. Réessayez, ou commandez au comptoir.","x");
+    toast(/fermée/.test(e.message)?"La borne vient de fermer\u00a0: commandez au comptoir, merci\u00a0!":e.name==="AbortError"?"La connexion est lente : touchez à nouveau « Envoyer en cuisine ».":"La commande n'est pas partie. Réessayez, ou commandez au comptoir.","x");
     if(/fermée/.test(e.message))charger();
   }
 }
+let REF="";   /* référence de l'envoi en cours, gardée tant qu'il n'a pas réussi */
 function numero(){const j=new Date().toDateString();let c={};try{c=JSON.parse(localStorage.getItem("borne2b-num"))||{}}catch(e){}
   c={j,n:c.j===j?c.n+1:1};try{localStorage.setItem("borne2b-num",JSON.stringify(c))}catch(e){}return c.n}
 /* Internet coupé : bandeau en haut, la commande reste gardée */
@@ -934,7 +940,7 @@ const bon=o=>`<img class="bonlogo" src="logo.png" alt="Double B"><div class="bon
 const relance=(el,c)=>{c=c||"anim";el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 function ecran(e){ECRAN=e;document.body.dataset.e=e;["accueil","fin","ferme","envoi"].forEach(x=>$("#"+x).classList.toggle("on",x===e));if(e==="accueil")relance($("#accueil"));rendrePanier()}
 function accueil(){
-  clearInterval(finT);fermer();PANIER=[];CAT="burgers";SUGG=false;const h=new Date().getHours();$("#salut").textContent=h>=17||h<5?"Bonsoir !":"Bonjour !";
+  clearInterval(finT);fermer();PANIER=[];REF="";CAT="burgers";SUGG=false;const h=new Date().getHours();$("#salut").textContent=h>=17||h<5?"Bonsoir !":"Bonjour !";
   $("#fermeMsg").textContent=REG.msg||"Merci de votre visite, et à très vite !";$("#horaire").textContent=REG.fin?`Commandes jusqu'à ${REG.fin} ce soir`:"";rendre();ecran(REG.ouvert?"accueil":"ferme");$("#main").scrollTop=0;
 }
 function commencer(id){
@@ -987,9 +993,12 @@ const fusion=r=>{const o=Object.assign(copie(REG0),r||{});["mois","salade","foca
   o.epuises=Array.isArray(o.epuises)?o.epuises:[];if(!Array.isArray(o.jomo))o.jomo=[...JOMO0];majJomo(o.jomo);return o};
 let PRET=MAQUETTE;
 async function charger(){if(MAQUETTE)return;try{const r=await rpc("borne_etat");REG=fusion(r.reg);const prem=!PRET;PRET=true;if(prem)accueil();else appliquer()}catch(e){}}
-if(!MAQUETTE){setInterval(charger,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)charger()});addEventListener("online",charger)}
+if(!MAQUETTE){const vite=setInterval(()=>{if(PRET)clearInterval(vite);else charger()},5000);setInterval(charger,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)charger()});addEventListener("online",charger)}
 
 /* ---------- Inactivité : si quelqu'un part sans finir, on revient à l'accueil ---------- */
+/* La borne reste allumée des jours entiers : la nuit (3 h - 5 h), sur l'accueil ou l'écran fermé, elle se recharge pour prendre la dernière version */
+const DEBUT=Date.now();
+setInterval(()=>{const h=new Date().getHours();if(h>=3&&h<5&&Date.now()-DEBUT>6*3600e3&&navigator.onLine&&(ECRAN==="accueil"||ECRAN==="ferme")&&!PANIER.length)location.reload()},10*60e3);
 let dernier=Date.now(),idleT;
 ["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>dernier=Date.now(),{capture:true,passive:true}));
 setInterval(()=>{

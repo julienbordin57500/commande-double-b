@@ -226,6 +226,9 @@ button{transition:transform .15s var(--doux),background-color .2s,color .2s,bord
 @keyframes monte{from{opacity:0;transform:translateY(6px)}}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 92px);z-index:60;padding:14px 16px;border-radius:10px;background:var(--n);color:var(--lu);font:600 15.5px var(--B);text-align:center;transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s}
 .toast.on{transform:none;opacity:1}
+.horsligne{position:fixed;left:0;right:0;top:0;z-index:70;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;background:#C0392B;color:#fff;font:600 15px/1.3 var(--B);transform:translateY(-100%);transition:transform .3s}
+.horsligne.on{transform:none}
+.horsligne svg{width:22px;height:22px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sk{height:120px;border-radius:12px;background:linear-gradient(90deg,var(--cr2),#F0E8DB,var(--cr2));margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -263,6 +266,7 @@ button{transition:transform .15s var(--doux),background-color .2s,color .2s,bord
 
 <div class="voile" id="voile"><div class="feuille" id="feuille" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="horsligne" id="horsligne" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16.1a5 5 0 0 1 7 0M12 20h.01"/><path d="M3 3l18 18"/></svg><span id="hlT">Pas de connexion : les nouvelles commandes n'arrivent pas.</span></div>
 
 <script src="../borne/carte.js"></script>
 <script>
@@ -280,7 +284,8 @@ let CODE=(()=>{try{return localStorage.getItem("hub2b-code")||""}catch(e){return
 let REG=null,CMDS=[],VUE="cmd",VUS=null,FINIES=false,HIST=null;
 
 async function rpc(fn,args){
-  const r=await fetch(API+fn,{method:"POST",headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify({p_code:CODE,...(args||{})})});
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
+  const r=await fetch(API+fn,{method:"POST",signal:ac.signal,headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify({p_code:CODE,...(args||{})})}).finally(()=>clearTimeout(to));
   const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){}
   if(!r.ok){const e=new Error((d&&d.message)||t||"erreur");e.code=d&&d.code;throw e}return d}
 let tT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2400)}
@@ -321,10 +326,14 @@ async function charger(silence){
   const neufs=VUS?r.commandes.filter(c=>!VUS.has(c.id)&&c.statut==="nouvelle"):[];
   VUS=new Set(r.commandes.map(c=>c.id));CMDS=r.commandes;ATTENTE.forEach((st,id)=>{const x=CMDS.find(c=>c.id===id);if(x)x.statut=st});neufs.forEach(c=>ENTRE.add(c.id));if(!SALE||!REG)REG=fusion(r.reg);REG._vue=r.vue;
   if(neufs.length&&!silence){dingDong();toast(neufs.length>1?`${neufs.length} nouvelles commandes`:`Nouvelle commande : ${neufs[0].prenom}`);NEUFS=new Set([...NEUFS,...neufs.map(c=>c.id)])}
-  rendreEtat();if(VUE==="cmd"&&!ANIM)glisser(rendreCmd);
+  OKLE=Date.now();majReseau();rendreEtat();if(VUE==="cmd"&&!ANIM)glisser(rendreCmd);
   const n=CMDS.filter(c=>c.statut==="nouvelle").length;$("#nb").textContent=n;$("#nb").classList.toggle("cache",!n);
   try{if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}
 }
+/* Connexion perdue : bandeau rouge en haut (sinon on croit qu'il n'y a pas de commande) */
+let OKLE=Date.now();
+function majReseau(){const off=Date.now()-OKLE>20000;$("#horsligne").classList.toggle("on",off);if(off)$("#hlT").textContent=`Pas de connexion depuis ${Math.round((Date.now()-OKLE)/60000)||"moins d'une"} min : les nouvelles commandes n'arrivent pas.`}
+setInterval(()=>{if(!document.hidden)majReseau()},5000);
 let NEUFS=new Set(),ENTRE=new Set(),ATTENTE=new Map(),ANIM=0,boucle,DERNB=-1;
 const REDUIT=matchMedia("(prefers-reduced-motion: reduce)").matches,dort=ms=>new Promise(r=>setTimeout(r,ms));
 function demarrer(){
@@ -333,7 +342,7 @@ function demarrer(){
   setInterval(()=>{if(VUE==="cmd"&&!document.hidden)rendreCmd()},30000);
   if(location.hash==="#reglages")ouvrirVue("reg");
 }
-const fusion=r=>{r=r||{};const d={ouvert:false,msg:"",fin:"21 h",attente:"auto",jomo:[...JOMO0],epuises:[],epuises_jour:null,
+const fusion=r=>{r=r||{};const d={ouvert:false,ouvert_jour:null,msg:"",fin:"21 h",attente:"auto",jomo:[...JOMO0],epuises:[],epuises_jour:null,
   mois:{recette:"",px:0,photo:"",r:[],al:[]},salade:{txt:"",al:[]},focaccia:{txt:"",al:[]},dessert:{nom:"",al:[]}};
   const o={...d,...r};["mois","salade","focaccia","dessert"].forEach(k=>o[k]={...d[k],...(r[k]||{})});
   if(!Array.isArray(o.jomo))o.jomo=[...JOMO0];if(o.epuises_jour!==aujourdhui())o.epuises=[];return o};
@@ -349,8 +358,8 @@ $("#etat").onclick=()=>{const v=REG._vue||REG;
 
 /* ---------- Enregistrer un réglage (tout de suite) ---------- */
 let enCours=Promise.resolve(),SALE=0;   /* SALE : un réglage pas encore enregistré, que le rechargement ne doit pas écraser */
-function regler(chg,msg){Object.assign(REG,chg);if("ouvert" in chg&&REG._vue){REG._vue={...REG._vue,ouvert:chg.ouvert,ferme_auto:false};rendreEtat()}SALE++;const envoi={...REG};delete envoi._vue;
-  enCours=enCours.then(()=>rpc("hub_reglages",{p_reg:envoi})).then(r=>{REG._vue=r.vue;rendreEtat();if(msg)toast(msg)}).catch(()=>toast("Pas enregistré : vérifiez la connexion")).finally(()=>{SALE=Math.max(0,SALE-1)});
+function regler(chg,msg){if(chg.ouvert===true)chg.ouvert_jour=aujourdhui();Object.assign(REG,chg);if("ouvert" in chg&&REG._vue){REG._vue={...REG._vue,ouvert:chg.ouvert,ferme_auto:false};rendreEtat()}SALE++;const envoi={...REG};delete envoi._vue;
+  enCours=enCours.then(()=>rpc("hub_reglages",{p_reg:envoi})).then(r=>{REG._vue=r.vue;rendreEtat();if(chg.ouvert===true&&r.vue&&!r.vue.ouvert){toast("L'heure de fin est passée : changez-la dans Réglages pour rouvrir");if(VUE==="reg")rendreReg()}else if(msg)toast(msg)}).catch(()=>toast("Pas enregistré : vérifiez la connexion")).finally(()=>{SALE=Math.max(0,SALE-1)});
   rendreEtat();return enCours}
 let rT;function reglerTard(chg){Object.assign(REG,chg);if(!rT)SALE++;clearTimeout(rT);rT=setTimeout(()=>{rT=0;SALE--;regler({},"Enregistré")},900)}
 
@@ -487,7 +496,7 @@ function rendreReg(){
   const pushOk="PushManager" in window&&"serviceWorker" in navigator;
   $("#v-reg").innerHTML=`
   <div class="carte"><h2>La borne ce soir</h2>
-    <div class="seg" data-ouv><button aria-pressed="${!!REG.ouvert}" data-o="1">Ouverte</button><button aria-pressed="${!REG.ouvert}" data-o="0">Fermée</button></div>
+    <div class="seg" data-ouv><button aria-pressed="${!!(REG._vue||REG).ouvert}" data-o="1">Ouverte</button><button aria-pressed="${!(REG._vue||REG).ouvert}" data-o="0">Fermée</button></div>
     <span class="lab">Commandes jusqu'à (elle se ferme toute seule)</span>
     <div class="choix" data-fin>${FINS.map(f=>`<button aria-pressed="${REG.fin===f}" data-f="${f}">${f.replace(/ /g," ")}</button>`).join("")}<button aria-pressed="${!FINS.includes(REG.fin)}" data-f="?">${FINS.includes(REG.fin)?"Autre…":esc(REG.fin||"Sans heure")}</button></div>
     <span class="lab">Temps d'attente annoncé aux clients</span>
