@@ -222,6 +222,14 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .bar .m{font:700 22px var(--T);color:var(--j);white-space:nowrap}
 .bar .fl{width:24px;height:24px}
 .bar.bump .nb{animation:bump .4s ease}
+/* Pour trouver où valider (2026-12-11, un client a cherché) : bouton jaune qui respire doucement, jamais de reflet */
+.bar .m{margin-left:10px}
+.bar .go{display:flex;align-items:center;gap:10px;background:var(--j);color:var(--n);font:700 21px var(--T);height:58px;padding:0 22px 0 26px;border-radius:var(--r);box-shadow:inset 0 -4px 0 rgba(0,0,0,.22);animation:goRespire 2.8s ease-in-out infinite}
+.bar .go svg{width:24px;height:24px;animation:goFleche 2.8s ease-in-out infinite}
+.gros.valid:not([aria-disabled=true]){background:var(--j);color:var(--n);font-weight:700;font-size:21px;white-space:nowrap;padding:0 16px 3px;min-height:76px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22);animation:goRespire 2.8s ease-in-out infinite}
+.gros.valid svg{width:26px;height:26px;flex:none}
+.gros.valid:not([aria-disabled=true]) svg{animation:goFleche 2.8s ease-in-out infinite}
+.gros.valid[aria-disabled=true] svg{display:none}
 @keyframes bump{40%{transform:scale(1.18)}}
 /* Le petit rond jaune qui file vers le bon quand on ajoute un plat */
 .vol{position:fixed;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--j);z-index:60;pointer-events:none}
@@ -433,6 +441,8 @@ body:not([data-e=carte]) .toast{bottom:30px}
   .voile{align-items:flex-end;padding:0}.feuille{border-radius:10px 10px 0 0;max-height:94dvh}
   .x{margin:10px 12px -4px}.f-corps{padding:2px 18px 10px}.f-pied{padding:14px 18px max(16px,env(safe-area-inset-bottom))}
   .bar .t{font-size:18px}
+  .bar .go{height:50px;font-size:18px;padding:0 14px 0 18px;gap:8px}
+  .bar .m{margin-left:6px}
   .f-tete{gap:14px}.f-tete .vig{width:76px;height:76px}.f-tete .vig svg{width:64px;height:64px}
   .k{height:48px;font-size:18px}.rang{gap:5px}.clavier{gap:6px}
   .ta{grid-template-columns:1fr;gap:2px}
@@ -490,7 +500,7 @@ body:not([data-e=carte]) .toast{bottom:30px}
       <div class="bonp perfore-h"><img class="bonlogo" src="logo.png" alt="Double B"><div class="bonh"><h2>Votre bon</h2><span>À emporter</span></div><div id="cartL"></div><div id="cartP"></div></div></aside>
   </div>
 </div>
-<button class="bar" id="bar"><span class="nb" id="barN">0</span><span class="t">Voir mon bon</span><span class="m" id="barM"></span><svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+<button class="bar" id="bar"><span class="nb" id="barN">0</span><span class="t">Mon bon <span class="m" id="barM"></span></span><span class="go">Valider<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
 
 <section class="ecran" id="envoi" aria-label="Envoi en cuisine" aria-live="polite">
   <svg class="poele" viewBox="0 0 320 175" aria-hidden="true">
@@ -758,7 +768,7 @@ function lignesHTML(){
       ${simple(it)?"":`<button class="lien" data-mod="${i}">Modifier</button>`}</div></div>`}).join("");
 }
 const piedPanier=()=>`<div class="total"><span>Total</span>${eur(total(),1)}</div><p class="regle">À régler au comptoir, en récupérant votre commande.</p>
-  <button class="gros" data-valider ${PANIER.length?"":'aria-disabled="true"'}>Valider ma commande</button>`;
+  <button class="gros valid" data-valider ${PANIER.length?"":'aria-disabled="true"'}><span>Valider ma commande</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
 let nbAvant=0;
 function rendrePanier(){
   $("#cartL").innerHTML=lignesHTML();$("#cartP").innerHTML=piedPanier();
