@@ -321,6 +321,33 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(26px,en
 .recap b{font:700 24px var(--T);color:var(--n)}
 
 /* ---- Fin : le bon est parti en cuisine ---- */
+/* Envoi en cuisine : le steak saute dans la poêle */
+#envoi{background:radial-gradient(ellipse 70% 60% at 50% 38%,#4A2F1A 0%,var(--bf) 62%,var(--bn) 100%);color:var(--lu);align-items:center;justify-content:center;text-align:center;padding:24px}
+#envoi .poele{width:min(380px,78vw);height:auto;overflow:visible}
+#envoi h1{font-size:clamp(40px,6vw,64px);line-height:.95;font-stretch:75%;color:var(--sf);margin-top:18px}
+#envoi .lead{margin:12px 0 0;font-size:clamp(17px,2.2vw,21px);color:#E9DCC6}
+#envoi .pts{display:flex;gap:10px;justify-content:center;margin-top:22px}
+#envoi .pts i{width:11px;height:11px;border-radius:50%;background:var(--j);opacity:.25}
+#envoi.joue .pts i{animation:pt 1s infinite}
+#envoi.joue .pts i:nth-child(2){animation-delay:.2s}
+#envoi.joue .pts i:nth-child(3){animation-delay:.4s}
+@keyframes pt{0%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-5px)}}
+#envoi .stk,#envoi .fum,#envoi .gout,#envoi .fl,#envoi .pan{transform-box:fill-box;transform-origin:50% 50%}
+#envoi.joue .stk{animation:saute 1.3s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes saute{0%,12%{transform:none}45%{transform:translateY(-62px) scaleY(-.15) rotate(-6deg)}70%{transform:translateY(0) scaleY(-1)}78%{transform:translateY(2px) scaleY(-.92)}86%,100%{transform:scaleY(-1)}}
+#envoi.joue .pan{animation:pan 1.3s ease-in-out infinite}
+@keyframes pan{0%,8%{transform:none}14%{transform:translateY(-4px) rotate(-2deg)}22%,68%{transform:none}74%{transform:translateY(3px)}82%,100%{transform:none}}
+#envoi.joue .fum{animation:fume 1.8s ease-out infinite;opacity:0}
+#envoi.joue .fum:nth-of-type(2){animation-delay:.6s}
+#envoi.joue .fum:nth-of-type(3){animation-delay:1.2s}
+@keyframes fume{0%{opacity:0;transform:translateY(10px) scaleX(.8)}30%{opacity:.7}100%{opacity:0;transform:translateY(-46px) scaleX(1.2)}}
+#envoi.joue .gout{animation:gout .65s ease-out infinite;opacity:0}
+#envoi.joue .gout.b{animation-delay:.22s}
+#envoi.joue .gout.c{animation-delay:.44s}
+@keyframes gout{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-26px)}}
+#envoi.joue .fl{animation:flamme .35s ease-in-out infinite alternate;transform-origin:50% 100%}
+#envoi.joue .fl:nth-of-type(even){animation-delay:.17s}
+@keyframes flamme{from{transform:scaleY(.8)}to{transform:scaleY(1.15)}}
 #fin{background:var(--cr)}
 #fin .acc{padding:max(28px,env(safe-area-inset-top)) var(--px) max(26px,env(safe-area-inset-bottom))}
 .fin-g{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px 64px;width:100%;margin:auto 0}
@@ -444,6 +471,32 @@ body:not([data-e=carte]) .toast{bottom:30px}
   </div>
 </div>
 <button class="bar" id="bar"><span class="nb" id="barN">0</span><span class="t">Voir mon bon</span><span class="m" id="barM"></span><svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+
+<section class="ecran" id="envoi" aria-label="Envoi en cuisine" aria-live="polite">
+  <svg class="poele" viewBox="0 0 320 175" aria-hidden="true">
+    <path class="fum" d="M118 40c-8-10 8-16 0-28" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"/>
+    <path class="fum" d="M150 34c-8-10 8-16 0-28" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"/>
+    <path class="fum" d="M182 40c-8-10 8-16 0-28" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"/>
+    <g><path class="fl" d="M92 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#FF8A3D"/><path class="fl" d="M106 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#F7B32F"/><path class="fl" d="M120 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#FF8A3D"/><path class="fl" d="M134 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#F7B32F"/><path class="fl" d="M148 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#FF8A3D"/><path class="fl" d="M162 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#F7B32F"/><path class="fl" d="M176 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#FF8A3D"/><path class="fl" d="M190 166c-5-7-4-13 0-20c4 7 5 13 0 20z" fill="#F7B32F"/></g>
+    <g class="pan">
+      <rect x="236" y="98" width="80" height="13" rx="6.5" fill="#1C1C1C" stroke="#F7B32F" stroke-width="2.5"/>
+      <path d="M38 100c4 22 22 38 50 40h124c28-2 46-18 50-40z" fill="#1C1C1C" stroke="#F7B32F" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="150" cy="100" rx="112" ry="22" fill="#2A2522" stroke="#F7B32F" stroke-width="2.5"/>
+      <ellipse cx="150" cy="102" rx="98" ry="15" fill="#151210"/>
+    </g>
+    <circle class="gout" style="--dx:-14px" cx="96" cy="98" r="3" fill="#FFE9B8"/>
+    <circle class="gout b" style="--dx:12px" cx="206" cy="98" r="2.6" fill="#FFE9B8"/>
+    <circle class="gout c" style="--dx:-6px" cx="178" cy="104" r="2.2" fill="#FFE9B8"/>
+    <g class="stk">
+      <ellipse cx="150" cy="95" rx="54" ry="12" fill="#7A4A2C"/>
+      <ellipse cx="150" cy="93" rx="50" ry="9" fill="#9A6038"/>
+      <path d="M122 91l14 6M144 89l16 7M170 89l12 5" stroke="#5A3218" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <h1 id="envoiT">C'est parti !</h1>
+  <p class="lead">On envoie votre bon en cuisine</p>
+  <div class="pts"><i></i><i></i><i></i></div>
+</section>
 
 <section class="ecran" id="fin" aria-label="Commande envoyée">
   <div class="filet"></div>
@@ -574,7 +627,7 @@ const GL={
 const GC={},G=id=>GC[id]||(GC[id]=`<svg viewBox="0 0 64 64" aria-hidden="true">${(GL[id]||GL.frites)()}</svg>`);
 const vig=(it,n)=>`<span class="vig">${G(it.id)}${n?`<span class="q">${n}</span>`:""}</span>`;
 /* Une note à la main par rubrique (Caveat, droite) */
-const NOTES={burgers:"le pain brioché vient de chez Becker !",plats:"préparés à la minute !",cote:"nos frites sont coupées ici !",boissons:"bien fraîches !"};
+const NOTES={burgers:"montés à la minute !",plats:"préparés à la minute !",cote:"nos frites sont coupées ici !",boissons:"bien fraîches !"};
 const FLN='<svg viewBox="0 0 44 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 6C30 3 17 7 8 18"/><path d="M7 10v8h8"/></svg>';
 
 /* La lampe officielle de la charte (lampe-double-b.svg : fil, abat-jour noir liseré jaune, faisceau doré qui s'efface vers le bas),
@@ -613,7 +666,7 @@ const nbSauces=o=>{let c=0,m=0;SAUCES.forEach(([n,ma])=>{const q=(o||{})[n]||0;m
 const prixSauces=o=>{const{c,m}=nbSauces(o);return Math.max(0,c-1)*.15+m*.9};
 const texteSauces=o=>{const l=SAUCES.filter(([n])=>(o||{})[n]).map(([n])=>(o[n]>1?o[n]+" × ":"")+bas(n));const t=nbSauces(o);return!l.length?"":(t.c+t.m===1?"Sauce ":"Sauces : ")+l.join(", ")};
 const MENU={id:"formule",t:"Seul ou en menu ?",req:1,tot:1,m:"Choisissez : seul ou en menu",ch:[{l:"Le burger seul",c:"Seul"},{l:"En menu, avec frites maison",c:"En menu (frites maison)",d:2.7,k:"menu"}]};
-const PAIN={id:"pain",t:"Le pain",def:0,ch:[{l:"Bun brioché de la Pâtisserie Becker",c:"Bun brioché"},{l:"Demi-baguette"}]};
+const PAIN={id:"pain",t:"Le pain",def:0,ch:[{l:"Bun brioché",c:"Bun brioché"},{l:"Demi-baguette"}]};
 const SAUCE_MENU={...SAUCE,si:["formule","menu"]};
 const B=(id,n,d,px,r,x)=>({id,cat:"burgers",n,d,px,g:[MENU,PAIN,SAUCE_MENU],r,...x});
 const S=(id,n,d,px,x)=>({id,cat:"boissons",n,d,px,...x});
@@ -856,7 +909,8 @@ function envoyer(){
   b.dataset.go=1;b.textContent="Envoi en cours…";const d=new Date();
   DERNIERE={prenom:p,lignes:PANIER.map(l=>({...l})),total:total(),heure:`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`,dessert:REG.dessert.nom};
   /* Version réelle : ici, la commande sera enregistrée et une notification partira vers le hub de la cuisine. */
-  setTimeout(()=>{fermer();PANIER=[];montrerFin()},MAQUETTE?700:0);
+  fermer();PANIER=[];$("#envoiT").textContent=`C'est parti, ${p} !`;ecran("envoi");relance($("#envoi"),"joue");
+  setTimeout(montrerFin,matchMedia("(prefers-reduced-motion:reduce)").matches?1200:2800); /* version réelle : au moins ce temps, et jusqu'à la réponse du serveur */
 }
 let finT;
 function montrerFin(){
@@ -868,7 +922,7 @@ const bon=o=>`<img class="bonlogo" src="logo.png" alt="Double B"><div class="bon
   ${o.lignes.map((l,i)=>{const it=PAR[l.id],d=det(it,l.sel,l.sans);return`<div class="bl" style="--i:${i}"><b>${l.q} × ${esc(it.jour?"Dessert du jour ("+o.dessert+")":nomDe(it,1))}</b>${d.opts.map(x=>`<span>${esc(x)}</span>`).join("")}${d.sans.map(x=>`<span class="bs">✕ ${esc(x)}</span>`).join("")}</div>`}).join("")}
   <div class="bon-tot" style="--i:${o.lignes.length}"><span>À régler au comptoir</span><b>${eur(o.total,1)}</b></div><span class="tampon" style="--nb:${o.lignes.length}">${I.ok}Parti en cuisine</span>`;
 const relance=(el,c)=>{c=c||"anim";el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
-function ecran(e){ECRAN=e;document.body.dataset.e=e;["accueil","fin","ferme"].forEach(x=>$("#"+x).classList.toggle("on",x===e));if(e==="accueil")relance($("#accueil"));rendrePanier()}
+function ecran(e){ECRAN=e;document.body.dataset.e=e;["accueil","fin","ferme","envoi"].forEach(x=>$("#"+x).classList.toggle("on",x===e));if(e==="accueil")relance($("#accueil"));rendrePanier()}
 /* « Ce soir » sur l'accueil */
 function alaune(){
   const l=[["mois",`Burger du mois de ${MOIS}`,""],["popcorn","Pop-corn de poulet coréen","nouveau"],
