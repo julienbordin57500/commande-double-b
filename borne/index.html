@@ -906,7 +906,7 @@ async function envoyer(){
   if(!navigator.onLine){reseau();return toast("Pas de connexion\u00a0: réessayez dans un instant","x")}
   b.dataset.go=1;b.textContent="Envoi en cours…";const d=new Date(),tot=Math.round(total()*100)/100;
   const lignes=PANIER.map(l=>{const it=PAR[l.id],x=det(it,l.sel,l.sans);
-    return{q:l.q,nom:it.jour?"Dessert du jour ("+REG.dessert.nom+")":nomDe(it,1),det:x.opts,sans:x.sans,px:Math.round(prixU(it,l.sel)*l.q*100)/100,cat:it.cat,...(menuDe(it)?{f:l.sel.formule===1?"menu":"seul"}:{})}});
+    return{id:l.id,q:l.q,nom:it.jour?"Dessert du jour ("+REG.dessert.nom+")":nomDe(it,1),det:x.opts,sans:x.sans,px:Math.round(prixU(it,l.sel)*l.q*100)/100,cat:it.cat,...(menuDe(it)?{f:l.sel.formule===1?"menu":"seul"}:{})}});
   DERNIERE={num:0,prenom:p,lignes:PANIER.map(l=>({...l})),total:tot,heure:`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`,dessert:REG.dessert.nom};
   const garde=PANIER,t0=Date.now(),dur=matchMedia("(prefers-reduced-motion:reduce)").matches?1200:2800;
   fermer();PANIER=[];$("#envoiT").textContent=`C'est parti, ${p}\u00a0!`;ecran("envoi");relance($("#envoi"),"joue");

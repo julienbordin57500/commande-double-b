@@ -229,6 +229,50 @@ button{transition:transform .15s var(--doux),background-color .2s,color .2s,bord
 .horsligne{position:fixed;left:0;right:0;top:0;z-index:70;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;background:#C0392B;color:#fff;font:600 15px/1.3 var(--B);transform:translateY(-100%);transition:transform .3s}
 .horsligne.on{transform:none}
 .horsligne svg{width:22px;height:22px;flex:none}
+/* Rien n'est figé (2026-12-12) : modifier, ajouter à la main, supprimer, « Annuler » après chaque geste */
+.zone .zplus{margin-left:auto;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:var(--n);color:var(--j);font:600 15.5px var(--B)}
+.zone .zplus+.zn{margin-left:0}
+.fm.of{background:var(--vert);color:#fff;margin-left:6px}
+.mini .pl{min-width:40px;text-decoration:none;font-size:18px;color:var(--n)}
+.defaire{position:fixed;left:12px;right:12px;bottom:calc(var(--sb) + 84px);z-index:62;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:12px;background:var(--n);color:var(--lu);font:600 15.5px/1.25 var(--B);box-shadow:0 6px 20px rgba(0,0,0,.25);transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s}
+.defaire.on{transform:none;opacity:1;pointer-events:auto}
+.defaire button{flex:none;margin-left:auto;min-height:46px;padding:0 18px;border:0;border-radius:8px;background:var(--j);color:var(--n);font:700 16px var(--B)}
+.toast.haut{bottom:calc(var(--sb) + 150px)}
+body.edon .toast{bottom:calc(var(--sb) + 156px)}
+.ed{position:fixed;inset:0;z-index:55;background:var(--cr);display:flex;flex-direction:column;transform:translateY(100%);visibility:hidden;transition:transform .32s var(--doux),visibility 0s .32s}
+.ed.on{transform:none;visibility:visible;transition:transform .32s var(--doux)}
+.ed-h{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 10px) 12px 10px 16px;border-bottom:1px solid rgba(28,28,28,.1)}
+.ed-h h2{flex:1;font-size:26px;font-stretch:75%}
+.ed-h button{min-height:44px;padding:0 14px;border:2px solid var(--n);border-radius:10px;background:none;font:600 15.5px var(--B)}
+.ed-b{flex:1;overflow:auto;padding:12px 16px 24px;-webkit-overflow-scrolling:touch}
+.ed-f{padding:12px 16px calc(var(--sb) + 12px);background:var(--sf);border-top:2px dashed var(--n)}
+.ed-f .tot{border:0;margin:0 0 10px;padding:0}
+.ed-f .btn{width:100%}
+.el{background:var(--sf);border-radius:12px;padding:12px;margin-bottom:10px;border:2px solid transparent}
+.el.off{border-color:var(--vert)}
+.el-h{display:flex;align-items:center;gap:10px}
+.el-h b{flex:1;font:600 17px/1.2 var(--B);overflow-wrap:anywhere}
+.pas{display:flex;align-items:center;border:2px solid var(--n);border-radius:10px;flex:none}
+.pas button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;font:700 22px var(--B)}
+.pas button svg{width:20px;height:20px}
+.pas span{min-width:24px;text-align:center;font:700 19px var(--T)}
+.el-px{flex:none;min-height:44px;padding:0 10px;border:1.5px dashed rgba(28,28,28,.35);border-radius:8px;background:#fff;font:600 16px var(--B);white-space:nowrap}
+.el.off .el-px{color:var(--vert);border-color:var(--vert)}
+.el .seg{margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tg{display:inline-flex;align-items:center;min-height:38px;padding:0 2px 0 12px;border-radius:19px;background:var(--cr2);font:500 14.5px var(--B)}
+.tg.sans{background:#FBE3E0;color:var(--rouge);font-weight:600}
+.tg button{width:36px;height:36px;border:0;background:none;color:inherit;font-size:14px}
+.el-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.el-a button{min-height:42px;padding:0 12px;border-radius:8px;border:1.5px solid rgba(28,28,28,.25);background:#fff;font:600 14.5px var(--B)}
+.el-a button[aria-pressed=true]{background:var(--vert);color:#fff;border-color:var(--vert)}
+.ajout{width:100%;min-height:58px;margin-top:4px;border:2px dashed var(--n);border-radius:12px;background:transparent;font:600 17px var(--B)}
+.ed-ret{min-height:44px;padding:0 4px;border:0;background:none;font:600 16px var(--B);text-decoration:underline;text-underline-offset:3px}
+.pk-i{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 14px;margin-bottom:6px;border:0;border-radius:10px;background:var(--sf);text-align:left;font:600 16px/1.25 var(--B)}
+.pk-i span{flex:1}.pk-i small{display:block;font:500 13.5px var(--B);color:var(--rouge)}
+.pk-i b{flex:none;font-weight:600;color:var(--g)}
+.pk-i.ko span{color:var(--g)}
+.voile{z-index:58}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sk{height:120px;border-radius:12px;background:linear-gradient(90deg,var(--cr2),#F0E8DB,var(--cr2));margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -266,6 +310,8 @@ button{transition:transform .15s var(--doux),background-color .2s,color .2s,bord
 
 <div class="voile" id="voile"><div class="feuille" id="feuille" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="defaire" id="defaire" role="status" aria-live="polite"><span id="dfT"></span><button id="dfB">Annuler</button></div>
+<div class="ed" id="ed" role="dialog" aria-modal="true"><div class="ed-h"><h2 id="edT"></h2><button id="edX">Fermer</button></div><div class="ed-b" id="edB"></div><div class="ed-f" id="edF"></div></div>
 <div class="horsligne" id="horsligne" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16.1a5 5 0 0 1 7 0M12 20h.01"/><path d="M3 3l18 18"/></svg><span id="hlT">Pas de connexion : les nouvelles commandes n'arrivent pas.</span></div>
 
 <script src="../borne/carte.js"></script>
@@ -288,7 +334,7 @@ async function rpc(fn,args){
   const r=await fetch(API+fn,{method:"POST",signal:ac.signal,headers:{apikey:PUB,"Content-Type":"application/json"},body:JSON.stringify({p_code:CODE,...(args||{})})}).finally(()=>clearTimeout(to));
   const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(e){}
   if(!r.ok){const e=new Error((d&&d.message)||t||"erreur");e.code=d&&d.code;throw e}return d}
-let tT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2400)}
+let tT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.toggle("haut",$("#defaire").classList.contains("on"));t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2400)}
 const heure=d=>{d=new Date(d);return`${d.getHours()} h ${String(d.getMinutes()).padStart(2,"0")}`};
 const depuis=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/60000));return m<1?"à l'instant":m<60?`il y a ${m} min`:`il y a ${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`};
 const aujourdhui=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
@@ -324,17 +370,18 @@ $("#entrer").onclick=entrer;$("#code").addEventListener("keydown",e=>{if(e.key==
 async function charger(silence){
   const r=await rpc("hub_etat");
   const neufs=VUS?r.commandes.filter(c=>!VUS.has(c.id)&&c.statut==="nouvelle"):[];
-  VUS=new Set(r.commandes.map(c=>c.id));CMDS=r.commandes;ATTENTE.forEach((st,id)=>{const x=CMDS.find(c=>c.id===id);if(x)x.statut=st});neufs.forEach(c=>ENTRE.add(c.id));if(!SALE||!REG)REG=fusion(r.reg);REG._vue=r.vue;
+  VUS=new Set(r.commandes.map(c=>c.id));CMDS=r.commandes.filter(c=>!SUPPR.has(c.id));ATTENTE.forEach((st,id)=>{const x=CMDS.find(c=>c.id===id);if(x)x.statut=st});neufs.forEach(c=>ENTRE.add(c.id));if(!SALE||!REG)REG=fusion(r.reg);REG._vue=r.vue;
   if(neufs.length&&!silence){dingDong();toast(neufs.length>1?`${neufs.length} nouvelles commandes`:`Nouvelle commande : ${neufs[0].prenom}`);NEUFS=new Set([...NEUFS,...neufs.map(c=>c.id)])}
   OKLE=Date.now();majReseau();rendreEtat();if(VUE==="cmd"&&!ANIM)glisser(rendreCmd);
-  const n=CMDS.filter(c=>c.statut==="nouvelle").length;$("#nb").textContent=n;$("#nb").classList.toggle("cache",!n);
-  try{if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}
+  majNb();
 }
+function majNb(){const n=CMDS.filter(c=>c.statut==="nouvelle").length;$("#nb").textContent=n;$("#nb").classList.toggle("cache",!n);
+  try{if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
 /* Connexion perdue : bandeau rouge en haut (sinon on croit qu'il n'y a pas de commande) */
 let OKLE=Date.now();
 function majReseau(){const off=Date.now()-OKLE>20000;$("#horsligne").classList.toggle("on",off);if(off)$("#hlT").textContent=`Pas de connexion depuis ${Math.round((Date.now()-OKLE)/60000)||"moins d'une"} min : les nouvelles commandes n'arrivent pas.`}
 setInterval(()=>{if(!document.hidden)majReseau()},5000);
-let NEUFS=new Set(),ENTRE=new Set(),ATTENTE=new Map(),ANIM=0,boucle,DERNB=-1;
+let SUPPR=new Set(),NEUFS=new Set(),ENTRE=new Set(),ATTENTE=new Map(),ANIM=0,boucle,DERNB=-1;
 const REDUIT=matchMedia("(prefers-reduced-motion: reduce)").matches,dort=ms=>new Promise(r=>setTimeout(r,ms));
 function demarrer(){
   clearInterval(boucle);boucle=setInterval(()=>{if(!document.hidden)charger().catch(()=>{})},5000);
@@ -368,14 +415,14 @@ let rT;function reglerTard(chg){Object.assign(REG,chg);if(!rT)SALE++;clearTimeou
 const formule=l=>l.f||((l.det||[]).includes("Seul")?"seul":(l.det||[]).some(x=>/^En menu/.test(x))?"menu":"");
 const ORD=Object.fromEntries(CATS.map(([c],i)=>[c,i])),trier=ls=>[...(ls||[])].sort((a,b)=>(ORD[a.cat]??9)-(ORD[b.cat]??9));
 function ligneHTML(l){const f=formule(l),q=+l.q||1,det=(l.det||[]).filter(x=>x!=="Seul"&&!/^En menu/.test(x));
-  return`<div class="l${l.cat==="boissons"?" bo":""}"><div class="lt"><span class="q${q>1?" plus":""}">${q}</span><b>${esc(l.nom)}</b>${f?`<span class="fm ${f}">${f==="menu"?"Menu":"Seul"}</span>`:""}</div>${f==="menu"?`<span>+ frites maison</span>`:""}${det.map(x=>`<span>${esc(x)}</span>`).join("")}${(l.sans||[]).map(x=>`<span class="sans">✕ ${esc(x)}</span>`).join("")}</div>`}
+  return`<div class="l${l.cat==="boissons"?" bo":""}"><div class="lt"><span class="q${q>1?" plus":""}">${q}</span><b>${esc(l.nom)}</b>${f?`<span class="fm ${f}">${f==="menu"?"Menu":"Seul"}</span>`:""}${l.off?`<span class="fm of">Offert</span>`:""}</div>${f==="menu"?`<span>+ frites maison</span>`:""}${det.map(x=>`<span>${esc(x)}</span>`).join("")}${(l.sans||[]).map(x=>`<span class="sans">✕ ${esc(x)}</span>`).join("")}</div>`}
 /* Tout ce qu'il y a à sortir, toutes commandes à préparer confondues */
 function aSortir(cmds){const m=new Map();let frites=0;
   cmds.forEach(c=>trier(c.lignes).forEach(l=>{const q=+l.q||1,f=formule(l),k=l.nom;const o=m.get(k)||{nom:k,cat:l.cat,q:0,menu:0,seul:0};o.q+=q;if(f)o[f]+=q;if(f==="menu")frites+=q;m.set(k,o)}));
   const l=[...m.values()].sort((a,b)=>(ORD[a.cat]??9)-(ORD[b.cat]??9)||b.q-a.q);
   return{l,frites}}
 /* Bon « prête » : court et vert, juste de quoi remettre le sac et encaisser */
-function bonPret(c){const res=trier(c.lignes).map(l=>{const f=formule(l);return`<span><b>${+l.q||1}</b> ${esc(l.nom)}${f==="menu"?" (menu)":""}</span>`}).join("");
+function bonPret(c){const res=trier(c.lignes).map(l=>{const f=formule(l);return`<span><b>${+l.q||1}</b> ${esc(l.nom)}${f==="menu"?" (menu)":""}${l.off?" (offert)":""}</span>`}).join("");
   return`<article class="bon pr${ENTRE.has(c.id)?" entre":""}" data-c="${c.id}"><div class="bon-h"><span class="num">${c.num}</span><h3>${esc(c.prenom)}</h3>
     <div class="h"><b>${I.ok}Prête</b><span>${c.prete_le?depuis(c.prete_le):""}</span></div></div>
     <div class="res">${res}</div>
@@ -399,12 +446,12 @@ function rendreCmd(){
   h+=`<div class="soir" data-k="soir"><small>Ce soir à la borne</small><div class="gros"><b>${ok.length} commande${ok.length>1?"s":""}</b><span>${eur(tot)}</span></div>
     <div class="reg"><button data-aller="reg">Jusqu'à <b>${esc(REG.fin||"—")}</b></button><button data-aller="reg">Attente <b>${REG.attente==="auto"?esc(attenteAuto(nouv.length+1).replace("environ ","")):esc(REG.attente||"—")}</b></button>${REG.epuises.length?`<button data-aller="carte"><b>${REG.epuises.length}</b> épuisé${REG.epuises.length>1?"s":""}</button>`:""}${ok.length?`<button data-bilan="${aujourdhui()}">Bilan du soir</button>`:""}</div></div>`;
   if(!v.ouvert&&!CMDS.length)h+=`<button class="bandeau noir" id="ouvrir2">${I.cloche}<span><b>La borne est fermée.</b><br>Touchez ici pour l'ouvrir aux clients.</span></button>`;
-  h+=`<div class="zone prep" data-k="zprep"><h2>À préparer</h2><span class="zn">${nouv.length}</span></div>`;
+  h+=`<div class="zone prep" data-k="zprep"><h2>À préparer</h2><button class="zplus" data-ajout>＋ Commande</button><span class="zn">${nouv.length}</span></div>`;
   if(nouv.length>1){const a=aSortir(nouv);h+=`<div class="sortir" data-k="sortir"><h3>À sortir en tout</h3>${a.l.map(x=>`<div class="ag${x.cat==="boissons"?" bo":""}"><span class="q${x.q>1?" plus":""}">${x.q}</span><b>${esc(x.nom)}</b>${x.menu||x.seul?`<small>${[x.menu?`${x.menu} menu${x.menu>1?"s":""}`:"",x.seul?`${x.seul} seul${x.seul>1?"s":""}`:""].filter(Boolean).join(" · ")}</small>`:""}</div>`).join("")}${a.frites?`<div class="ag fr"><span class="q${a.frites>1?" plus":""}">${a.frites}</span><b>Frites des menus</b></div>`:""}</div>`}
   h+=nouv.length?nouv.map(bonHTML).join(""):`<div class="vide" data-k="vide"><b>Rien à préparer</b>Les commandes de la borne arrivent ici toutes seules.</div>`;
   if(pretes.length)h+=`<div class="zone pret" data-k="zpret">${I.ok}<h2>Prêtes · à encaisser</h2><span class="zn">${pretes.length}</span></div><p class="zaide" data-k="zaide">Le client paie au comptoir, puis touchez « Récupérée ».</p>`+pretes.map(bonHTML).join("");
   if(fin.length)h+=`<div class="sec" data-k="zfin"><h2>Terminées</h2><span>${fin.length}</span><button data-finies>${FINIES?"Cacher":"Voir"}</button></div>`+
-    (FINIES?fin.sort((a,b)=>b.num-a.num).map(c=>`<div class="mini ${c.statut}" data-k="m${c.id}"><span class="num">${c.num}</span><b>${esc(c.prenom)}</b>${c.statut==="annulee"?"<span>annulée</span>":""}<span class="m">${eur(c.total)}</span><button data-st="${c.statut==="annulee"?"nouvelle":"prete"}" data-id="${c.id}">Remettre</button></div>`).join(""):"");
+    (FINIES?fin.sort((a,b)=>b.num-a.num).map(c=>`<div class="mini ${c.statut}" data-k="m${c.id}"><span class="num">${c.num}</span><b>${esc(c.prenom)}</b>${c.statut==="annulee"?"<span>annulée</span>":""}<span class="m">${eur(c.total)}</span><button data-st="${c.statut==="annulee"?"nouvelle":"prete"}" data-id="${c.id}">Remettre</button><button class="pl" data-plus="${c.id}" aria-label="Autres actions">⋯</button></div>`).join(""):"");
   $("#v-cmd").innerHTML=h;ENTRE.clear();
   const g=$("#v-cmd .soir .gros b");if(DERNB>=0&&ok.length!==DERNB&&g)g.classList.add("bouge");DERNB=ok.length;
 }
@@ -426,27 +473,142 @@ function glisser(maj,saufs){
   document.querySelectorAll("#v-cmd [data-c],#v-cmd [data-k]").forEach(e=>{const k=e.dataset.c||e.dataset.k,t=av.get(k);
     if(t!=null){const dy=t-e.getBoundingClientRect().top;if(Math.abs(dy)>1)e.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"})}
     else if(!e.classList.contains("entre"))e.animate([{opacity:0,transform:"translateY(10px) scale(.98)"},{opacity:1,transform:"none"}],{duration:360,delay:140,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"})})}
-async function statut(id,st){const c=CMDS.find(x=>x.id===id);if(!c||ATTENTE.has(id))return;const avant=c.statut;ATTENTE.set(id,st);
+const DIT={prete:"prête",finie:"récupérée",annulee:"annulée",nouvelle:"remise à préparer"};
+async function statut(id,st,retour){const c=CMDS.find(x=>x.id===id);if(!c)return;if(ATTENTE.has(id)){if(retour)setTimeout(()=>statut(id,st,retour),400);return}
+  const avant=c.statut;if(avant===st)return;ATTENTE.set(id,st);
   const envoi=rpc("hub_statut",{p_id:id,p_statut:st});envoi.catch(()=>{});
   const el=document.querySelector(`.bon[data-c="${id}"]`);
   if(el&&!REDUIT){ANIM++;el.querySelectorAll("button").forEach(b=>b.disabled=true);
     try{if(st==="prete")await valider(el);await sortir(el,st==="finie"||st==="annulee")}catch(e){}ANIM--}
-  c.statut=st;if(st==="prete")c.prete_le=new Date().toISOString();NEUFS.delete(id);
-  glisser(rendreCmd,new Set([id]));
-  try{await envoi;ATTENTE.delete(id);charger(true).catch(()=>{})}catch(e){ATTENTE.delete(id);c.statut=avant;rendreCmd();toast("Pas enregistré : vérifiez la connexion")}}
+  c.statut=st;if(st==="prete"&&!c.prete_le||st==="nouvelle")c.prete_le=st==="prete"?new Date().toISOString():null;NEUFS.delete(id);
+  glisser(rendreCmd,new Set([id]));majNb();
+  if(!retour)defaire(`N° ${c.num} · ${c.prenom} : ${DIT[st]}`,()=>statut(id,avant,1));
+  try{await envoi;ATTENTE.delete(id);charger(true).catch(()=>{})}catch(e){ATTENTE.delete(id);c.statut=avant;fermerDefaire();rendreCmd();majNb();toast("Pas enregistré : vérifiez la connexion")}}
 $("#v-cmd").addEventListener("click",e=>{
   const s=e.target.closest("[data-st]");if(s)return statut(s.dataset.id,s.dataset.st);
-  const p=e.target.closest("[data-plus]");if(p){const c=CMDS.find(x=>x.id===p.dataset.plus);if(!c)return;
-    const l=c.statut==="prete"?[["Pas encore prête (remettre à préparer)","nouvelle"]]:[];
-    return feuille(`<h2>N° ${c.num} · ${esc(c.prenom)}</h2><p>${eur(c.total)}</p>`,[...l,["Annuler la commande","annulee"],["Fermer",""]]).then(a=>{
-      if(a==="annulee")return feuille(`<h2>Annuler la commande de ${esc(c.prenom)} ?</h2><p>Par exemple si le client est parti sans payer.</p>`,[["Oui, annuler","annulee"],["Non",""]]).then(b=>{if(b)statut(c.id,"annulee")});
-      if(a)statut(c.id,a)})}
+  const p=e.target.closest("[data-plus]");if(p){const c=CMDS.find(x=>x.id===p.dataset.plus);if(c)plus(c);return}
+  if(e.target.closest("[data-ajout]"))return ouvrirEd(null);
   if(e.target.closest("[data-son]")){sonPret(true);return}
   if(e.target.closest("[data-finies]")){FINIES=!FINIES;return rendreCmd()}
   const bi=e.target.closest("[data-bilan]");if(bi)return ouvrirBilan(bi.dataset.bilan);
   const a=e.target.closest("[data-aller]");if(a)return ouvrirVue(a.dataset.aller);
   if(e.target.closest("#ouvrir2"))return regler({ouvert:true},"Borne ouverte : les clients peuvent commander");
 });
+
+/* Les autres actions d'une commande (⋯) : tout se corrige */
+function plus(c){const l=[["Modifier la commande","mod"]];
+  if(c.statut==="prete")l.push(["Pas encore prête (remettre à préparer)","nouvelle"]);
+  if(c.statut==="finie")l.push(["Pas encore récupérée (remettre en « Prête »)","prete"]);
+  if(c.statut==="annulee")l.push(["Remettre à préparer","nouvelle"]);
+  else l.push(["Annuler la commande (client parti…)","annulee"]);
+  l.push(["Supprimer pour de bon","suppr"],["Fermer",""]);
+  const st={nouvelle:"à préparer",prete:"prête",finie:"récupérée",annulee:"annulée"}[c.statut];
+  feuille(`<h2>N° ${c.num} · ${esc(c.prenom)}</h2><p>${eur(c.total)} · ${st}</p>`,l).then(a=>{
+    if(a==="mod")return ouvrirEd(c);
+    if(a==="suppr")return feuille(`<h2>Supprimer la commande de ${esc(c.prenom)} ?</h2><p>Elle disparaît du hub et du bilan (par exemple une commande d'essai ou un doublon). Vous pourrez encore toucher « Annuler » juste après.</p>`,[["Oui, supprimer","1"],["Non",""]]).then(b=>{if(b)supprimer(c)});
+    if(a)statut(c.id,a)})}
+
+/* ---------- « Annuler » quelques secondes après chaque geste ----------
+   annuler : si on touche « Annuler » ; valider : quand le bandeau s'en va (ou l'appli passe en arrière-plan). */
+let DF=null,dfT;
+function defaire(txt,annuler,valider){fermerDefaire(true);DF={annuler,valider};$("#dfT").textContent=txt;$("#toast").classList.remove("on");$("#defaire").classList.add("on");dfT=setTimeout(()=>fermerDefaire(true),6000)}
+function fermerDefaire(ok){clearTimeout(dfT);$("#defaire").classList.remove("on");const d=DF;DF=null;if(d&&ok&&d.valider)d.valider();return d}
+$("#dfB").onclick=()=>{const d=fermerDefaire(false);if(d&&d.annuler)d.annuler()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)fermerDefaire(true)});
+
+/* Supprimer : la commande disparaît tout de suite, et n'est vraiment effacée qu'après les quelques secondes du bandeau */
+function supprimer(c){SUPPR.add(c.id);CMDS=CMDS.filter(x=>x.id!==c.id);glisser(rendreCmd,new Set([c.id]));majNb();
+  defaire(`N° ${c.num} · ${c.prenom} : supprimée`,()=>{SUPPR.delete(c.id);if(!CMDS.some(x=>x.id===c.id))CMDS.push(c);glisser(rendreCmd);majNb()},
+    ()=>rpc("hub_supprimer",{p_id:c.id}).then(()=>charger(true)).catch(()=>{SUPPR.delete(c.id);if(!CMDS.some(x=>x.id===c.id))CMDS.push(c);rendreCmd();majNb();toast("Pas supprimée : vérifiez la connexion")}))}
+
+/* ---------- Modifier une commande, ou en ajouter une à la main (comptoir, téléphone) ----------
+   Les lignes gardent la forme envoyée par la borne (q, nom, det, sans, px = prix de la ligne, cat, f menu/seul) ; en plus : id du plat, off (offert). */
+const r2=n=>Math.round(n*100)/100;
+const visG=(it,g,sel)=>{if(!g.si)return true;const p=(it.g||[]).find(x=>x.id===g.si[0]);return!!p&&sel[p.id]!=null&&p.ch[sel[p.id]].k===g.si[1]};
+const prixBase=it=>it.id==="mois"?(+REG.mois.px||it.px):it.px;
+const nomHub=it=>it.id==="mois"?"Burger du mois":it.jour?(REG.dessert.nom?`Dessert du jour (${REG.dessert.nom})`:"Dessert du jour"):it.n;
+const dispoHub=it=>it.id==="jomo"?PARFUM_JOMO.ch.length>0:(!it.jour||!!REG.dessert.nom);
+const itemDe=l=>PAR[l.id]||ITEMS.find(i=>i.n===l.nom)||(/^Burger du mois/.test(l.nom||"")?PAR.mois:/^Dessert du jour/.test(l.nom||"")?PAR.dessert:null);
+const retirHub=it=>!it?[]:it.id==="mois"?(REG.mois.r||[]):(it.r||[]);
+const POUB=sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>');
+let ED=null;
+const totalEd=()=>r2(ED.lignes.reduce((s,l)=>s+(l.off?0:l.pu*l.q),0));
+const sigEd=()=>JSON.stringify([ED.prenom.trim(),ED.lignes]);
+function ouvrirEd(c){majJomo(REG.jomo);
+  ED={id:c&&c.id,num:c&&c.num,prenom:c?c.prenom:"",lignes:(c?c.lignes:[]).map(l=>({...l,q:+l.q||1,pu:r2((+l.px||0)/(+l.q||1)),det:[...(l.det||[])],sans:[...(l.sans||[])]})),pk:!c,cfg:null};
+  ED.av=sigEd();rendreEd();$("#ed").classList.add("on");document.body.classList.add("edon");$("#edB").scrollTop=0}
+function fermerEd(force){if(!ED)return;
+  if(!force&&sigEd()!==ED.av)return feuille(`<h2>Quitter sans enregistrer ?</h2><p>Les changements de cette commande seront perdus.</p>`,[["Non, je continue",""],["Oui, quitter sans enregistrer","1"]]).then(a=>{if(a)fermerEd(true)});
+  $("#ed").classList.remove("on");document.body.classList.remove("edon");ED=null}
+function ligneEd(l,i){const it=itemDe(l),ret=retirHub(it).filter(x=>!l.sans.includes("Sans "+bas(x)));
+  const tags=[...l.det.map((x,j)=>x==="Seul"||/^En menu/.test(x)?"":`<span class="tg">${esc(x)}<button data-dx="${i}:${j}" aria-label="Retirer ${esc(x)}">✕</button></span>`),
+    ...l.sans.map((x,j)=>`<span class="tg sans">${esc(x)}<button data-sx="${i}:${j}" aria-label="Remettre">✕</button></span>`)].join("");
+  return`<div class="el${l.off?" off":""}"><div class="el-h"><div class="pas"><button data-q="${i}:-1" aria-label="${l.q===1?"Retirer l'article":"Un de moins"}">${l.q===1?POUB:"−"}</button><span>${l.q}</span><button data-q="${i}:1" aria-label="Un de plus">+</button></div>
+    <b>${esc(l.nom)}</b><button class="el-px" data-px="${i}" aria-label="Changer le prix">${l.off?"Offert":eur(l.pu*l.q)}</button></div>
+    ${l.f?`<div class="seg"><button aria-pressed="${l.f==="seul"}" data-fo="${i}:seul">Seul</button><button aria-pressed="${l.f==="menu"}" data-fo="${i}:menu">Menu (+2,70 €)</button></div>`:""}
+    ${tags?`<div class="tags">${tags}</div>`:""}
+    <div class="el-a">${ret.length?`<button data-sans="${i}">＋ Sans…</button>`:""}<button data-prec="${i}">＋ Précision</button><button aria-pressed="${!!l.off}" data-off="${i}">${l.off?"✓ Offert":"Offert"}</button></div></div>`}
+function prixCfg(){const{it,sel}=ED.cfg;return r2(prixBase(it)+(it.g||[]).reduce((s,g)=>g.type==="sauces"||!visG(it,g,sel)||sel[g.id]==null?s:s+(g.ch[sel[g.id]].d||0),0))}
+function rendreEd(){if(!ED)return;
+  $("#edT").textContent=ED.id?`N° ${ED.num} · Modifier`:"Nouvelle commande";
+  let h="";
+  if(ED.pk&&ED.cfg){const{it,sel}=ED.cfg,gs=(it.g||[]).filter(g=>g.type!=="sauces"&&visG(it,g,sel));
+    h=`<button class="ed-ret" data-pkr>‹ Retour à la carte</button><h3 class="cat">${esc(nomHub(it))}</h3>`+
+      gs.map(g=>`<span class="lab">${esc(g.t)}</span><div class="choix">${g.ch.map((c,k)=>`<button aria-pressed="${sel[g.id]===k}" data-cg="${g.id}:${k}">${esc(c.l)}${c.d?` (+${eur(c.d)})`:""}</button>`).join("")}</div>`).join("")+
+      `<p class="aide2">Les sauces et le reste : touchez « ＋ Précision » sur la ligne une fois ajoutée.</p><button class="btn" data-cok style="width:100%;margin-top:16px">Ajouter · ${eur(prixCfg())}</button>`}
+  else if(ED.pk){h=(ED.id||ED.lignes.length?`<button class="ed-ret" data-pkr>‹ Retour à la commande</button>`:"")+`<p class="aide2">Touchez l'article à ajouter.</p>`+
+    CATS.map(([cat,lib])=>{const l=ITEMS.filter(i=>i.cat===cat&&dispoHub(i));if(!l.length)return"";
+      return`<h3 class="cat">${lib}</h3>`+l.map(i=>{const ko=REG.epuises.includes(i.id);return`<button class="pk-i${ko?" ko":""}" data-pk="${i.id}"><span>${esc(nomHub(i))}${ko?"<small>Épuisé ce soir</small>":""}</span><b>${eur(prixBase(i))}</b></button>`}).join("")}).join("")}
+  else h=`<label class="lab" for="ed-p" style="margin-top:2px">Prénom</label><input class="champ" id="ed-p" maxlength="24" value="${esc(ED.prenom)}" placeholder="${ED.id?"":"Ex. : Paul (vide = Comptoir)"}" autocomplete="off">
+    <span class="lab">Articles</span>${ED.lignes.map(ligneEd).join("")||`<div class="vide"><b>Aucun article</b>Ajoutez-en un ci-dessous.</div>`}
+    <button class="ajout" data-pko>＋ Ajouter un article</button>`;
+  $("#edB").innerHTML=h;
+  $("#edF").innerHTML=ED.pk?"":`<div class="tot"><span>${ED.id?"À encaisser":"Total"}</span><b>${eur(totalEd())}</b></div><button class="btn" id="edOk">${I.ok}${ED.id?"Enregistrer":"Envoyer en cuisine"}</button>`}
+function ajouterLigne(l){const k=JSON.stringify([l.nom,l.det,l.f]),x=ED.lignes.find(y=>!y.sans.length&&!y.off&&y.pu===l.pu&&JSON.stringify([y.nom,y.det,y.f])===k);
+  if(x)x.q++;else ED.lignes.push(l);ED.pk=false;ED.cfg=null;rendreEd();const b=$("#edB");b.scrollTop=b.scrollHeight;toast(`${l.nom} ajouté`)}
+$("#edX").onclick=()=>fermerEd();
+$("#edB").addEventListener("input",e=>{if(e.target.id==="ed-p")ED.prenom=e.target.value});
+$("#edB").addEventListener("click",e=>{if(!ED)return;const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  const ix=v=>{const[a,b]=v.split(":");return[ED.lignes[+a],+a,b]};
+  if(d.pko!=null){ED.pk=true;ED.cfg=null;rendreEd();$("#edB").scrollTop=0;return}
+  if(d.pkr!=null){if(ED.cfg)ED.cfg=null;else ED.pk=false;rendreEd();$("#edB").scrollTop=0;return}
+  if(d.pk){const it=PAR[d.pk],gs=(it.g||[]).filter(g=>g.type!=="sauces");
+    if(!gs.length)return ajouterLigne({id:it.id,q:1,nom:nomHub(it),det:[],sans:[],pu:prixBase(it),cat:it.cat});
+    const sel={};gs.forEach(g=>sel[g.id]=g.def!=null?g.def:g.req?null:0);ED.cfg={it,sel};rendreEd();$("#edB").scrollTop=0;return}
+  if(d.cg){const[g,k]=d.cg.split(":");ED.cfg.sel[g]=+k;return rendreEd()}
+  if(d.cok!=null){const{it,sel}=ED.cfg,gs=(it.g||[]).filter(g=>g.type!=="sauces"&&visG(it,g,sel));
+    const manque=gs.find(g=>g.req&&sel[g.id]==null);if(manque)return toast(manque.m||"Faites un choix");
+    const det=gs.filter(g=>sel[g.id]!=null).map(g=>{const c=g.ch[sel[g.id]];return c.c??c.l}).filter(Boolean);
+    return ajouterLigne({id:it.id,q:1,nom:nomHub(it),det,sans:[],pu:prixCfg(),cat:it.cat,...((it.g||[]).some(g=>g.id==="formule")?{f:sel.formule===1?"menu":"seul"}:{})})}
+  if(d.q){const[l,i,b]=ix(d.q);if(+b<0&&l.q===1)ED.lignes.splice(i,1);else l.q=Math.max(1,l.q+ +b);return rendreEd()}
+  if(d.fo){const[l,,f]=ix(d.fo);if(l.f===f)return;l.pu=r2(l.pu+(f==="menu"?2.7:-2.7));if(l.pu<0)l.pu=0;l.f=f;
+    l.det=l.det.filter(x=>x!=="Seul"&&!/^En menu/.test(x));l.det.unshift(f==="menu"?"En menu (frites maison)":"Seul");return rendreEd()}
+  if(d.dx){const[l,,j]=ix(d.dx);l.det.splice(+j,1);return rendreEd()}
+  if(d.sx){const[l,,j]=ix(d.sx);l.sans.splice(+j,1);return rendreEd()}
+  if(d.off){const[l]=ix(d.off+":");l.off=!l.off;if(!l.off)delete l.off;return rendreEd()}
+  if(d.sans){const[l]=ix(d.sans+":"),ret=retirHub(itemDe(l)).filter(x=>!l.sans.includes("Sans "+bas(x)));
+    return feuille(`<h2>Sans quoi ?</h2><p>${esc(l.nom)}</p>`,[...ret.map(x=>["Sans "+bas(x),x]),["Fermer",""]]).then(a=>{if(a&&ED){l.sans.push("Sans "+bas(a));rendreEd()}})}
+  if(d.prec){const[l]=ix(d.prec+":"),v=prompt("Précision pour la cuisine (ex. : sauce curry, bien cuit, sans sel) :","");
+    if(v&&v.trim()){l.det.push(v.trim().slice(0,80));rendreEd()}return}
+  if(d.px){const[l]=ix(d.px+":"),v=prompt(`Prix pour 1 « ${l.nom} » (en €) :`,String(l.pu).replace(".",","));if(v==null)return;
+    const x=parseFloat(v.replace(",",".").replace(/[^\d.]/g,""));if(!(x>=0&&x<1000))return toast("Prix non compris");l.pu=r2(x);delete l.off;return rendreEd()}
+});
+$("#edF").addEventListener("click",async e=>{const b=e.target.closest("#edOk");if(!b||!ED||b.disabled)return;
+  if(!ED.lignes.length)return toast(ED.id?"Plus aucun article : pour l'effacer, supprimez la commande (⋯)":"Ajoutez au moins un article");
+  const prenom=(ED.prenom.trim().replace(/\s+/g," ")||"Comptoir").slice(0,24);
+  const lignes=ED.lignes.map(({pu,off,...l})=>({...l,px:r2(pu*l.q),...(off?{off:true}:{})})),tot=r2(lignes.reduce((s,l)=>s+(l.off?0:l.px),0));
+  b.disabled=true;const id=ED.id;
+  try{if(id){const c=CMDS.find(x=>x.id===id),av=c&&{prenom:c.prenom,lignes:c.lignes,total:c.total};
+      await rpc("hub_modifier",{p_id:id,p_prenom:prenom,p_lignes:lignes,p_total:tot});
+      if(c)Object.assign(c,{prenom,lignes,total:tot});fermerEd(true);rendreCmd();
+      if(av)defaire(`N° ${c.num} · modifiée`,()=>rpc("hub_modifier",{p_id:id,p_prenom:av.prenom,p_lignes:av.lignes,p_total:av.total})
+        .then(()=>{const x=CMDS.find(y=>y.id===id);if(x)Object.assign(x,av);rendreCmd();toast("Modification annulée")}).catch(()=>toast("Pas annulé : vérifiez la connexion")))}
+    else{ED.ref=ED.ref||(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random());
+      const r=await rpc("hub_ajouter",{p_prenom:prenom,p_lignes:lignes,p_total:tot,p_ref:"hub-"+ED.ref});
+      if(VUS)VUS.add(r.id);ENTRE.add(r.id);fermerEd(true);await charger(true).catch(()=>{});
+      defaire(`N° ${r.num} · ${prenom} : ajoutée`,()=>{SUPPR.add(r.id);CMDS=CMDS.filter(x=>x.id!==r.id);glisser(rendreCmd);majNb();
+        rpc("hub_supprimer",{p_id:r.id}).catch(()=>{SUPPR.delete(r.id);charger(true).catch(()=>{});toast("Pas annulé : vérifiez la connexion")})})}}
+  catch(err){b.disabled=false;toast("Pas enregistré : vérifiez la connexion, puis réessayez")}});
 
 /* ---------- Bilan d'un soir ---------- */
 async function ouvrirBilan(jour){let l;
