@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icône du hub de la cuisine : le burger de l'appli sur fond crème (l'appli de l'équipe est sur fond noir),
+       avec une cloche de service jaune en haut à droite (le « ding-dong » des commandes) -->
+  <defs>
+    <linearGradient id="pain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc54d"/><stop offset="1" stop-color="#ee9812"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#F4EEE3"/>
+  <g transform="translate(-14 26) scale(.9)">
+    <path d="M116 226C116 152 180 106 256 106C332 106 396 152 396 226C396 237 388 244 377 244H135C124 244 116 237 116 226Z" fill="url(#pain)" stroke="#1C1C1C" stroke-width="10"/>
+    <g fill="#fff4dc">
+      <ellipse cx="200" cy="158" rx="10" ry="5.5" transform="rotate(-24 200 158)"/>
+      <ellipse cx="256" cy="140" rx="10" ry="5.5"/>
+      <ellipse cx="312" cy="158" rx="10" ry="5.5" transform="rotate(24 312 158)"/>
+      <ellipse cx="228" cy="190" rx="10" ry="5.5" transform="rotate(-12 228 190)"/>
+      <ellipse cx="286" cy="190" rx="10" ry="5.5" transform="rotate(12 286 190)"/>
+    </g>
+    <rect x="106" y="254" width="300" height="46" rx="23" fill="#7a4120" stroke="#1C1C1C" stroke-width="10"/>
+    <rect x="106" y="310" width="300" height="46" rx="23" fill="#7a4120" stroke="#1C1C1C" stroke-width="10"/>
+    <path d="M112 298H400L384 318L364 306L338 334L314 306L272 322L248 306L214 330L190 306L156 320L136 306Z" fill="#ffd54a"/>
+    <path d="M120 366H392C392 394 371 412 342 412H170C141 412 120 394 120 366Z" fill="url(#pain)" stroke="#1C1C1C" stroke-width="10"/>
+  </g>
+  <!-- La cloche de service, dans un rond noir liseré de jaune -->
+  <circle cx="392" cy="122" r="92" fill="#1C1C1C" stroke="#F7B32F" stroke-width="10"/>
+  <g fill="#F7B32F">
+    <circle cx="392" cy="76" r="11"/>
+    <path d="M330 146C330 108 358 84 392 84C426 84 454 108 454 146Z"/>
+    <rect x="316" y="152" width="152" height="16" rx="8"/>
+  </g>
+  <path d="M356 132C358 116 368 104 382 99" fill="none" stroke="#FFF1D6" stroke-width="7" stroke-linecap="round"/>
+</svg>
