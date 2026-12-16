@@ -219,7 +219,7 @@ const phraseBesoin = (p: any) => PHRASE_BESOIN[p.besoin] || PHRASE_CAT[p.categor
 function saison(jour: string) {
   const m = +jour.slice(5, 7);
   if (m === 11 || m === 12) return "Les fêtes de fin d'année approchent : c'est le bon moment pour en parler.";
-  if (m === 1) return "Belle année ! Vœux, galettes, premières réunions : c'est le bon moment pour en parler.";
+  if (m === 1) return "Belle année ! Vœux, premières réunions, repas d'équipe : au restaurant comme en traiteur, c'est le bon moment pour en parler.";
   if (m <= 3) return "Assemblées générales, séminaires, départs : le printemps arrive vite, c'est le bon moment pour anticiper.";
   if (m <= 6) return "Fins de saison, départs en retraite, fêtes d'été : c'est le bon moment pour réserver vos dates.";
   if (m <= 8) return "La rentrée arrive vite : réunions de rentrée, séminaires… c'est le bon moment pour anticiper.";
