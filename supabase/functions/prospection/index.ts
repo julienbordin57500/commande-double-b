@@ -211,7 +211,7 @@ function file(S: any, jour: string) {
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" } as any)[c]);
 const PHRASE_BESOIN: any = { ce: "pour les événements de votre CSE (fêtes de fin d'année, départs, arbres de Noël)", reunion: "pour vos réunions et formations", evenement: "pour vos inaugurations, vœux, portes ouvertes et cocktails clients", seminaire: "pour vos séminaires et journées d'équipe", repas: "pour les repas de vos équipes, livrés chauds sur place" };
 const PHRASE_CAT: any = { cse: PHRASE_BESOIN.ce, administration: "pour vos vœux, inaugurations, réceptions et réunions", association: "pour vos assemblées, fêtes et événements", sante: "pour vos réunions d'équipe, départs et fêtes de fin d'année", enseignement: "pour vos réunions, fêtes de fin d'année et départs" };
-const OCCASIONS: any = { cse: "l'arbre de Noël, la fête du personnel ou un repas entre collègues", administration: "vos vœux, vos cérémonies, une inauguration ou un repas après le conseil", association: "votre assemblée générale, votre fête annuelle ou un repas entre bénévoles",
+const OCCASIONS: any = { cse: "la fête du personnel ou un repas entre collègues", administration: "vos vœux, vos cérémonies, une inauguration ou un repas après le conseil", association: "votre assemblée générale, votre fête annuelle ou un repas entre bénévoles",
   sante: "un pot de départ, une réunion d'équipe ou la fête de fin d'année du personnel", enseignement: "un pot de départ, une réunion d'équipe ou la fête de fin d'année" };
 const OCC_BESOIN: any = { ce: OCCASIONS.cse, reunion: "votre prochaine réunion, une formation ou un comité de direction", evenement: "une inauguration, vos vœux ou une soirée clients", seminaire: "votre prochain séminaire ou une journée d'équipe", repas: "un déjeuner d'équipe, chaque semaine ou de temps en temps" };
 const occasions = (p: any) => OCC_BESOIN[p.besoin] || OCCASIONS[p.categorie] || "votre prochain pot de départ, une réunion d'équipe ou une soirée clients";
@@ -219,7 +219,7 @@ const phraseBesoin = (p: any) => PHRASE_BESOIN[p.besoin] || PHRASE_CAT[p.categor
 function saison(jour: string) {
   const m = +jour.slice(5, 7);
   if (m === 11 || m === 12) return "Les fêtes de fin d'année approchent : c'est le bon moment pour en parler.";
-  if (m === 1) return "Vœux de nouvelle année, galettes, premières réunions : c'est le bon moment pour en parler.";
+  if (m === 1) return "Belle année ! Vœux, galettes, premières réunions : c'est le bon moment pour en parler.";
   if (m <= 3) return "Assemblées générales, séminaires, départs : le printemps arrive vite, c'est le bon moment pour anticiper.";
   if (m <= 6) return "Fins de saison, départs en retraite, fêtes d'été : c'est le bon moment pour réserver vos dates.";
   if (m <= 8) return "La rentrée arrive vite : réunions de rentrée, séminaires… c'est le bon moment pour anticiper.";

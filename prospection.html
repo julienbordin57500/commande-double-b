@@ -465,14 +465,14 @@ async function prepare(p,m,zone){
    le petit bandeau « restaurant » et un lien de désinscription personnel. */
 const BASE="https://julienbordin57500.github.io/commande-double-b/";
 function avisTexte(){const n=(S.reglages.note_google||"").trim();return n?`Nos clients nous donnent ${n}/5 sur Google.`:"Notre restaurant est très bien noté par ses clients sur Google."}
-const OCCASIONS={cse:"l'arbre de Noël, la fête du personnel ou un repas entre collègues",administration:"vos vœux, vos cérémonies, une inauguration ou un repas après le conseil",association:"votre assemblée générale, votre fête annuelle ou un repas entre bénévoles",
+const OCCASIONS={cse:"la fête du personnel ou un repas entre collègues",administration:"vos vœux, vos cérémonies, une inauguration ou un repas après le conseil",association:"votre assemblée générale, votre fête annuelle ou un repas entre bénévoles",
   sante:"un pot de départ, une réunion d'équipe ou la fête de fin d'année du personnel",enseignement:"un pot de départ, une réunion d'équipe ou la fête de fin d'année"};
 const OCC_BESOIN={ce:OCCASIONS.cse,reunion:"votre prochaine réunion, une formation ou un comité de direction",evenement:"une inauguration, vos vœux ou une soirée clients",seminaire:"votre prochain séminaire ou une journée d'équipe",repas:"un déjeuner d'équipe, chaque semaine ou de temps en temps"};
 function occasions(p){return OCC_BESOIN[p.besoin]||OCCASIONS[p.categorie]||"votre prochain pot de départ, une réunion d'équipe ou une soirée clients"}
 // Phrase qui change toute seule avec le mois : jamais « fêtes de fin d'année » en janvier
 function saison(d=new Date()){const m=d.getMonth()+1;
   if(m===11||m===12)return "Les fêtes de fin d'année approchent : c'est le bon moment pour en parler.";
-  if(m===1)return "Vœux de nouvelle année, galettes, premières réunions : c'est le bon moment pour en parler.";
+  if(m===1)return "Belle année ! Vœux, galettes, premières réunions : c'est le bon moment pour en parler.";
   if(m<=3)return "Assemblées générales, séminaires, départs : le printemps arrive vite, c'est le bon moment pour anticiper.";
   if(m<=6)return "Fins de saison, départs en retraite, fêtes d'été : c'est le bon moment pour réserver vos dates.";
   if(m<=8)return "La rentrée arrive vite : réunions de rentrée, séminaires… c'est le bon moment pour anticiper.";
