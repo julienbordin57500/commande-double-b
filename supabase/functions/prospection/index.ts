@@ -264,14 +264,17 @@ ${ps ? `<p style="margin:0 0 18px;font-style:italic">${esc(ps)}</p>` : ""}
   return { sujet, html: full, text };
 }
 
+// Adresse où arrivent les réponses et les « STOP » : celle des Réglages (champ e-mail), sinon l'Outlook du restaurant.
+// Jamais traiteur@ : cette adresse sert seulement d'expéditeur (sa redirection chez o2switch perdait les réponses, nov. 2026).
+let reponse = REPONSE;
 async function brevo(cle: string, to: string, nom: string, mail: { sujet: string, html: string, text: string }, jeton: string) {
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST", headers: { "api-key": cle, "Content-Type": "application/json", accept: "application/json" },
     body: JSON.stringify({
-      sender: EXPEDITEUR, to: [{ email: to, name: nom.slice(0, 70) }], replyTo: { email: REPONSE, name: "Le Double B" },
+      sender: EXPEDITEUR, to: [{ email: to, name: nom.slice(0, 70) }], replyTo: { email: reponse, name: "Le Double B" },
       subject: mail.sujet, htmlContent: mail.html, textContent: mail.text,
       attachment: [{ url: BASE + "plaquette-traiteur.pdf", name: "Plaquette traiteur Double B.pdf" }],
-      headers: { "List-Unsubscribe": `<${SELF}?d=${jeton}>, <mailto:${EXPEDITEUR.email}?subject=STOP>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+      headers: { "List-Unsubscribe": `<${SELF}?d=${jeton}>, <mailto:${reponse}?subject=STOP>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
       tags: ["prospection"],
     }),
   });
@@ -280,10 +283,12 @@ async function brevo(cle: string, to: string, nom: string, mail: { sujet: string
   return d.messageId || "";
 }
 
+const adresseReponse = (S: any) => { const e = String(S.reglages?.email || "").trim().toLowerCase(); return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(e) && !e.endsWith("@doubleb-folschviller.fr") ? e : REPONSE };
+
 // Lot du jour : appelé par la tâche cron. Ne fait rien tant que « envoi_auto » n'est pas sur « oui » dans les réglages.
 async function lot() {
   const cle = await secret("brevo");
-  const S = await rpcSR("_prosp_tout");
+  const S = await rpcSR("_prosp_tout"); reponse = adresseReponse(S);
   if (!cle || S.reglages.envoi_auto !== "oui") return { envoyes: 0, raison: "envoi automatique arrêté" };
   const jour = jourParis(), lotJour = +S.reglages.lots_par_jour || 20;
   // Un seul mail par passage : la tâche cron passe toutes les 20 minutes de 8 h à 15 h, les envois sont étalés sur la journée
@@ -307,7 +312,7 @@ async function lot() {
 // Test : un premier contact construit pour le prochain prospect, envoyé uniquement à l'adresse du restaurant, jamais noté
 async function test() {
   const cle = await secret("brevo"); if (!cle) return json({ error: "Clé Brevo absente" }, 400);
-  const S = await rpcSR("_prosp_tout"), jour = jourParis();
+  const S = await rpcSR("_prosp_tout"), jour = jourParis(); reponse = adresseReponse(S);
   const p = file(S, jour)[0]?.p || S.prospects.find((x: any) => x.email && !x.desinscrit_le) || { nom: "Exemple SARL", categorie: "entreprise", commune: "Folschviller", jeton: "" };
   // jeton factice : un clic sur « se désinscrire » dans le test ne retire personne
   const faux = "00000000-0000-0000-0000-000000000000";
