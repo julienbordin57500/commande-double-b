@@ -272,7 +272,42 @@
   @keyframes fIn{from{opacity:0}to{opacity:1}}
   @keyframes upIn{from{opacity:.4;transform:translateY(28px)}to{opacity:1;transform:none}}
   @keyframes tIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
-  @media (prefers-reduced-motion:reduce){.sheet,.modal,.sheet>.box,.sheet>.sh,.modal>.box,.toast{animation:none!important}button:active,.apps a:active{scale:none}}`;
+  @media (prefers-reduced-motion:reduce){.sheet,.modal,.sheet>.box,.sheet>.sh,.modal>.box,.toast{animation:none!important}button:active,.apps a:active{scale:none}}
+/* ---------- 19/12/2026 (Julien : « un peu fade ») : relief, jaune du logo, titres affirmés, barre du haut en noir ---------- */
+:root{--bg:#efe6d6;--surface:#fffefb;--line:#e3d7c2;--accent:#f7b32f;--accent-ink:#1c1c1c;--encre:#1c1c1c;
+  --relief:0 3px 0 #ddd0b8,0 12px 26px -18px rgba(70,45,5,.45)}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--surface:#1c1a16;--line:#2e2a23;--relief:0 3px 0 #000,0 12px 26px -18px rgba(0,0,0,.8)}}
+body{background:var(--bg)}
+/* 1. relief : les cadres se détachent du fond */
+.tile,.card,.apps,.tabs,.vue,.month,.sup,.panel,.pcard,.tblcard,.kpi,.chartbox,section.day,.ln,.pempty,.qres,.add,.cmd-sup,.mode,.cal,details.card,.pv,.goal{box-shadow:var(--relief)!important;border-color:var(--line)}
+.tile:active,.card:active{transform:translateY(2px);box-shadow:0 1px 0 #ddd0b8!important}
+/* 2. le jaune du logo, seule couleur vive */
+.bnav .bul{background:var(--accent)!important;border-color:transparent!important;box-shadow:inset 0 -3px 0 #c98a12,inset 0 1px 0 rgba(255,255,255,.5)!important}
+.bnav a[aria-current="page"]{color:var(--encre)!important}
+.tile .big.num{color:#9a6704}
+.hyg.todo .big.num{color:var(--danger)}
+/* 3. titres affirmés */
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--fg);letter-spacing:-.02em}
+.hello h1{font-size:34px;line-height:1.05;font-weight:800}
+.tile h3,.tile b,.card h2,.card h3{font-weight:700}
+/* 4. barre du haut en noir, liseré jaune */
+.pbar{background:var(--encre)!important;border:0!important;color:#f4eee3;box-shadow:inset 0 -3px 0 var(--accent),0 10px 24px -14px rgba(0,0,0,.5)!important;padding-bottom:9px!important}
+.pbar .who{color:#fff}.pbar .who small{color:rgba(244,238,227,.6)!important}
+.pbar button,.pbar .chg,.pbar .bell{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;color:#f4eee3!important;box-shadow:none!important}
+.pbar .bell.has{background:var(--accent)!important;color:var(--encre)!important}
+/* renforcé */
+:root{--bg:#eadfca;--line:#ddcfb6;--relief:0 4px 0 #d3c3a5,0 14px 28px -18px rgba(70,45,5,.5)}
+.hero{background:var(--encre)!important;box-shadow:inset 0 -4px 0 var(--accent),0 14px 28px -16px rgba(0,0,0,.55)!important}
+.hero::after{display:none!important}
+.hero .opill{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important}
+.tile .ic,.card .ic{background:color-mix(in srgb,var(--accent) 22%,var(--surface))!important;color:var(--encre)!important}
+.hyg.todo .ic{background:var(--danger)!important;color:#fff!important}
+.tile h3,.card h2{font-size:19px!important}
+.tile .big.num{font-size:40px}
+/* « Changer de profil » : tout petit, on ne s'en sert presque jamais */
+.pbar .chg{height:30px!important;min-height:0!important;padding:0 10px!important;font-size:12.5px!important;font-weight:600!important;color:rgba(244,238,227,.65)!important;background:transparent!important;border-color:rgba(255,255,255,.12)!important;border-radius:9px!important}
+.pbar .chg .lg{display:none!important}
+`;
   const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 
   function picker(canCancel){

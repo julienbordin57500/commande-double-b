@@ -16,6 +16,7 @@ Tous les textes visibles sont en français.
 ## Ajouts du 19/12/2026 (demandés par Julien)
 - **Comparer** (`chiffres.html`, `cmpOpen`/`cmpDraw`) : deux semaines ou deux mois côte à côte (A jaune / B bleu, « d'avant » ou « l'an dernier », flèches libres), chiffres en caisse + tous les plats vendus. Une période en cours = les deux coupées au même jour. Pour **toute l'équipe** (Julien : « c'est pas un souci »). Boutons : « ⇄ Comparer » dans l'objectif, sous « Ce qui a été vendu », dans le bilan de la semaine.
 - **Hygiène** : tuile de l'Accueil en rouge tant que les relevés du moment ne sont pas faits ; fenêtre de verre à l'ouverture de l'appli (`popHyg`, une fois par ouverture) ; bulle « C'est fait » dans `hygiene.html` (`fete`). Glissé entre les pages et barre en verre liquide dans `profil.js`.
+- **Style (19/12, validé sur image)** : bloc CSS en fin de `profil.js` : barre du haut noire + liseré jaune, cadre « Aujourd'hui » noir, fond crème plus chaud, cadres en relief (`--relief`), jaune du logo `#f7b32f` (onglet ouvert, icônes, gros chiffres en `#9a6704`), « Changer » tout petit. Plus de glissé entre les pages (Julien : « ça marche très bien comme ça »).
 - **Rappels de températures** (`push_a_envoyer`) : Julien seul reçoit matin 9 h 30, 11 h 30, 14 h et soir 18 h, 20 h 15, seulement si pas fait et service ouvert ; les autres gardent 14 h / 21 h.
 
 ## Techno
