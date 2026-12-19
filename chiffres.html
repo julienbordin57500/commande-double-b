@@ -553,6 +553,8 @@ html.vue-plats #vPlats{display:block} html.vue-plats #vMois{display:none}
 .cmpl.gros .n{font-size:15.5px}.cmpl.gros .a{font-size:16px}
 .cmpv{padding:30px 10px;text-align:center;color:var(--muted);font-weight:600}
 .cmpsk{height:120px;border-radius:18px;background:var(--sunken)}
+.cmpb{transition:opacity .15s ease}.cmpb.charge{opacity:.45}
+.cmp-sh .pbox{will-change:transform}
 .cmpplus{width:100%;height:44px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-weight:700;color:var(--muted)}
 @media (max-width:380px){.cmpl{grid-template-columns:minmax(0,1fr) 64px 64px 54px;padding:9px 10px;font-size:13.5px}}
 </style>
@@ -1287,20 +1289,21 @@ function cmpClose(){const m=document.querySelector(".cmp-sh");if(m)m.remove();if
 async function cmpDraw(){const m=document.querySelector(".cmp-sh");if(!m)return;const tok=m._t=Symbol();
   const T=CMP.type,ajd=new Date();ajd.setHours(12,0,0,0);const futur=d=>cmpBorne(T,d).d0>ajd;
   const enCours=d=>{const {d0,n}=cmpBorne(T,d);return d0<=ajd&&plusJ(d0,n)>ajd};
-  // à date égale : si une période est en cours, les deux s'arrêtent au même jour
   let lim=99,note="";for(const d of [CMP.a,CMP.b])if(enCours(d)){const k=Math.round((ajd-cmpBorne(T,d).d0)/864e5)+1;lim=Math.min(lim,k)}
   if(lim<99)note=T==="mois"?`Mois en cours : les deux sont comparés du 1er au ${lim}.`:`Semaine en cours : les deux sont comparées du lundi au ${["","lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"][lim]}.`;
   const per=(k,d,c,lab)=>`<div class="cmpc" style="--k:${c}"><i></i><div class="r"><button type="button" data-${k}="-1" aria-label="${lab} d'avant">‹</button><span>${esc(cmpLib(T,d))}</span><button type="button" data-${k}="1" aria-label="${lab} d'après"${futur(cmpBouge(T,d,1))?" disabled":""}>›</button></div></div>`;
   const qk=(v,l)=>`<button type="button" data-cq="${v}" aria-pressed="${CMP.auto===v}">${l}</button>`;
-  const haut=`<div class="cmph"><b>⇄ Comparer</b><button type="button" data-cx aria-label="Fermer">✕</button></div>
-    <div class="cmpseg"><button type="button" data-ct="semaine" aria-pressed="${T==="semaine"}">Semaine</button><button type="button" data-ct="mois" aria-pressed="${T==="mois"}">Mois</button></div>
+  // 19/12 (Julien : « transition bizarre ») : la fenêtre est construite une seule fois ; ensuite seuls les textes changent, sans rien refaire glisser
+  if(!m.querySelector(".pbox")){m.innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-label="Comparer deux périodes"><div class="cmph"><b>⇄ Comparer</b><button type="button" data-cx aria-label="Fermer">✕</button></div><div class="cmptop"></div><div class="cmpb"><div class="cmpsk"></div><div class="cmpsk"></div></div></div>`}
+  m.querySelector(".cmptop").innerHTML=`<div class="cmpseg"><button type="button" data-ct="semaine" aria-pressed="${T==="semaine"}">Semaine</button><button type="button" data-ct="mois" aria-pressed="${T==="mois"}">Mois</button></div>
     <div class="cmpp">${per("ca",CMP.a,"var(--accent)","Période")}${per("cb",CMP.b,"#3d8fd6","Période")}</div>
     <div class="cmpq">${qk("avant",T==="mois"?"Le mois d'avant":"La semaine d'avant")}${qk("an",T==="mois"?"Le même mois l'an dernier":"La même semaine l'an dernier")}</div>`;
-  const keep=m.querySelector(".cmpb")?.scrollTop||0;
-  m.innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-label="Comparer deux périodes">${haut}<div class="cmpb">${m._last||'<div class="cmpsk"></div><div class="cmpsk"></div>'}</div></div>`;
-  const ja=cmpJours(T,CMP.a,lim),jb=cmpJours(T,CMP.b,lim);
-  let rows={};try{const mks=[...new Set([...ja,...jb].map(x=>x.slice(0,7)))];(await Promise.all(mks.map(cmpMois))).forEach(r=>Object.assign(rows,r||{}))}
-  catch(e){if(lost(e))return;if(m._t===tok)m.querySelector(".cmpb").innerHTML=`<div class="cmpv">Pas de connexion pour l'instant.</div>`;return}
+  const b=m.querySelector(".cmpb");
+  const ja=cmpJours(T,CMP.a,lim),jb=cmpJours(T,CMP.b,lim),mks=[...new Set([...ja,...jb].map(x=>x.slice(0,7)))];
+  const pret=mks.every(k=>CMP.cache[k]&&CMP.cache[k].ok);if(!pret)b.classList.add("charge");
+  let rows={};try{(await Promise.all(mks.map(cmpMois))).forEach(r=>Object.assign(rows,r||{}))}
+  catch(e){if(lost(e))return;if(m._t===tok){b.classList.remove("charge");b.innerHTML=`<div class="cmpv">Pas de connexion pour l'instant.</div>`}return}
+  mks.forEach(k=>{if(CMP.cache[k])CMP.cache[k].ok=1});
   if(m._t!==tok||!m.isConnected)return;
   const A=cmpSomme(rows,ja),B=cmpSomme(rows,jb);
   const dif=(a,b)=>{if(a==null||b==null||!b)return `<span class="d">–</span>`;const p=Math.round((a-b)/Math.abs(b)*100);return `<span class="d${p>0?" up":p<0?" dn":""}">${p>0?"+":""}${p} %</span>`};
@@ -1313,7 +1316,7 @@ async function cmpDraw(){const m=document.querySelector(".cmp-sh");if(!m)return;
   h+=`<div class="cmpt"><h4>Plats vendus</h4>${hd}${L("Tous les plats",A.tot,B.tot,int,1)}${vus.map(n=>L(esc(n),A.plats[n]??null,B.plats[n]??null,int)).join("")}
     ${noms.length>12?`<button type="button" class="cmpplus" data-cp="1">${CMP.tous?"Voir moins":`Voir les ${noms.length} plats`}</button>`:""}</div>`;
   if(!A.jours&&!B.jours&&!noms.length)h=`<div class="cmpv">Rien de noté sur ces deux périodes.</div>`;
-  m._last=h;const b=m.querySelector(".cmpb");b.innerHTML=h;b.scrollTop=keep;
+  const keep=b.scrollTop;b.innerHTML=h;b.scrollTop=keep;b.classList.remove("charge");
 }
 document.addEventListener("click",e=>{const t=e.target.closest("[data-cmp]");if(!t||t.closest(".cmp-sh"))return;e.preventDefault();e.stopPropagation();
   if(t.dataset.cmp==="semaine")cmpOpen("semaine",new Date(t.dataset.l+"T12:00"));else cmpOpen("mois",new Date(S.y,S.m,1,12))},true);

@@ -238,24 +238,27 @@
   ::view-transition-old(bnav),::view-transition-old(pbar){display:none}
   ::view-transition-new(bnav),::view-transition-new(pbar){mix-blend-mode:normal}
   ::view-transition-group(bnav){border-radius:30px;background:var(--surface,#fff)}
-  /* 19/12/2026 (Julien) : vrai glissé façon iPhone : la nouvelle page arrive par le côté, l'ancienne recule un peu */
-  ::view-transition-old(root),::view-transition-new(root){animation-duration:.34s;animation-timing-function:cubic-bezier(.32,.72,0,1);animation-fill-mode:both}
-  ::view-transition-old(root){animation-name:vtOut} ::view-transition-new(root){animation-name:vtIn}
+  /* 19/12/2026 (Julien : « trop lent ») : glissé court et léger ; l'ancienne page s'efface vite, la nouvelle glisse un peu. Aucune ombre (coûteuse sur iPhone). */
+  ::view-transition-old(root){animation:vtOut .14s ease-in both}
+  ::view-transition-new(root){animation:vtIn .24s cubic-bezier(.2,.8,.2,1) both}
   html:active-view-transition-type(droite)::view-transition-old(root){animation-name:vtOutG}
   html:active-view-transition-type(droite)::view-transition-new(root){animation-name:vtInD}
   html:active-view-transition-type(gauche)::view-transition-old(root){animation-name:vtOutD}
   html:active-view-transition-type(gauche)::view-transition-new(root){animation-name:vtInG}
   @keyframes vtOut{to{opacity:0}} @keyframes vtIn{from{opacity:0}}
-  @keyframes vtOutG{to{opacity:.5;transform:translateX(-28%)}} @keyframes vtInD{from{transform:translateX(100%)}}
-  @keyframes vtOutD{to{opacity:.5;transform:translateX(28%)}} @keyframes vtInG{from{transform:translateX(-100%)}}
-  ::view-transition-new(root){box-shadow:-18px 0 40px -20px rgba(20,12,0,.35)}
+  @keyframes vtOutG{to{opacity:0;transform:translateX(-24px)}} @keyframes vtInD{from{opacity:0;transform:translateX(40px)}}
+  @keyframes vtOutD{to{opacity:0;transform:translateX(24px)}} @keyframes vtInG{from{opacity:0;transform:translateX(-40px)}}
   @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
   .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
   /* 19/12/2026 (Julien adore le verre liquide de l'iPhone) : barre du bas en verre plus vivant, pastille en lentille de verre, messages en verre */
-  .bnav{background:color-mix(in srgb,var(--surface,#fff) 52%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.9);backdrop-filter:blur(24px) saturate(1.9);
+  .bnav{background:color-mix(in srgb,var(--surface,#fff) 52%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
     border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.18),0 14px 34px -14px rgba(30,20,5,.45),0 2px 6px -2px rgba(30,20,5,.12)}
   .bnav .bul{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 4px 12px -6px rgba(30,20,5,.3)}
-  .bnav a:active{transform:scale(.9)}
+  /* La barre ne bouge jamais d'une page à l'autre : mêmes tailles partout, quoi que dise la page (Julien voyait les icônes grossir ou rétrécir) */
+  .bnav a,.bnav a:active{transform:none!important;scale:none!important;font-size:10.5px!important;transition:color .15s ease!important}
+  .bnav .bic{width:30px!important;height:28px!important}
+  .bnav .bic svg{position:static!important;width:24px!important;height:24px!important;transform:none!important;margin:0!important}
+  .bnav a:active .bic{opacity:.6}
   .toast{color:#fff!important;background:color-mix(in srgb,#1d1b17 70%,transparent)!important;-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 30px -12px rgba(0,0,0,.45)}
   @media (prefers-color-scheme:dark){.bnav{background:color-mix(in srgb,var(--surface,#1d1a15) 55%,transparent);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 34px -14px rgba(0,0,0,.6)}
     .bnav .bul{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}}
