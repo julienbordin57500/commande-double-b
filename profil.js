@@ -239,19 +239,15 @@
   ::view-transition-new(bnav),::view-transition-new(pbar){mix-blend-mode:normal}
   ::view-transition-group(bnav){border-radius:30px;background:var(--surface,#fff)}
   /* 19/12/2026 (Julien : « trop lent ») : glissé court et léger ; l'ancienne page s'efface vite, la nouvelle glisse un peu. Aucune ombre (coûteuse sur iPhone). */
-  ::view-transition-old(root){animation:vtOut .14s ease-in both}
-  ::view-transition-new(root){animation:vtIn .24s cubic-bezier(.2,.8,.2,1) both}
-  html:active-view-transition-type(droite)::view-transition-old(root){animation-name:vtOutG}
-  html:active-view-transition-type(droite)::view-transition-new(root){animation-name:vtInD}
-  html:active-view-transition-type(gauche)::view-transition-old(root){animation-name:vtOutD}
-  html:active-view-transition-type(gauche)::view-transition-new(root){animation-name:vtInG}
+  /* 19/12/2026 (Julien : « enlève-le, ça marche très bien comme ça ») : plus aucun glissé entre les pages, la page change d'un coup */
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
   @keyframes vtOut{to{opacity:0}} @keyframes vtIn{from{opacity:0}}
   @keyframes vtOutG{to{opacity:0;transform:translateX(-24px)}} @keyframes vtInD{from{opacity:0;transform:translateX(40px)}}
   @keyframes vtOutD{to{opacity:0;transform:translateX(24px)}} @keyframes vtInG{from{opacity:0;transform:translateX(-40px)}}
   @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
   .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
   /* 19/12/2026 (Julien adore le verre liquide de l'iPhone) : barre du bas en verre plus vivant, pastille en lentille de verre, messages en verre */
-  .bnav{background:color-mix(in srgb,var(--surface,#fff) 52%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
+  .bnav{background:color-mix(in srgb,var(--surface,#fff) 34%,transparent);-webkit-backdrop-filter:blur(14px) saturate(2.2);backdrop-filter:blur(14px) saturate(2.2);
     border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.18),0 14px 34px -14px rgba(30,20,5,.45),0 2px 6px -2px rgba(30,20,5,.12)}
   .bnav .bul{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 4px 12px -6px rgba(30,20,5,.3)}
   /* La barre ne bouge jamais d'une page à l'autre : mêmes tailles partout, quoi que dise la page (Julien voyait les icônes grossir ou rétrécir) */
