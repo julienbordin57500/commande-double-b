@@ -13,6 +13,11 @@ Tous les textes visibles sont en français.
 - `profil.js` : choix du profil, barre du haut, notifications, partagé par toutes les pages.
 - `sw.js` : service worker (hors connexion, mise à jour d'un bloc).
 
+## Ajouts du 19/12/2026 (demandés par Julien)
+- **Comparer** (`chiffres.html`, `cmpOpen`/`cmpDraw`) : deux semaines ou deux mois côte à côte (A jaune / B bleu, « d'avant » ou « l'an dernier », flèches libres), chiffres en caisse + tous les plats vendus. Une période en cours = les deux coupées au même jour. Pour **toute l'équipe** (Julien : « c'est pas un souci »). Boutons : « ⇄ Comparer » dans l'objectif, sous « Ce qui a été vendu », dans le bilan de la semaine.
+- **Hygiène** : tuile de l'Accueil en rouge tant que les relevés du moment ne sont pas faits ; fenêtre de verre à l'ouverture de l'appli (`popHyg`, une fois par ouverture) ; bulle « C'est fait » dans `hygiene.html` (`fete`). Glissé entre les pages et barre en verre liquide dans `profil.js`.
+- **Rappels de températures** (`push_a_envoyer`) : Julien seul reçoit matin 9 h 30, 11 h 30, 14 h et soir 18 h, 20 h 15, seulement si pas fait et service ouvert ; les autres gardent 14 h / 21 h.
+
 ## Techno
 - HTML/CSS/JS pur, un fichier par page, sans framework, sans build, sans npm.
 - Données : Supabase (projet `kokjumjhpasxxxrpspng`), uniquement via des fonctions RPC protégées par le code d'équipe

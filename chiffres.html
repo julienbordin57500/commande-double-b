@@ -522,6 +522,39 @@ html.vue-plats #vPlats{display:block} html.vue-plats #vMois{display:none}
 .tot-btns{display:grid;grid-template-columns:1fr auto;gap:8px}
 .tot-btns .btn{height:52px;font-size:17px}
 .btn.del{background:var(--sunken);border:1px solid var(--line);color:var(--danger)}
+
+/* ---------- 19/12/2026 (Julien) : comparer deux semaines ou deux mois (chiffres et plats vendus), pour toute l'équipe ---------- */
+.cmpgo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:46px;margin-top:10px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--accent) 60%,var(--line));background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--fg);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.wkb>.cmpgo{margin:0}
+.cmp-sh .pbox{gap:10px}
+.cmph{display:flex;align-items:center;gap:10px}.cmph b{flex:1;font-family:var(--display);font-size:21px;font-weight:700}
+.cmph button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--sunken);color:var(--fg);font-size:18px;font-weight:700}
+.cmpseg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--sunken);border:1px solid var(--line)}
+.cmpseg button{height:40px;border:0;border-radius:11px;background:none;font:inherit;font-size:15px;font-weight:700;color:var(--muted)}
+.cmpseg button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:0 2px 6px -2px rgba(0,0,0,.2)}
+.cmpp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmpc{border-radius:16px;padding:8px;background:color-mix(in srgb,var(--k) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--k) 55%,transparent);display:flex;flex-direction:column;gap:6px;min-width:0}
+.cmpc .r{display:flex;align-items:center;gap:4px}.cmpc .r span{flex:1;min-width:0;text-align:center;font-weight:700;font-size:14.5px;line-height:1.2}
+.cmpc .r button{width:32px;height:32px;flex:none;border-radius:10px;border:0;background:color-mix(in srgb,var(--k) 22%,transparent);color:var(--fg);font-size:17px;font-weight:700}
+.cmpc .r button:disabled{opacity:.3}
+.cmpc i{display:block;width:10px;height:10px;border-radius:3px;background:var(--k);margin:0 auto}
+.cmpq{display:flex;gap:6px;flex-wrap:wrap}.cmpq button{height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:13px;font-weight:600;color:var(--muted)}
+.cmpq button[aria-pressed=true]{border-color:var(--accent);color:var(--fg);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.cmpb{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:0 -2px;padding:2px 2px 8px}
+.cmpn{font-size:12.5px;font-weight:600;color:var(--muted);text-align:center;margin:-2px 0 0}
+.cmpt{border-radius:18px;border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.cmpt h4{margin:0;padding:12px 14px 6px;font-size:15px;font-weight:700}
+.cmpl{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px 62px;align-items:center;gap:4px;padding:9px 14px;border-top:1px solid var(--line);font-size:14.5px}
+.cmpl.hd{border-top:0;padding-top:2px;padding-bottom:6px;font-size:11.5px;font-weight:700;color:var(--muted)}.cmpl.hd span{text-align:right}
+.cmpl .n{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmpl .a,.cmpl .b{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.cmpl .b{color:var(--muted);font-weight:600}
+.cmpl .d{justify-self:end;min-width:52px;text-align:center;font-size:12.5px;font-weight:700;padding:3px 6px;border-radius:8px;background:var(--sunken);color:var(--muted)}
+.cmpl .d.up{background:var(--go-soft,#e2f1e7);color:var(--go,#2f7d4f)} .cmpl .d.dn{background:color-mix(in srgb,#c23a2b 12%,var(--surface));color:#b2392c}
+.cmpl.gros .n{font-size:15.5px}.cmpl.gros .a{font-size:16px}
+.cmpv{padding:30px 10px;text-align:center;color:var(--muted);font-weight:600}
+.cmpsk{height:120px;border-radius:18px;background:var(--sunken)}
+.cmpplus{width:100%;height:44px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-weight:700;color:var(--muted)}
+@media (max-width:380px){.cmpl{grid-template-columns:minmax(0,1fr) 64px 64px 54px;padding:9px 10px;font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -956,7 +989,8 @@ function renderVentes(){
   const top=rows.find(r=>r[1]);$("#sVen").textContent=tot?`${int(tot)} plats · le plus vendu : ${top[0].replace(/^\S+\s/,"").replace(/&amp;/g,"&")} (${int(top[1])})`:"Rien de noté ce mois-ci";
   $("#ventes").innerHTML=`
     ${rows.map(([l,v])=>`<div class="rl" style="--c:var(--accent)"><span>${l}</span><span class="v">${v==null?"–":int(v)}${v&&tot?` <small class="pc">· ${Math.round(v/tot*100)} %</small>`:""}</span><span class="tr"><i style="width:${v?Math.max(1,v/mx*100):0}%"></i></span></div>`).join("")}
-    <div class="rl rtot"><span>Total vendu</span><span class="v">${tot==null?"–":int(tot)}</span>${tot?`<small>Midi ${int(tm||0)} · Soir ${int(ts||0)}</small>`:""}</div>`;
+    <div class="rl rtot"><span>Total vendu</span><span class="v">${tot==null?"–":int(tot)}</span>${tot?`<small>Midi ${int(tm||0)} · Soir ${int(ts||0)}</small>`:""}</div>
+    <button type="button" class="cmpgo" data-cmp="plats">⇄ Comparer avec un autre mois</button>`;
 }
 function renderRep(){renderVentes();
   const s=monthSums();const list=[];for(let d=1;d<=daysIn(S.y,S.m);d++)list.push(...evsOf(key(S.y,S.m,d)));
@@ -1124,7 +1158,7 @@ function renderGoal(live){
   const t0=new Date(y0,6,1),t1=new Date(y0+1,6,1),tPc=Math.min(1,Math.max(0,(now-t0)/(t1-t0)));
   const yTick=ym(S.y,S.m)===ym(now.getFullYear(),now.getMonth());
   el.className="goal"+(ok?" win":"");
-  el.innerHTML=`<div class="gh"><span>🎯 Objectif ${de}${esc(mo)}</span><span class="gbt"><button class="gwk" type="button" id="gWk">📊 La semaine</button><button class="gedit ic" type="button" id="gEdit" aria-label="Modifier les objectifs">✏️</button></span></div>
+  el.innerHTML=`<div class="gh"><span>🎯 Objectif ${de}${esc(mo)}</span><span class="gbt"><button class="gwk" type="button" id="gWk">📊 La semaine</button><button class="gwk" type="button" data-cmp="mois">⇄ Comparer</button><button class="gedit ic" type="button" id="gEdit" aria-label="Modifier les objectifs">✏️</button></span></div>
     <div class="gbig"><b class="num">${eur(Math.round(g.done))}</b><small>/ ${eur(g.obj)}</small><span class="gp num">${Math.floor(pc*100)} %</span></div>
     <div class="gbar${ok?" ok":""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(w)}"><i style="width:${w}%"></i>${ahead&&gone<tot?`<span class="tk" style="left:${Math.min(100,exp/g.obj*100)}%" title="Où on devrait être aujourd'hui"></span>`:""}</div>
     ${tiles}${lyTxt?`<p class="gly">${lyTxt}</p>`:""}
@@ -1180,7 +1214,7 @@ async function semOpen(lundi){
   const du=lundi.getMonth()===dim.getMonth()?String(lundi.getDate()):lundi.toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
   const titre=L===cetteSem?"Cette semaine":L===isoD(plusJ(lundiDe(new Date()),-7))?"La semaine dernière":"La semaine";
   const head=`<div class="wkh"><button type="button" data-w="-1" aria-label="Semaine d'avant">‹</button><div class="t"><b>📊 ${titre}</b><small>du ${esc(du)} au ${esc(dim.toLocaleDateString("fr-FR",{day:"numeric",month:"long"}))}</small></div><button type="button" data-w="1" aria-label="Semaine d'après"${L>=cetteSem?" disabled":""}>›</button><button type="button" data-x aria-label="Fermer">✕</button></div>`;
-  m.innerHTML=`<div class="pbox wkb" role="dialog" aria-modal="true" aria-label="Bilan de la semaine">${head}<div class="wks"><div class="wksk"></div><div class="wksk" style="height:220px"></div></div></div>`;
+  m.innerHTML=`<div class="pbox wkb" role="dialog" aria-modal="true" aria-label="Bilan de la semaine">${head}<button type="button" class="cmpgo" data-cmp="semaine" data-l="${L}">⇄ Comparer cette semaine avec une autre</button><div class="wks"><div class="wksk"></div><div class="wksk" style="height:220px"></div></div></div>`;
   let b,rows={},prev=[],evs=[];
   try{
     const mks=[...new Set([L.slice(0,7),D.slice(0,7)])];
@@ -1218,6 +1252,72 @@ async function semOpen(lundi){
     <div class="wkc"><h4>Jour par jour</h4>${jours}</div>${plats}${suite}`;
   if(window.countUp)countUp(box.querySelector(".wkhero .big"),Math.round(ca),v=>eur(Math.round(v)));
 }
+
+/* ---------- Comparer (19/12/2026, demandé par Julien, pour toute l'équipe) ----------
+   Deux périodes côte à côte : A (jaune) et B (bleu), semaine ou mois. Si une période est en cours, l'autre est coupée au même jour
+   (« à date égale »), sinon la comparaison n'aurait pas de sens. Chiffres = caisse (sans privatisations ni traiteur payés à part). */
+const CMP={type:"mois",a:null,b:null,auto:"avant",tous:false,cache:{}};
+const moisDe=d=>new Date(d.getFullYear(),d.getMonth(),1,12);
+function cmpBorne(type,d){if(type==="mois"){const a=moisDe(d);return {d0:a,n:daysIn(a.getFullYear(),a.getMonth())}}return {d0:lundiDe(d),n:7}}
+function cmpLib(type,d){if(type==="mois"){const t=d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)}
+  const l=lundiDe(d),di=plusJ(l,6);return `${l.getDate()} ${l.getMonth()!==di.getMonth()?l.toLocaleDateString("fr-FR",{month:"short"})+" ":""}– ${di.getDate()} ${di.toLocaleDateString("fr-FR",{month:"short"})}${l.getFullYear()!==new Date().getFullYear()?" "+l.getFullYear():""}`}
+function cmpBouge(type,d,n){return type==="mois"?new Date(d.getFullYear(),d.getMonth()+n,1,12):plusJ(lundiDe(d),7*n)}
+async function cmpMois(mk){if(!CMP.cache[mk])CMP.cache[mk]=rpc("suivi_mois",{p_mois:mk+"-01"}).catch(e=>{delete CMP.cache[mk];throw e});return CMP.cache[mk]}
+function cmpJours(type,d,limite){const {d0,n}=cmpBorne(type,d);const out=[];for(let i=0;i<Math.min(n,limite);i++)out.push(isoD(plusJ(d0,i)));return out}
+function cmpSomme(rows,jours){const s={ca:null,midi:null,soir:null,cl:null,jours:0,plats:{},tot:null};
+  jours.forEach(dk=>{const r=rows[dk];if(!r)return;const t=totals(r);s.ca=add(s.ca,t.ca);s.midi=add(s.midi,caMidi(r));s.soir=add(s.soir,soirCA(r));s.cl=add(s.cl,t.clients);if(t.ca!=null)s.jours++;
+    DISH.forEach(x=>{const q=add(val(r,x.k+"_midi"),val(r,x.k+"_soir"));if(q){s.plats[x.e+" "+x.l]=(s.plats[x.e+" "+x.l]||0)+q;s.tot=add(s.tot,q)}});
+    libres(r).forEach(x=>{const k="✨ "+x.nom.trim();s.plats[k]=(s.plats[k]||0)+x.qte;s.tot=add(s.tot,x.qte)})});
+  s.moy=s.jours&&s.ca!=null?s.ca/s.jours:null;return s}
+function cmpOpen(type,a){CMP.type=type||"mois";CMP.a=a||(CMP.type==="mois"?new Date(S.y,S.m,1,12):lundiDe(new Date()));CMP.auto="avant";CMP.b=cmpBouge(CMP.type,CMP.a,-1);CMP.tous=false;
+  let m=document.querySelector(".cmp-sh");
+  if(!m){m=document.createElement("div");m.className="psh cmp-sh";document.body.appendChild(m);document.documentElement.style.overflow="hidden";
+    m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-cx]")){cmpClose();return}
+      const t=e.target.closest("[data-ct],[data-ca],[data-cb],[data-cq],[data-cp]");if(!t)return;
+      if(t.dataset.ct){CMP.type=t.dataset.ct;CMP.a=CMP.type==="mois"?moisDe(CMP.a):lundiDe(CMP.a);CMP.b=CMP.auto==="an"?cmpAn(CMP.a):cmpBouge(CMP.type,CMP.a,-1);if(CMP.auto==="libre")CMP.auto="avant"}
+      else if(t.dataset.ca){CMP.a=cmpBouge(CMP.type,CMP.a,+t.dataset.ca);if(CMP.auto!=="libre")CMP.b=CMP.auto==="an"?cmpAn(CMP.a):cmpBouge(CMP.type,CMP.a,-1)}
+      else if(t.dataset.cb){CMP.b=cmpBouge(CMP.type,CMP.b,+t.dataset.cb);CMP.auto="libre"}
+      else if(t.dataset.cq){CMP.auto=t.dataset.cq;CMP.b=CMP.auto==="an"?cmpAn(CMP.a):cmpBouge(CMP.type,CMP.a,-1)}
+      else if(t.dataset.cp){CMP.tous=!CMP.tous}
+      cmpDraw()})}
+  cmpDraw()}
+function cmpAn(a){if(CMP.type==="mois")return new Date(a.getFullYear()-1,a.getMonth(),1,12);
+  const x=new Date(a);x.setFullYear(x.getFullYear()-1);return lundiDe(plusJ(x,3))}   // la même semaine l'an dernier (lundi le plus proche)
+function cmpClose(){const m=document.querySelector(".cmp-sh");if(m)m.remove();if(!document.querySelector(".wk-sh"))document.documentElement.style.overflow=""}
+async function cmpDraw(){const m=document.querySelector(".cmp-sh");if(!m)return;const tok=m._t=Symbol();
+  const T=CMP.type,ajd=new Date();ajd.setHours(12,0,0,0);const futur=d=>cmpBorne(T,d).d0>ajd;
+  const enCours=d=>{const {d0,n}=cmpBorne(T,d);return d0<=ajd&&plusJ(d0,n)>ajd};
+  // à date égale : si une période est en cours, les deux s'arrêtent au même jour
+  let lim=99,note="";for(const d of [CMP.a,CMP.b])if(enCours(d)){const k=Math.round((ajd-cmpBorne(T,d).d0)/864e5)+1;lim=Math.min(lim,k)}
+  if(lim<99)note=T==="mois"?`Mois en cours : les deux sont comparés du 1er au ${lim}.`:`Semaine en cours : les deux sont comparées du lundi au ${["","lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"][lim]}.`;
+  const per=(k,d,c,lab)=>`<div class="cmpc" style="--k:${c}"><i></i><div class="r"><button type="button" data-${k}="-1" aria-label="${lab} d'avant">‹</button><span>${esc(cmpLib(T,d))}</span><button type="button" data-${k}="1" aria-label="${lab} d'après"${futur(cmpBouge(T,d,1))?" disabled":""}>›</button></div></div>`;
+  const qk=(v,l)=>`<button type="button" data-cq="${v}" aria-pressed="${CMP.auto===v}">${l}</button>`;
+  const haut=`<div class="cmph"><b>⇄ Comparer</b><button type="button" data-cx aria-label="Fermer">✕</button></div>
+    <div class="cmpseg"><button type="button" data-ct="semaine" aria-pressed="${T==="semaine"}">Semaine</button><button type="button" data-ct="mois" aria-pressed="${T==="mois"}">Mois</button></div>
+    <div class="cmpp">${per("ca",CMP.a,"var(--accent)","Période")}${per("cb",CMP.b,"#3d8fd6","Période")}</div>
+    <div class="cmpq">${qk("avant",T==="mois"?"Le mois d'avant":"La semaine d'avant")}${qk("an",T==="mois"?"Le même mois l'an dernier":"La même semaine l'an dernier")}</div>`;
+  const keep=m.querySelector(".cmpb")?.scrollTop||0;
+  m.innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-label="Comparer deux périodes">${haut}<div class="cmpb">${m._last||'<div class="cmpsk"></div><div class="cmpsk"></div>'}</div></div>`;
+  const ja=cmpJours(T,CMP.a,lim),jb=cmpJours(T,CMP.b,lim);
+  let rows={};try{const mks=[...new Set([...ja,...jb].map(x=>x.slice(0,7)))];(await Promise.all(mks.map(cmpMois))).forEach(r=>Object.assign(rows,r||{}))}
+  catch(e){if(lost(e))return;if(m._t===tok)m.querySelector(".cmpb").innerHTML=`<div class="cmpv">Pas de connexion pour l'instant.</div>`;return}
+  if(m._t!==tok||!m.isConnected)return;
+  const A=cmpSomme(rows,ja),B=cmpSomme(rows,jb);
+  const dif=(a,b)=>{if(a==null||b==null||!b)return `<span class="d">–</span>`;const p=Math.round((a-b)/Math.abs(b)*100);return `<span class="d${p>0?" up":p<0?" dn":""}">${p>0?"+":""}${p} %</span>`};
+  const L=(n,a,b,f,g)=>`<div class="cmpl${g?" gros":""}"><span class="n">${n}</span><span class="a">${a==null?"–":f(a)}</span><span class="b">${b==null?"–":f(b)}</span>${dif(a,b)}</div>`;
+  const e0=v=>eur(Math.round(v)),hd=`<div class="cmpl hd"><span></span><span>${esc(cmpLib(T,CMP.a))}</span><span>${esc(cmpLib(T,CMP.b))}</span><span>Écart</span></div>`;
+  let h=(note?`<p class="cmpn">${esc(note)}</p>`:"")+`<div class="cmpt"><h4>Les chiffres</h4>${hd}
+    ${L("Chiffre en caisse",A.ca,B.ca,e0,1)}${L("☀️ Midi",A.midi,B.midi,e0)}${L("🌙 Soir",A.soir,B.soir,e0)}${L("Clients",A.cl,B.cl,int)}${L("Moyenne par jour",A.moy,B.moy,e0)}${L("Jours notés",A.jours||null,B.jours||null,int)}</div>`;
+  const noms=[...new Set([...Object.keys(A.plats),...Object.keys(B.plats)])].sort((x,y)=>((A.plats[y]||0)-(A.plats[x]||0))||((B.plats[y]||0)-(B.plats[x]||0)));
+  const vus=CMP.tous?noms:noms.slice(0,12);
+  h+=`<div class="cmpt"><h4>Plats vendus</h4>${hd}${L("Tous les plats",A.tot,B.tot,int,1)}${vus.map(n=>L(esc(n),A.plats[n]??null,B.plats[n]??null,int)).join("")}
+    ${noms.length>12?`<button type="button" class="cmpplus" data-cp="1">${CMP.tous?"Voir moins":`Voir les ${noms.length} plats`}</button>`:""}</div>`;
+  if(!A.jours&&!B.jours&&!noms.length)h=`<div class="cmpv">Rien de noté sur ces deux périodes.</div>`;
+  m._last=h;const b=m.querySelector(".cmpb");b.innerHTML=h;b.scrollTop=keep;
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-cmp]");if(!t||t.closest(".cmp-sh"))return;e.preventDefault();e.stopPropagation();
+  if(t.dataset.cmp==="semaine")cmpOpen("semaine",new Date(t.dataset.l+"T12:00"));else cmpOpen("mois",new Date(S.y,S.m,1,12))},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".cmp-sh"))cmpClose()});
 document.addEventListener("click",e=>{if(e.target.closest("#gWk"))semOpen()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".wk-sh"))semClose()});
 addEventListener("hashchange",()=>{if(location.hash==="#semaine")semOpen()});
