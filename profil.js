@@ -304,6 +304,12 @@ h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--fg);
 .hyg.todo .ic{background:var(--danger)!important;color:#fff!important}
 .tile h3,.card h2{font-size:19px!important}
 .tile .big.num{font-size:40px}
+/* Œil : masquer le chiffre d'affaires global (Julien) */
+.pbar .oeil{width:42px;height:44px;flex:none;display:grid;place-items:center;padding:0;border-radius:12px}
+.pbar .oeil svg{width:24px;height:24px}.pbar .oeil .barre{opacity:0;transition:opacity .2s}.pbar .oeil.on .barre{opacity:1}
+.pbar .oeil.on{background:var(--accent)!important;color:var(--encre)!important}
+html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr .gl b,.gly,#sRep,#rep .rl .v,.wkhero .big,#goal .row+.row,.cmpt:first-of-type .cmpl:is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(7)) :is(.a,.b,.d)){filter:blur(9px);user-select:none;-webkit-user-select:none}
+:is(#kpis .kpi b,.goal .gbig,.gyr .gl b,#goal .row){transition:filter .25s ease}
 /* « Changer de profil » : tout petit, on ne s'en sert presque jamais */
 .pbar .chg{height:30px!important;min-height:0!important;padding:0 10px!important;font-size:12.5px!important;font-weight:600!important;color:rgba(244,238,227,.65)!important;background:transparent!important;border-color:rgba(255,255,255,.12)!important;border-radius:9px!important}
 .pbar .chg .lg{display:none!important}
@@ -328,8 +334,12 @@ h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--fg);
     const id=get();if(!id)return;
     let b=document.getElementById("pbar")||document.querySelector(".pbar");
     if(!b){const wrap=document.querySelector(".wrap:not([hidden]):not(.gate)")||document.querySelector("#app");if(!wrap)return;b=document.createElement("div");b.className="pbar";wrap.prepend(b)}
-    b.innerHTML=`<div class="who">${avatar(id,40)}<div>${AV[id].nom}<small>Profil sur ce téléphone</small></div></div><button type="button" class="chg">Changer<span class="lg"> de profil</span></button><button type="button" class="bell" aria-label="Notifications">${BELL}<span class="nb" hidden></span></button><button type="button" class="bell gear" aria-label="Paramètres">${GEAR}</button>`;
+    b.innerHTML=`<div class="who">${avatar(id,40)}<div>${AV[id].nom}<small>Profil sur ce téléphone</small></div></div><button type="button" class="chg">Changer<span class="lg"> de profil</span></button>${id==="julien"?`<button type="button" class="oeil" aria-label="Masquer le chiffre d'affaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="barre" d="M4 4l16 16"/></svg></button>`:""}<button type="button" class="bell" aria-label="Notifications">${BELL}<span class="nb" hidden></span></button><button type="button" class="bell gear" aria-label="Paramètres">${GEAR}</button>`;
     b.querySelector(".chg").onclick=()=>picker(true);
+    // 19/12/2026 (Julien) : l'œil masque le chiffre d'affaires global (pour montrer l'appli à des amis), sur son profil seulement
+    const oe=b.querySelector(".oeil");const masque=v=>{document.documentElement.classList.toggle("masque-ca",v);if(oe){oe.classList.toggle("on",v);oe.setAttribute("aria-pressed",v);oe.setAttribute("aria-label",v?"Montrer le chiffre d'affaires":"Masquer le chiffre d'affaires")}};
+    if(oe){let v=false;try{v=localStorage.getItem("2b-masque")==="1"}catch{}masque(v);oe.onclick=()=>{const n=!document.documentElement.classList.contains("masque-ca");try{localStorage.setItem("2b-masque",n?"1":"0")}catch{}masque(n)}}
+    else document.documentElement.classList.remove("masque-ca");
     b.querySelector(".bell:not(.gear)").onclick=()=>Notifs.open();
     b.querySelector(".gear").onclick=()=>reglages();
     Notifs.badge();Notifs.start();Notes.start();Push.sync();

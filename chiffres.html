@@ -79,6 +79,9 @@ header.top{display:flex;align-items:center;gap:14px}
 .gbar{position:relative;height:20px;border-radius:99px;background:var(--sunken);border:1px solid var(--line);margin:10px 0 4px}
 .gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#f7c04a,var(--accent));transition:width 1s cubic-bezier(.2,.8,.2,1);min-width:0}
 .gbar.ok i{background:linear-gradient(90deg,#6cc58f,var(--go))}
+.goal.remplit .gbar i{animation:gfill 1.3s cubic-bezier(.2,.8,.2,1) both}.goal.remplit .gyr .gbar i{animation-delay:.25s}
+@keyframes gfill{from{width:0}}
+@media (prefers-reduced-motion:reduce){.goal.remplit .gbar i{animation:none}}
 .gbar .tk{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--fg)}
 .gtk{position:relative;height:16px;font-size:11px;font-weight:600;color:var(--muted)}
 .gtk span{position:absolute;transform:translateX(-50%);white-space:nowrap}
@@ -967,6 +970,7 @@ function renderTotals(){
   const ms=(s.ca_midi||0)+(s.ca_soir||0);   // part du midi et du soir dans la caisse (hors prestations)
   const kp=[["CA du mois",s.total==null?"–":eur(s.total),[s.presta?`dont ${eur(s.presta)} de prestations`:"",ms>0?`☀️ Midi ${Math.round(s.ca_midi/ms*100)} % · 🌙 Soir ${100-Math.round(s.ca_midi/ms*100)} %`:""].filter(Boolean).join("<br>")],["Clients du mois",s.clients==null?"–":int(s.clients),s.emp?`dont ${int(s.emp)} à emporter`:""],["Ticket moyen",s.ca&&s.clients?eur(Math.round(s.ca/s.clients*100)/100):"–",""],["Burgers vendus",s.bg==null?"–":int(s.bg),s.burgers?`dont ${int(s.burgers)} burger du mois`:""]];
   $("#kpis").innerHTML=kp.map(([a,b,c])=>`<div class="kpi"><small>${a}</small><b class="num">${b}</b>${c?`<em>${c}</em>`:""}</div>`).join("");
+  {const mk=key(S.y,S.m,1);if(s.total!=null&&S.loaded===mk&&!(window.__kpA||(window.__kpA={}))[mk]&&window.countUp){__kpA[mk]=1;countUp($("#kpis .kpi b"),Math.round(s.total*100)/100,v=>eur(Math.round(v)),900)}}   // 19/12 : le CA du mois défile une fois
   $("#tbl").innerHTML=tableHTML(true);$("#cmp").innerHTML=compactHTML();drawChart();renderRep();renderGoal(s.total);
 }
 /* Le CA du mois en détail + la liste des prestations (case « En caisse » pour ne pas oublier de les taper dans la caisse) */
@@ -1166,7 +1170,7 @@ function renderGoal(live){
     ${tiles}${lyTxt?`<p class="gly">${lyTxt}</p>`:""}
     ${yObj?`<div class="gyr"><p class="gl">📅 Année ${y0}-${String(y0+1).slice(2)} : <b class="num">${eur(Math.round(g.yDone))}</b> / ${eur(yObj)} · <b>${Math.floor(yPc*100)} %</b></p>
       <div class="gbar${yPc>=1?" ok":""}"><i style="width:${Math.min(100,yPc*100)}%"></i>${yTick&&yPc<1&&yPc>=tPc?`<span class="tk" style="left:${tPc*100}%" title="Où on devrait être aujourd'hui"></span>`:""}</div></div>`:""}`;
-  if(!(renderGoal.a||(renderGoal.a={}))[g.cur]&&window.countUp){renderGoal.a[g.cur]=1;countUp(el.querySelector(".gbig b"),Math.round(g.done),v=>eur(Math.round(v)))}
+  if(!(renderGoal.a||(renderGoal.a={}))[g.cur]&&window.countUp){renderGoal.a[g.cur]=1;countUp(el.querySelector(".gbig b"),Math.round(g.done),v=>eur(Math.round(v)));el.classList.add("remplit");setTimeout(()=>el.classList.remove("remplit"),1800)}
   if(ok&&isCur){const k="chiffres2b-goal-"+g.cur;try{if(!localStorage.getItem(k)){localStorage.setItem(k,"1");confetti()}}catch{}}
 }
 const r10=v=>Math.ceil(v/10)*10;
