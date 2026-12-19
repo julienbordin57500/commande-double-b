@@ -166,6 +166,8 @@ header.top{display:flex;align-items:center;gap:14px}
 @keyframes wksk{to{background-position:-200% 0}}
 .gwk{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);color:#fff7e6;border-radius:10px;height:32px;padding:0 10px;font-size:13px;font-weight:600;flex:none}
 .gh .gbt{display:flex;gap:6px}
+/* 19/12 : sur téléphone, les 3 boutons passent sous le titre, sur toute la largeur (le crayon était coupé) */
+#goal .gh{flex-wrap:wrap}#goal .gh .gbt{flex:1 1 100%;min-width:0}#goal .gh .gbt .gwk{flex:1 1 0;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#goal .gh .gbt .gedit{flex:none;width:40px;padding:0}
 @media (prefers-reduced-motion:reduce){.wkd .bar i,.wksk{animation:none}}
 .gcf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:60;pointer-events:none;animation:gcf linear forwards}
 @keyframes gcf{to{transform:translateY(105vh) rotate(720deg);opacity:.7}}
