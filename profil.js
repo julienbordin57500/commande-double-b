@@ -210,7 +210,7 @@
   .bnav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;width:min(430px,calc(100% - 20px));
     border-radius:30px;background:color-mix(in srgb,var(--surface,#fff) 80%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);
     border:1px solid color-mix(in srgb,var(--line,#e6e1d5) 75%,transparent);box-shadow:0 12px 32px -14px rgba(30,20,5,.45),0 2px 6px -2px rgba(30,20,5,.12);
-    view-transition-name:bnav;font-family:"Figtree",system-ui,sans-serif}
+    font-family:"Figtree",system-ui,sans-serif}
   .bnav .in{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px}
   .bnav .bul{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 5);border-radius:24px;background:color-mix(in srgb,var(--fg,#1d1b17) 8%,transparent);
     transform:translateX(calc(var(--i,0) * 100%));transition:transform .34s cubic-bezier(.3,1.2,.5,1);pointer-events:none}
@@ -232,12 +232,12 @@
   @media (prefers-reduced-motion:reduce){.bnav{transition:opacity .2s ease}.bnav.cache{transform:translateX(-50%);opacity:0}}
   /* Changement d'onglet en douceur (transition native du navigateur, rien n'attend plus longtemps) :
      la page glisse un peu dans le sens de l'onglet touché et apparaît en fondu ; barres du haut et du bas immobiles. */
-  @view-transition{navigation:auto}
+  @view-transition{navigation:none}
   .pbar{view-transition-name:pbar}
   ::view-transition-group(bnav),::view-transition-group(pbar),::view-transition-old(bnav),::view-transition-new(bnav),::view-transition-old(pbar),::view-transition-new(pbar){animation:none}
   ::view-transition-old(bnav),::view-transition-old(pbar){display:none}
   ::view-transition-new(bnav),::view-transition-new(pbar){mix-blend-mode:normal}
-  ::view-transition-group(bnav){border-radius:30px;background:var(--surface,#fff)}
+  /* 19/12/2026 : plus AUCUNE transition entre les pages (Julien). Elles faisaient clignoter la barre du bas en blanc et décaler la pastille. */
   /* 19/12/2026 (Julien : « trop lent ») : glissé court et léger ; l'ancienne page s'efface vite, la nouvelle glisse un peu. Aucune ombre (coûteuse sur iPhone). */
   /* 19/12/2026 (Julien : « enlève-le, ça marche très bien comme ça ») : plus aucun glissé entre les pages, la page change d'un coup */
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
@@ -304,6 +304,13 @@ h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--fg);
 .hyg.todo .ic{background:var(--danger)!important;color:#fff!important}
 .tile h3,.card h2{font-size:19px!important}
 .tile .big.num{font-size:40px}
+/* 19/12/2026 : la barre du haut ne dépasse JAMAIS de l'écran (avec l'œil, elle était trop large : toute la page s'élargissait
+   et la barre du bas se décalait différemment selon la page) */
+html,body{overflow-x:clip}
+.pbar{max-width:min(680px,100%)!important;min-width:0;gap:6px!important;overflow:hidden}
+.pbar .who{min-width:0;flex:1 1 auto;overflow:hidden}.pbar .who>div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar .bell,.pbar .oeil{width:40px!important;height:40px!important;flex:none}
+@media (max-width:430px){.pbar .who small{display:none!important}.pbar .chg{padding:0 8px!important}}
 /* Œil : masquer le chiffre d'affaires global (Julien) */
 .pbar .oeil{width:42px;height:44px;flex:none;display:grid;place-items:center;padding:0;border-radius:12px}
 .pbar .oeil svg{width:24px;height:24px}.pbar .oeil .barre{opacity:0;transition:opacity .2s}.pbar .oeil.on .barre{opacity:1}

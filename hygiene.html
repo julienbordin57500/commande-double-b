@@ -236,7 +236,7 @@ button{cursor:pointer}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes oil{0%{height:0;opacity:1}55%{height:100%;opacity:1}100%{height:100%;opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@view-transition{navigation:auto}
+@view-transition{navigation:none}
 .pbar{view-transition-name:pbar}
 .fermeinfo{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--sunken);border:1px solid var(--line);color:var(--muted);font-size:15px}
 .fermeinfo b{color:var(--fg)}
@@ -262,6 +262,7 @@ button{cursor:pointer}
 @keyframes fbPop{to{transform:scale(1)}}
 @keyframes fbPt{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.fete,.fete .fb,.fete .ar,.fete .dq,.fete .ck,.fete i.pt{animation:none!important}.fete .ar,.fete .ck{stroke-dashoffset:0}.fete .dq{transform:none}.fete i.pt{display:none}}
+.fermeinfo .fermic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--sunken);color:var(--muted);vertical-align:-8px;margin-right:4px}.fermeinfo .fermic svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -390,7 +391,7 @@ function renderTemp(){
   let h=`<div class="mom">${momBtn("matin","☀️ Matin")}${momBtn("soir","🌙 Soir")}</div><div class="prog"><i style="width:${done/MINE.length*100}%"></i></div>`;
   // jour ou service fermé (Aujourd'hui › Changer les jours) : rien à faire, on peut quand même noter
   const OUV=window.Profil&&Profil.ouverture;
-  if(OUV&&!OUV.ouvert(TODAY,S.moment==="matin"?"midi":"soir")&&done<MINE.length)h+=`<div class="fermeinfo">😌 <b>Fermé ${S.moment==="matin"?"ce midi":"ce soir"}</b> : pas de relevé à faire, pas de rappel. Tu peux quand même en noter si besoin.</div>`;
+  if(OUV&&!OUV.ouvert(TODAY,S.moment==="matin"?"midi":"soir")&&done<MINE.length)h+=`<div class="fermeinfo"><span class="fermic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></span> <b>Fermé ${S.moment==="matin"?"ce midi":"ce soir"}</b> : pas de relevé à faire, pas de rappel. Tu peux quand même en noter si besoin.</div>`;
   if(done===MINE.length)h+=`<div class="allok"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23"/><path d="M13 23.5l6.5 6.5L33 16.5"/></svg><div><b>Tout est relevé pour ${S.moment==="matin"?"ce matin":"ce soir"}</b><small>Merci ! Le prochain relevé : ${S.moment==="matin"?"ce soir":"demain matin"}.</small></div></div>`;
   h+=`<div class="list">${MINE.map(a=>apHTML(a,L[a.k])).join("")}</div>`;
   const nDraft=MINE.filter(a=>!L[a.k]||S.draft[a.k]?.fix).filter(a=>S.draft[a.k]&&S.draft[a.k].t!=null).length;

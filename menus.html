@@ -239,7 +239,7 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 @media (max-width:400px){.titles h1{font-size:25px}header.top .logo{width:92px;height:54px}}
 
 /* Passage d'un onglet à l'autre : fondu court, la barre du haut ne bouge pas */
-@view-transition{navigation:auto}
+@view-transition{navigation:none}
 .pbar{view-transition-name:pbar}.apps{view-transition-name:apps}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 .logo img{aspect-ratio:1000/403}

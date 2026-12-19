@@ -416,7 +416,7 @@ mark{background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:
 .biglogo .bl-t{font-family:"Figtree",system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;margin-top:7px;color:var(--fg,#1d1b17);text-align:left}
 .biglogo .bl-t b{color:#f2a516}
 /* Passage d'un onglet à l'autre : fondu court, la barre du haut ne bouge pas */
-@view-transition{navigation:auto}
+@view-transition{navigation:none}
 .pbar{view-transition-name:pbar}.apps{view-transition-name:apps}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 .logo img{aspect-ratio:1000/403}

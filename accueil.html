@@ -135,6 +135,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 @keyframes hpF{from{opacity:0}} @keyframes hpO{to{opacity:0}} @keyframes hpU{from{opacity:0;transform:translateY(60px)}} @keyframes hpD{to{transform:translateY(80px);opacity:0}}
 @keyframes hpS{0%{transform:rotate(0)}25%{transform:rotate(-12deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.hpop,.hpop .hb,.hpop .hi{animation:none!important}}
+.fermic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--sunken);color:var(--muted);margin:4px 0 2px}.fermic svg{width:26px;height:26px}
 .hyg.fine .ic,.cmd0 .ic{background:var(--go-soft);color:var(--go)}
 .tile.tool .sub{font-size:13px}
 
@@ -171,7 +172,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
   background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -8px color-mix(in srgb,var(--accent) 90%,#000)}
 .sect{font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--muted);margin:6px 4px -4px}
 
-@view-transition{navigation:auto}
+@view-transition{navigation:none}
 .pbar{view-transition-name:pbar}
 @media (prefers-reduced-motion:reduce){.newsw{transition:none}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.goal .bar i{animation:none}.tile,.card{transition:none}}
@@ -403,7 +404,7 @@ function drawHyg(d,frais){
   const ferme=OUV&&!OUV.ouvert(TODAY,MOMENT==="matin"?"midi":"soir")&&!tous;   // fermé : pas de relevé à faire
   const c=$("#cHyg");c.classList.toggle("todo",!tous&&!ferme);c.classList.toggle("fine",tous);c.classList.toggle("ferme",!!ferme);
   const pl=$("#hygS");pl.className="pill"+(tous?" ok":ferme?"":" todo");pl.textContent=tous?"✓ Fait":ferme?"Fermé":"À faire";
-  let h=ferme?`<div class="big" aria-hidden="true">😌</div><div class="sub">Fermé ${MOMENT==="matin"?"ce midi":"ce soir"} : pas de relevé</div>`
+  let h=ferme?`<div class="fermic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></div><div class="sub">Fermé ${MOMENT==="matin"?"ce midi":"ce soir"} : pas de relevé</div>`
     :`<div class="big num">${Math.min(faits,NAPP)}<small> / ${NAPP}</small></div><div class="sub">${FULL?"Frigos et congélateurs":"Vitrine"} · relevé du ${MOMENT}</div>`;
   const mini=[];
   if(FULL){

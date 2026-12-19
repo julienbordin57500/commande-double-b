@@ -444,7 +444,7 @@ tfoot td.d{background:var(--sunken)}
 .print .pn{font-size:10px;color:#6f695d;margin-top:8px}
 
 /* Passage d'un onglet à l'autre : fondu court, la barre du haut ne bouge pas */
-@view-transition{navigation:auto}
+@view-transition{navigation:none}
 .pbar{view-transition-name:pbar}.apps{view-transition-name:apps}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 .logo img{aspect-ratio:1000/403}
