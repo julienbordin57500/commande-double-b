@@ -296,7 +296,11 @@ h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--fg);
 .pbar button,.pbar .chg,.pbar .bell{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;color:#f4eee3!important;box-shadow:none!important}
 .pbar .bell.has{background:var(--accent)!important;color:var(--encre)!important}
 /* renforcé */
-:root{--bg:#eadfca;--line:#ddcfb6;--relief:0 4px 0 #d3c3a5,0 14px 28px -18px rgba(70,45,5,.5)}
+@media (prefers-color-scheme:light){:root{--bg:#eadfca;--line:#ddcfb6;--relief:0 4px 0 #d3c3a5,0 14px 28px -18px rgba(70,45,5,.5)}}
+/* Mode nuit (19/12, corrigé) : on garde le fond sombre d'origine, relief noir discret, chiffres en jaune */
+@media (prefers-color-scheme:dark){:root{--bg:#13110d;--surface:#1d1a15;--line:#302b22;--relief:0 3px 0 #000,0 12px 24px -16px rgba(0,0,0,.8)}
+  .tile .big.num{color:var(--accent)}.pbar{background:#000!important}.hero{background:#000!important}
+  .tile .ic,.card .ic{background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important;color:var(--accent)!important}}
 .hero{background:var(--encre)!important;box-shadow:inset 0 -4px 0 var(--accent),0 14px 28px -16px rgba(0,0,0,.55)!important}
 .hero::after{display:none!important}
 .hero .opill{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important}
