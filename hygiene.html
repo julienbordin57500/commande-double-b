@@ -187,6 +187,8 @@ button{cursor:pointer}
 .bar i{display:block;height:100%;border-radius:5px;background:var(--cold);transition:width 1s linear}
 .run.late .bar i{background:var(--warn)} .run.over .bar i{background:var(--bad)} .run.over{border-color:var(--bad)}
 .run.over .chrono{color:var(--bad)}
+.ren{flex:none;width:44px;height:44px;margin:-8px 0;border:0;border-radius:12px;background:transparent;font-size:18px;cursor:pointer;vertical-align:middle}
+.ren:active{background:var(--line)}
 .past{margin-top:16px}
 .past h3{font-size:17px;font-weight:700;margin:0 2px 8px}
 .pr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-bottom:6px}
@@ -501,18 +503,21 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-oil]");if(
 /* ---------- Cellule de refroidissement : 63 °C ou plus → 10 °C ou moins en 2 h maximum ---------- */
 const mins=s=>Math.floor((Date.now()-new Date(s))/60000);
 const dur=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${pad(m%60)}`;
+/* Corriger le nom : la correction s'ajoute, le nom d'origine reste gardé (historique et PDF) */
+const crayon=c=>`<button class="ren" type="button" data-ren="${esc(c.id)}" aria-label="Corriger le nom : ${esc(c.produit)}">✏️</button>`;
+const origine=c=>c.produit_origine&&c.produit_origine!==c.produit?`Nom corrigé (noté d'abord « ${c.produit_origine} »)`:"";
 function renderCell(){
   const run=S.d.refroid.filter(c=>!c.fin).sort((a,b)=>String(a.debut).localeCompare(String(b.debut)));
   const past=S.d.refroid.filter(c=>c.fin).sort((a,b)=>String(b.fin).localeCompare(String(a.fin))).slice(0,12);
   $("#v-cell").innerHTML=`<div style="margin-top:14px"></div><button class="big" type="button" id="cellNew">＋ Mettre un produit en cellule</button>
     ${run.length?run.map(c=>{const m=mins(c.debut);const cls=m>120?"over":m>=90?"late":"";
-      return `<div class="run ${cls}" data-run="${esc(c.id)}"><div class="run-h"><span class="ic" aria-hidden="true">❄️</span><span class="t"><b>${esc(c.produit)}</b><small>${c.quantite?esc(c.quantite)+" · ":""}entré à ${hm(c.debut)} à ${fr1(+c.t_debut)} · ${esc(NOMS[c.par_debut]||c.par_debut||"")}</small></span>
+      return `<div class="run ${cls}" data-run="${esc(c.id)}"><div class="run-h"><span class="ic" aria-hidden="true">❄️</span><span class="t"><b>${esc(c.produit)}</b><small>${c.quantite?esc(c.quantite)+" · ":""}entré à ${hm(c.debut)} à ${fr1(+c.t_debut)} · ${esc(NOMS[c.par_debut]||c.par_debut||"")}</small></span>${crayon(c)}
         <span class="chrono" data-chr="${esc(c.debut)}">${dur(m)}<small>${m>120?"plus de 2 h !":"reste "+dur(Math.max(0,120-m))}</small></span></div>
         <div class="bar"><i style="width:${Math.min(100,m/120*100)}%"></i></div>
         <button class="big soft" type="button" data-out="${esc(c.id)}">Sortie de cellule</button></div>`}).join("")
     :`<div class="empty"><b>❄️</b>Rien en cellule en ce moment.</div>`}
     ${past.length?`<div class="past"><h3>Derniers refroidissements</h3>${past.map(c=>{const m=Math.round((new Date(c.fin)-new Date(c.debut))/60000);
-      return `<div class="pr"><span class="t"><b>${esc(c.produit)}</b><small>${new Date(c.debut).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} · ${fr1(+c.t_debut)} → ${fr1(+c.t_fin)} en ${dur(m)}${c.action?" · "+esc(c.action):""}</small></span><span class="r ${c.ok?"ok":"bad"}">${c.ok?"✓ OK":"⚠️"}</span></div>`}).join("")}</div>`:""}`;
+      return `<div class="pr"><span class="t"><b>${esc(c.produit)}</b><small>${new Date(c.debut).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} · ${fr1(+c.t_debut)} → ${fr1(+c.t_fin)} en ${dur(m)}${c.action?" · "+esc(c.action):""}</small></span>${crayon(c)}<span class="r ${c.ok?"ok":"bad"}">${c.ok?"✓ OK":"⚠️"}</span></div>`}).join("")}</div>`:""}`;
 }
 setInterval(()=>{if(S.tab==="cell"&&!document.querySelector(".sheet"))renderCell()},30000);
 function lastProduits(){return [...new Set(S.d.refroid.map(c=>c.produit))].slice(0,8)}
@@ -530,6 +535,16 @@ document.addEventListener("click",e=>{
     const q=$("#cQ").value.trim()||null;closeSheet();const tmp={id:"tmp"+Date.now(),debut:new Date().toISOString(),produit:p,quantite:q,t_debut:t,par_debut:ME,fin:null};
     S.d.refroid.unshift(tmp);render();buzz();toast("Chrono lancé ⏱️");
     send("hyg_refroid_debut",{p_produit:p,p_quantite:tmp.quantite,p_temp:t,p_par:ME}).then(r=>{if(r.sent&&r.v){tmp.id=r.v;load()}}).catch(()=>{});return}
+  const ren=e.target.closest("[data-ren]");if(ren){const c=S.d.refroid.find(x=>x.id===ren.dataset.ren);if(!c)return;
+    openSheet(`<h3>Corriger le nom</h3><div class="sub">Les heures et les températures ne changent pas.</div>
+      <label class="lf">Produit<input id="rP" autocomplete="off" maxlength="80" value="${esc(c.produit)}"></label>
+      <button class="big" type="button" id="rGo" data-id="${esc(c.id)}">✓ Enregistrer</button><button class="big soft" type="button" data-close>Annuler</button>`,()=>{const i=$("#rP");if(i){i.focus();i.select()}});return}
+  if(e.target.closest("#rGo")){const id=e.target.closest("#rGo").dataset.id;const c=S.d.refroid.find(x=>x.id===id);const p=$("#rP").value.trim();
+    if(!p){toast("Quel produit ?");$("#rP").focus();return}
+    if(!c||String(id).startsWith("tmp")){toast("Encore en cours d'envoi, réessaie dans un instant");return}
+    closeSheet();if(p===c.produit)return;const av={...c};
+    c.produit_origine=c.produit_origine||c.produit;c.produit=p;render();buzz();
+    send("hyg_refroid_renommer",{p_id:id,p_produit:p,p_par:ME}).then(r=>{toast("Nom corrigé ✓");if(r.sent)load()}).catch(()=>{Object.assign(c,av,{produit_origine:av.produit_origine});render()});return}
   const out=e.target.closest("[data-out]");if(out){const c=S.d.refroid.find(x=>x.id===out.dataset.out);if(!c)return;const m=mins(c.debut);
     openSheet(`<h3>Sortie : ${esc(c.produit)}</h3><div class="sub">En cellule depuis ${dur(m)} (entré à ${fr1(+c.t_debut)})</div>
       <label class="lf">Température à la sortie (10 °C ou moins)<input id="oT" inputmode="decimal" autocomplete="off" placeholder="°C"></label>
@@ -583,7 +598,7 @@ function drawHist(){
     if(FULL){const [a,b]=bornes(H.k);const inP=s=>{const j=iso(new Date(s));return j>=a&&j<=b};
       ev=ev.concat((H.d.nettoyage||[]).filter(n=>inP(n.le)).map(n=>({le:n.le,h:`<div class="hrow"><span class="h">${hm(n.le)}</span><span class="t"><b>🧽 ${esc(n.nom)} nettoyé</b><small>${esc(NOMS[n.par]||n.par||"")}</small></span></div>`})),
         H.d.huile.filter(x=>inP(x.le)).map(x=>({le:x.le,h:`<div class="hrow"><span class="h">${hm(x.le)}</span><span class="t"><b>🍟 Friteuse ${x.friteuse} : huile changée</b><small>${esc(NOMS[x.par]||x.par||"")}</small></span></div>`})),
-        H.d.refroid.filter(c=>inP(c.debut)).map(c=>({le:c.debut,h:`<div class="hrow"><span class="h">${hm(c.debut)}</span><span class="t"><b>❄️ ${esc(c.produit)} en cellule</b><small>${fr1(+c.t_debut)} → ${c.fin?fr1(+c.t_fin)+" à "+hm(c.fin):"en cours"} · ${esc(NOMS[c.par_debut]||c.par_debut||"")}${c.action?" · Action : "+esc(c.action):""}</small></span>${c.fin?`<span class="v ${c.ok?"ok":"bad"}">${c.ok?"✓":"✗"}</span>`:""}</div>`})))}
+        H.d.refroid.filter(c=>inP(c.debut)).map(c=>({le:c.debut,h:`<div class="hrow"><span class="h">${hm(c.debut)}</span><span class="t"><b>❄️ ${esc(c.produit)} en cellule</b><small>${fr1(+c.t_debut)} → ${c.fin?fr1(+c.t_fin)+" à "+hm(c.fin):"en cours"} · ${esc(NOMS[c.par_debut]||c.par_debut||"")}${c.action?" · Action : "+esc(c.action):""}${origine(c)?" · "+esc(origine(c)):""}</small></span>${c.fin?`<span class="v ${c.ok?"ok":"bad"}">${c.ok?"✓":"✗"}</span>`:""}</div>`})))}
     ev.sort((a,b)=>String(b.le).localeCompare(String(a.le)));
     if(!ev.length)return `<div class="empty">Rien d'enregistré sur cette période.</div>`;
     let out="",cur="";ev.forEach(x=>{const j=new Date(x.le).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});if(j!==cur){cur=j;out+=`<div class="hday">${esc(j)}</div>`}out+=x.h});return out};
@@ -633,7 +648,7 @@ async function makePdf(debut,fin,label,mensuel,btn){
       const rf=d.refroid.filter(c=>inP(c.debut)).sort((a,b)=>a.debut.localeCompare(b.debut));
       lines.push(["h","Refroidissements en cellule (63 °C → 10 °C en 2 h maximum)"]);if(!rf.length)lines.push(["r","Aucun refroidissement noté.","","","",""]);
       rf.forEach(c=>{const m=c.fin?Math.round((new Date(c.fin)-new Date(c.debut))/60000):null;
-        lines.push(["r",new Date(c.debut).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" "+hm(c.debut),c.produit+(c.quantite?" ("+c.quantite+")":""),fr1(+c.t_debut)+" → "+(c.fin?fr1(+c.t_fin)+" en "+dur(m)+(c.ok?" · conforme":" · NON conforme"):"en cours"),NOMS[c.par_debut]||c.par_debut||"",c.action?"Action : "+c.action:""])});
+        lines.push(["r",new Date(c.debut).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" "+hm(c.debut),c.produit+(c.quantite?" ("+c.quantite+")":""),fr1(+c.t_debut)+" → "+(c.fin?fr1(+c.t_fin)+" en "+dur(m)+(c.ok?" · conforme":" · NON conforme"):"en cours"),NOMS[c.par_debut]||c.par_debut||"",[origine(c),c.action?"Action : "+c.action:""].filter(Boolean).join(" — ")])});
     }
     const PER=24;const pages=[];for(let i=0;i<lines.length;i+=PER)pages.push(lines.slice(i,i+PER));
     const n0=mensuel?1:0;

@@ -23,6 +23,9 @@ Tous les textes visibles sont en français.
 - **Record** : Accueil, hier = meilleure journée du mois → cadre « Hier » en jaune + éclats une fois (`recordFete`, `2b-record-<jour>`). Chiffres : barre d'objectif qui se remplit et CA du mois qui défile, une fois.
 - **Rappels de températures** (`push_a_envoyer`) : Julien seul reçoit matin 9 h 30, 11 h 30, 14 h et soir 18 h, 20 h 15, seulement si pas fait et service ouvert ; les autres gardent 14 h / 21 h.
 
+## Cellule : corriger un nom (22/12/2026)
+- ✏️ à côté de chaque produit (en cours et derniers refroidissements) → RPC `hyg_refroid_renommer`. Les relevés restent verrouillés (`_hyg_fige`) : la correction s'ajoute dans `hyg_refroid_noms`, `hyg_etat` renvoie le dernier nom + `produit_origine` (affiché dans l'historique et le PDF). Pas de suppression.
+
 ## Techno
 - HTML/CSS/JS pur, un fichier par page, sans framework, sans build, sans npm.
 - Données : Supabase (projet `kokjumjhpasxxxrpspng`), uniquement via des fonctions RPC protégées par le code d'équipe
