@@ -19,7 +19,7 @@ if(d)try{e.viewTransition.types.add(d)}catch(x){}else e.viewTransition.skipTrans
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
-/* Layout : en-tête commun ; calendrier du mois, détail du jour choisi, prochains événements, pense-bête ; gros « + » rond pour tout ajouter. */
+/* Layout : en-tête commun ; calendrier du mois, détail du jour choisi, une seule liste « À venir » (événements et pense-bêtes) ; gros « + » rond pour tout ajouter. */
 :root{
   --bg:#f4f2ec; --surface:#ffffff; --sunken:#f9f7f2; --line:#e6e1d5; --fg:#1d1b17; --muted:#6f695d;
   --accent:#f2a516; --accent-ink:#2a1d00; --accent-soft:#fdf1d6; --go:#2f7d4f; --danger:#c23a2b;
@@ -175,6 +175,31 @@ body{overflow-anchor:none}   /* sinon le navigateur recale la page pendant que l
 .vus .v{background:var(--note-soft);color:var(--note)} .vus .a{background:var(--accent-soft);color:var(--fg)}
 .nform label{font-size:12px;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0;display:flex;flex-direction:column;gap:4px;min-width:0}
 
+/* À venir : une ligne par événement ou pense-bête, dans l'ordre des dates */
+.avenir{padding:14px 14px 6px}
+.avenir h3{font-size:19px;font-weight:700;margin-bottom:6px}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.li:first-child{border-top:0}
+.li .dt{flex:none;width:44px;height:44px;border-radius:12px;background:var(--sunken);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.li .dt b{font-size:17px;font-weight:700}
+.li .dt small{font-size:11px;font-weight:600;color:var(--muted)}
+.li .dt.auj{background:var(--accent)} .li .dt.auj b,.li .dt.auj small{color:#1c1c1c}
+.li .dt.meme{visibility:hidden}
+.li .tx{flex:1;min-width:0}
+.li .tx b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15.5px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.li .tx small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--muted)}
+.li .tx i{font-style:normal;font-weight:600;color:var(--c)}
+.li .tx .nc{color:var(--danger);font-weight:700}
+.li .q{white-space:nowrap} .li.note .q{white-space:normal}
+.li .st{flex:none}
+.li.privatisation{--c:var(--priv)} .li.traiteur{--c:var(--trait)} .li.theme{--c:var(--theme)} .li.note{--c:var(--note)}
+.reste{display:grid;grid-template-rows:0fr;transition:grid-template-rows .46s cubic-bezier(.32,.72,0,1)}
+.reste>div{min-height:0;overflow:hidden}
+.reste>div .li:first-child{border-top:1px solid var(--line)}
+.reste.on{grid-template-rows:1fr}
+.voirt{width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;font-size:15px;font-weight:600;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.reste{transition:none}}
+
 /* Fiche client */
 .sheet,.sortie{position:fixed;inset:0;background:rgba(10,8,4,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet .box,.sortie .box{background:var(--surface);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
@@ -240,14 +265,9 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
     <div class="legend"><span><i style="background:var(--priv)"></i>Privatisation</span><span><i style="background:var(--trait)"></i>Traiteur</span><span><i style="background:var(--theme)"></i>Soirée à thème</span><span><i style="background:var(--note)"></i>Note</span><span><i style="background:var(--muted);opacity:.45"></i>Pâle = en option</span></div>
   </section>
 
-  <section class="panel" aria-label="Prochains événements">
-    <h3 style="font-size:19px;font-weight:800">À venir</h3>
-    <div class="list" id="upList"></div>
-  </section>
-
-  <section class="panel" id="noteP" aria-label="Pense-bête" hidden>
-    <h3 style="font-size:19px;font-weight:700">📌 Pense-bête</h3>
-    <div class="list" id="noteList"></div>
+  <section class="panel avenir" aria-label="À venir">
+    <h3>À venir</h3>
+    <div id="upList"></div>
   </section>
 </div>
 
@@ -339,15 +359,30 @@ function dessine(){
 }
 function render(){
   dessine();if(S.jour)plier(false);
-  const evs=S.up.filter(e=>e.type!=="note"),notes=S.up.filter(e=>e.type==="note");
-  $("#upList").innerHTML=evs.length?evs.slice(0,8).map(e=>card(e,true)).join(""):`<div class="empty">Aucune privatisation ni prestation à venir.</div>`;
-  $("#noteP").hidden=!notes.length;
-  $("#noteList").innerHTML=notes.length?notes.slice(0,12).map(e=>card(e,true)).join(""):"";
+  avenir();
 }
-function card(e,withDate){
+/* À venir : tout dans une seule liste fine ; 5 lignes, le reste se déplie */
+const NB=5;let aHTML="";
+function ligne(e,i,l){
+  const d=parse(e.jour),t=TYPES[e.type]||TYPES.privatisation,q=[];
+  if(e.heure)q.push(esc(e.heure.replace(":"," h ")));
+  if(e.type==="note"){const p=(e.pour||[]).filter(x=>!(e.vus||{})[x]).map(x=>NOMS[x]||x);if((e.pour||[]).length)q.push(p.length?`pas encore vu par ${esc(p.join(", "))}`:"vu ✓")}
+  else{if(e.personnes!=null)q.push(`${e.personnes} pers.`);
+    if(e.budget!=null)q.push(eur(+e.budget)+(e.type==="theme"?" / pers.":""));
+    if(PAYE(e)&&!e.en_caisse&&e.jour<=TODAY)q.push(`<span class="nc">pas encore en caisse</span>`)}
+  return `<button class="li ${e.type}" type="button" data-ev="${e.id}"><span class="dt${e.jour===TODAY?" auj":""}${i&&l[i-1].jour===e.jour?" meme":""}"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString("fr-FR",{month:"short"}))}</small></span>
+    <span class="tx"><b>${esc(e.client)}</b><small><i>${t.e} ${e.type==="note"?"Pense-bête":t.l}</i>${q.map(x=>` · <span class="q">${x}</span>`).join("")}</small></span>${e.statut==="option"&&e.type!=="note"?`<span class="st option">En option</span>`:""}</button>`}
+function avenir(){
+  const l=[...S.up].sort((a,b)=>(a.jour+(a.heure||"")).localeCompare(b.jour+(b.heure||""))),h=l.map(ligne),n=l.length-NB;
+  const html=!l.length?`<div class="empty">Rien de prévu pour l'instant.</div>`:n>1?`<div>${h.slice(0,NB).join("")}</div><div class="reste${S.tout?" on":""}"><div${S.tout?"":" inert"}>${h.slice(NB).join("")}</div></div><button class="voirt" type="button" id="voirT" aria-expanded="${!!S.tout}">${S.tout?"Réduire":`Voir les ${n} autres`}</button>`:`<div>${h.join("")}</div>`;
+  if(html!==aHTML){aHTML=html;$("#upList").innerHTML=html}
+}
+$("#upList").addEventListener("click",e=>{const b=e.target.closest("#voirT");if(!b)return;S.tout=!S.tout;
+  const x=$("#upList .reste");x.classList.toggle("on",S.tout);x.firstElementChild.inert=!S.tout;b.setAttribute("aria-expanded",S.tout);b.textContent=S.tout?"Réduire":`Voir les ${S.up.length-NB} autres`;aHTML=""});
+function card(e){
   const t=TYPES[e.type]||TYPES.privatisation;const meta=[];
   if(e.type==="note")return `<button class="ev note" data-ev="${e.id}"><span class="bar"></span><span class="body">
-    ${withDate?`<span class="date">${esc(shortDay(parse(e.jour)))}${e.heure?" · "+esc(e.heure):""}</span>`:e.heure?`<span class="date">🕒 ${esc(e.heure)}</span>`:""}
+    ${e.heure?`<span class="date">🕒 ${esc(e.heure)}</span>`:""}
     <b>📌 ${esc(e.client)}</b>${vusHTML(e)}${e.cree_par?`<span class="who">Noté par ${esc(NOMS[e.cree_par]||e.cree_par)}</span>`:""}</span></button>`;
   if(e.heure)meta.push(`🕒 ${esc(e.heure)}`);
   if(e.personnes!=null)meta.push(`👥 ${e.personnes} pers.`);
@@ -357,7 +392,6 @@ function card(e,withDate){
   if(e.type==="traiteur"&&e.lieu)meta.push(`📍 ${esc(e.lieu)}`);
   if(e.telephone)meta.push(`📞 ${esc(e.telephone)}`);
   return `<button class="ev ${e.type}" data-ev="${e.id}"><span class="bar"></span><span class="body">
-    ${withDate?`<span class="date">${esc(shortDay(parse(e.jour)))}</span>`:""}
     <span class="top"><b>${esc(e.client)}</b><span class="ty ${e.type}">${t.e} ${t.l}</span><span class="st ${e.statut}">${STATUTS[e.statut]||""}</span></span>
     ${meta.filter(Boolean).length?`<span class="meta">${meta.filter(Boolean).map(m=>`<span>${m}</span>`).join("")}</span>`:""}
     ${e.notes?`<span class="meta" style="white-space:normal">📝 ${esc(e.notes.length>90?e.notes.slice(0,90)+"…":e.notes)}</span>`:""}
@@ -394,7 +428,7 @@ const DOUX="cubic-bezier(.32,.72,0,1)";
 const anime=(el,im,ms)=>{if(!CALME.matches&&el.animate)return el.animate(im,{duration:ms,easing:DOUX})};
 function jourHTML(k){const list=byDay(k);
   return `<h3>${esc(longDay(parse(k)))}<small>${k===TODAY?"Aujourd'hui":"&nbsp;"}</small></h3>
-    <div class="list">${list.length?list.map(e=>card(e,false)).join(""):`<div class="empty">Rien de prévu ce jour-là.</div>`}</div>`}
+    <div class="list">${list.length?list.map(e=>card(e)).join(""):`<div class="empty">Rien de prévu ce jour-là.</div>`}</div>`}
 /* Tourner la page : fige() garde une copie de l'ancien contenu, tourne() la fait sortir pendant que le nouveau entre.
    dx = où le doigt a laissé la page (0 si on a appuyé). Que des translations : le téléphone n'a rien à recalculer. */
 function fige(el){el.parentElement.querySelectorAll(".fantome").forEach(x=>x.remove());el.getAnimations?.().forEach(a=>a.cancel());

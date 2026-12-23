@@ -34,7 +34,8 @@ Tous les textes visibles sont en français.
 ## Événements : calendrier fluide et gros « + » (23/12/2026)
 - **Appui sur un jour** (`openDay`/`closeDay`, `S.jour`) : plus de fenêtre ; le mois se replie sur la semaine (`plier`), le détail glisse dessous, la page remonte au même rythme (`monter`). « Voir tout le mois » redéplie. Flèches = semaine si un jour est ouvert, mois sinon.
 - **Tourner la page** : jour, semaine et mois suivent le doigt (`geste`, `fige`, `tourne`, copies `.fantome`). `dessine()` ne refait le calendrier que si son contenu change (sinon tout saute). `body{overflow-anchor:none}` évite un à-coup : ne pas l'enlever.
-- **Gros « + »** rond en bas à droite (`#plus`, `menuPlus`) : Privatisation, Traiteur extérieur, Soirée à thème, Pense-bête ; jour ouvert = ajout pour ce jour-là. Remplace « Nouvel événement », les deux boutons du jour et le formulaire Pense-bête du bas (la liste des notes à venir reste, cachée s'il n'y en a pas).
+- **Gros « + »** rond en bas à droite (`#plus`, `menuPlus`) : Privatisation, Traiteur extérieur, Soirée à thème, Pense-bête ; jour ouvert = ajout pour ce jour-là. Remplace « Nouvel événement », les deux boutons du jour et le formulaire Pense-bête du bas (les notes sont dans la liste « À venir »).
+- **À venir** (`avenir`, `ligne`) : une seule liste fine, événements et pense-bêtes mélangés dans l'ordre des dates, 5 lignes puis « Voir les N autres » (Julien : les grosses cartes en deux blocs étaient « trop grandes, mal faites »). Les cartes complètes (`card`) ne servent plus que dans le détail d'un jour. Version d'avant : commit `e1d7a95`.
 - Fiches : elles redescendent en se fermant (`ferme`, `.sortie`). Version d'avant : commit `1fc5452`.
 
 ## Techno
