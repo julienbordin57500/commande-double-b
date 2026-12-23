@@ -360,7 +360,7 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
     try{if(localStorage.getItem("2b-visite"))return;localStorage.setItem("2b-visite","1")}catch{return}
     const nom=AV[get()]?AV[get()].nom:"";
     const S=[["👋",`Bienvenue ${nom} !`,"Voici l'appli du Double B. Elle a 4 parties, en haut de l'écran. On fait le tour en 30 secondes."],
-      ["🛒","Commande","Appuie sur « Commander » à côté de ce qui manque. Tout se retrouve dans « À commander ». En haut, choisis Cuisine ou Bar & Salle."],
+      ["🛒","Commande","Appuie sur + à côté de ce qui manque, encore + pour en ajouter. Tout se retrouve dans « À commander ». En haut, choisis Cuisine ou Bar & Salle."],
       ["📄","Menus & devis","Colle un menu : il se met tout seul dans la belle trame. Les forfaits apéritifs et les devis sont prêts à envoyer."],
       ["📊","Chiffres","Chaque jour : clients sur place, à emporter et CA du midi et du soir. Les totaux se calculent tout seuls. Dans « Coût des plats », tu vois ce que coûte chaque plat."],
       ["📅","Événements","Privatisations, traiteur, soirées à thème et petites notes, dans un calendrier que toute l'équipe voit."],
