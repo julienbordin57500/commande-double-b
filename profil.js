@@ -509,6 +509,7 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
     const here=(location.pathname.split("/").pop()||"index.html");
     const cur=h=>h==="./"?(here==="index.html"||here===""):here===h;
     let n=0;try{const c=JSON.parse(localStorage.getItem("commande2b-cache")||"null");if(c&&c.produits)n=c.produits.filter(p=>p.acommander).length}catch{}
+    try{n+=(JSON.parse(localStorage.getItem("commande2b-courses")||"[]")||[]).filter(c=>c.v&&!c.f).length}catch{}   // liste de courses validée : ce qu'il reste à prendre
     const b=document.createElement("nav");b.className="bnav";b.setAttribute("aria-label","Parties de l'appli");
     const ix=Math.max(0,TABS.findIndex(([h])=>cur(h)));
     b.innerHTML=`<div class="in"><span class="bul sans" style="--i:${ix}" aria-hidden="true"></span>${TABS.map(([h,i,l])=>`<a href="${h}"${cur(h)?' aria-current="page"':""}><span class="bic">${IC[i]}</span>${i==="cmd"&&n?`<span class="bdot">${n>99?"99+":n}</span>`:""}<span>${l}</span></a>`).join("")}</div>`;

@@ -352,11 +352,14 @@ $("#rels").addEventListener("click",async e=>{const b=e.target.closest("[data-ra
 /* À commander : total et par fournisseur (Cuisine et Bar & Salle) */
 function drawCmd(d){
   const ps=((d&&d.produits)||[]).filter(p=>p.acommander);
-  $("#cCmd").classList.toggle("cmd0",!ps.length);
+  // Liste de courses validée (23/12/2026) : ce qu'il reste à prendre
+  const nc=(cache("commande2b-courses")||[]).filter(c=>c.v&&!c.f).length,co=nc?`<div class="sub">Liste de courses : ${nc} à prendre</div>`:"";
+  $("#cCmd").classList.toggle("cmd0",!ps.length&&!nc);
+  if(!ps.length&&nc){$("#cmd").innerHTML=`<div class="big num">${nc}</div><div class="sub">à prendre sur la liste de courses</div>`;return}
   if(!ps.length){$("#cmd").innerHTML=`<div class="big">✓</div><div class="sub">Rien à commander pour l'instant</div>`;return}
   const by={};ps.forEach(p=>by[p.fournisseur]=(by[p.fournisseur]||0)+1);
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  $("#cmd").innerHTML=`<div class="big num">${ps.length}</div><div class="sub">article${ps.length>1?"s":""} · ${top.slice(0,2).map(([f,n])=>esc(f)+" "+n).join(" · ")}${top.length>2?" · …":""}</div>`;
+  $("#cmd").innerHTML=`<div class="big num">${ps.length}</div><div class="sub">article${ps.length>1?"s":""} · ${top.slice(0,2).map(([f,n])=>esc(f)+" "+n).join(" · ")}${top.length>2?" · …":""}</div>${co}`;
 }
 /* Hier : CA et clients ; si rien n'est noté, un gros bouton pour le faire */
 const v=(r,k)=>r&&typeof r[k]==="number"?r[k]:null;
@@ -484,6 +487,7 @@ async function load(){
   if(et.status==="fulfilled"&&et.value){cache("commande2b-cache",et.value);drawCmd(et.value)}
   if(mo.status==="fulfilled"){drawHier(mo.value)}
   loadGoal().catch(e=>{lost(e)});
+  rpc("courses_liste").then(l=>{if(Array.isArray(l)){cache("commande2b-courses",l);drawCmd(cache("commande2b-cache"))}}).catch(()=>{});
   rpc("propositions_a_relancer").then(drawRel).catch(()=>{});
   if(ev.status==="rejected"&&!cache("accueil2b-ev-"+TODAY))$("#evs").innerHTML=`<div class="empty">Pas de connexion pour l'instant.</div>`;
 }
