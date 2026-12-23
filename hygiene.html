@@ -189,6 +189,9 @@ button{cursor:pointer}
 .run.over .chrono{color:var(--bad)}
 .ren{flex:none;width:44px;height:44px;margin:-8px 0;border:0;border-radius:12px;background:transparent;font-size:18px;cursor:pointer;vertical-align:middle}
 .ren:active{background:var(--line)}
+.oubli{min-height:50px;padding:8px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.oubli[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pr .ren+.ren{margin-left:-10px}
 .past{margin-top:16px}
 .past h3{font-size:17px;font-weight:700;margin:0 2px 8px}
 .pr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-bottom:6px}
@@ -506,6 +509,12 @@ const dur=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${pad(m%60)}`;
 /* Corriger le nom : la correction s'ajoute, le nom d'origine reste gardé (historique et PDF) */
 const crayon=c=>`<button class="ren" type="button" data-ren="${esc(c.id)}" aria-label="Corriger le nom : ${esc(c.produit)}">✏️</button>`;
 const origine=c=>c.produit_origine&&c.produit_origine!==c.produit?`Nom corrigé (noté d'abord « ${c.produit_origine} »)`:"";
+/* Sortie oubliée : on donne la vraie heure ; elle s'ajoute au relevé, l'heure enregistrée au départ reste gardée (historique et PDF) */
+const montre=c=>`<button class="ren" type="button" data-hs="${esc(c.id)}" aria-label="Corriger l'heure de sortie : ${esc(c.produit)}">🕒</button>`;
+const sortieC=c=>c.fin_origine?`Heure de sortie corrigée${c.sortie_par?" par "+(NOMS[c.sortie_par]||c.sortie_par):""} : ${hm(c.fin)} (notée en retard, à ${hm(c.fin_origine)})`:"";
+// « 10:15 » → la date complète : le jour de l'entrée, ou le lendemain si l'heure est avant celle de l'entrée
+const vraieSortie=(c,h)=>{if(!/^\d{1,2}:\d{2}/.test(h||""))return null;const [H,M]=h.split(":").map(Number),d=new Date(c.debut);d.setHours(H,M,0,0);if(d<=new Date(c.debut))d.setDate(d.getDate()+1);return d};
+const minEntre=(c,d)=>(d-new Date(c.debut))/60000;
 function renderCell(){
   const run=S.d.refroid.filter(c=>!c.fin).sort((a,b)=>String(a.debut).localeCompare(String(b.debut)));
   const past=S.d.refroid.filter(c=>c.fin).sort((a,b)=>String(b.fin).localeCompare(String(a.fin))).slice(0,12);
@@ -517,7 +526,7 @@ function renderCell(){
         <button class="big soft" type="button" data-out="${esc(c.id)}">Sortie de cellule</button></div>`}).join("")
     :`<div class="empty"><b>❄️</b>Rien en cellule en ce moment.</div>`}
     ${past.length?`<div class="past"><h3>Derniers refroidissements</h3>${past.map(c=>{const m=Math.round((new Date(c.fin)-new Date(c.debut))/60000);
-      return `<div class="pr"><span class="t"><b>${esc(c.produit)}</b><small>${new Date(c.debut).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} · ${fr1(+c.t_debut)} → ${fr1(+c.t_fin)} en ${dur(m)}${c.action?" · "+esc(c.action):""}</small></span>${crayon(c)}<span class="r ${c.ok?"ok":"bad"}">${c.ok?"✓ OK":"⚠️"}</span></div>`}).join("")}</div>`:""}`;
+      return `<div class="pr"><span class="t"><b>${esc(c.produit)}</b><small>${new Date(c.debut).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} · ${fr1(+c.t_debut)} → ${fr1(+c.t_fin)} en ${dur(m)}${c.action?" · "+esc(c.action):""}${sortieC(c)?"<br>"+esc(sortieC(c)):""}</small></span>${montre(c)}${crayon(c)}<span class="r ${c.ok?"ok":"bad"}">${c.ok?"✓ OK":"⚠️"}</span></div>`}).join("")}</div>`:""}`;
 }
 setInterval(()=>{if(S.tab==="cell"&&!document.querySelector(".sheet"))renderCell()},30000);
 function lastProduits(){return [...new Set(S.d.refroid.map(c=>c.produit))].slice(0,8)}
@@ -547,22 +556,42 @@ document.addEventListener("click",e=>{
     send("hyg_refroid_renommer",{p_id:id,p_produit:p,p_par:ME}).then(r=>{toast("Nom corrigé ✓");if(r.sent)load()}).catch(()=>{Object.assign(c,av,{produit_origine:av.produit_origine});render()});return}
   const out=e.target.closest("[data-out]");if(out){const c=S.d.refroid.find(x=>x.id===out.dataset.out);if(!c)return;const m=mins(c.debut);
     openSheet(`<h3>Sortie : ${esc(c.produit)}</h3><div class="sub">En cellule depuis ${dur(m)} (entré à ${fr1(+c.t_debut)})</div>
+      <button class="oubli" type="button" id="oOubli" aria-expanded="false">🕒 J'ai oublié de le noter : il est sorti plus tôt</button>
+      <label class="lf" id="oHl" hidden>Vraie heure de sortie<input id="oH" type="time"></label>
       <label class="lf">Température à la sortie (10 °C ou moins)<input id="oT" inputmode="decimal" autocomplete="off" placeholder="°C"></label>
       <div class="res" id="oR" hidden></div>
       <label class="lf" id="oAl" hidden>Qu'avez-vous fait ?<input id="oA" autocomplete="off" placeholder="Ex. : remis en cellule, produit jeté…"></label>
       <button class="big" type="button" id="oGo" data-id="${esc(c.id)}">✓ Valider la sortie</button><button class="big soft" type="button" data-close>Annuler</button>`,()=>$("#oT").focus());return}
   if(e.target.closest("#oGo")){const id=e.target.closest("#oGo").dataset.id;const c=S.d.refroid.find(x=>x.id===id);const t=parseT($("#oT").value);
     if(t==null){toast("Quelle température à la sortie ?");$("#oT").focus();return}
-    const ok=t<=10&&mins(c.debut)<=120;const a=$("#oA").value.trim();
+    const vs=sortieSaisie(c);if(vs===false)return;
+    const ok=t<=10&&(vs?minEntre(c,vs):mins(c.debut))<=120;const a=$("#oA").value.trim();
     if(!ok&&!a){$("#oAl").hidden=false;$("#oA").focus();toast("Dis ce qui a été fait");return}
     if(String(id).startsWith("tmp")){toast("Encore en cours d'envoi, réessaie dans un instant");return}
-    closeSheet();Object.assign(c,{fin:new Date().toISOString(),t_fin:t,par_fin:ME,ok,action:a||null});render();buzz();
+    closeSheet();const mnt=new Date().toISOString();Object.assign(c,{fin:mnt,t_fin:t,par_fin:ME,ok,action:a||null},vs?{fin:vs.toISOString(),fin_origine:mnt,sortie_par:ME}:{});render();buzz();
     toast(ok?"Refroidissement conforme ✓":"Noté, avec ce qui a été fait");
-    send("hyg_refroid_fin",{p_id:id,p_temp:t,p_action:a||null,p_par:ME}).then(()=>load()).catch(()=>{});return}
+    (vs?send("hyg_refroid_sortie_corriger",{p_id:id,p_fin:vs.toISOString(),p_temp:t,p_action:a||null,p_par:ME}):send("hyg_refroid_fin",{p_id:id,p_temp:t,p_action:a||null,p_par:ME})).then(()=>load()).catch(()=>{});return}
+  if(e.target.closest("#oOubli")){const l=$("#oHl"),on=l.hidden;l.hidden=!on;$("#oOubli").setAttribute("aria-expanded",on);if(on)$("#oH").focus();else $("#oH").value="";avisSortie();return}
+  const hs=e.target.closest("[data-hs]");if(hs){const c=S.d.refroid.find(x=>x.id===hs.dataset.hs);if(!c)return;
+    openSheet(`<h3>Vraie heure de sortie</h3><div class="sub">${esc(c.produit)} : entré à ${hm(c.debut)}, sortie notée à ${hm(c.fin_origine||c.fin)}. Cette heure reste gardée à côté de la bonne.</div>
+      <label class="lf">Sorti en vrai à<input id="oH" type="time" value="${c.fin_origine?new Date(c.fin).toTimeString().slice(0,5):""}"></label>
+      <button class="big" type="button" id="hGo" data-id="${esc(c.id)}">✓ Enregistrer</button><button class="big soft" type="button" data-close>Annuler</button>`,()=>$("#oH")?.focus());return}
+  if(e.target.closest("#hGo")){const id=e.target.closest("#hGo").dataset.id;const c=S.d.refroid.find(x=>x.id===id);if(!c)return;
+    const vs=sortieSaisie(c,true);if(!vs)return;
+    if(vs>new Date(c.fin_origine||c.fin)){toast("C'est après l'heure déjà notée");return}
+    if(String(id).startsWith("tmp")){toast("Encore en cours d'envoi, réessaie dans un instant");return}
+    closeSheet();const av={fin:c.fin,fin_origine:c.fin_origine,sortie_par:c.sortie_par,ok:c.ok};
+    Object.assign(c,{fin:vs.toISOString(),fin_origine:c.fin_origine||c.fin,sortie_par:ME,ok:+c.t_fin<=10&&minEntre(c,vs)<=120});render();buzz();
+    send("hyg_refroid_sortie_corriger",{p_id:id,p_fin:vs.toISOString(),p_temp:null,p_action:null,p_par:ME}).then(r=>{toast("Heure de sortie corrigée ✓");if(r.sent)load()}).catch(()=>{Object.assign(c,av);render()});return}
 });
-document.addEventListener("input",e=>{if(e.target.id!=="oT")return;const id=$("#oGo").dataset.id;const c=S.d.refroid.find(x=>x.id===id);const t=parseT(e.target.value);const r=$("#oR");
-  if(t==null){r.hidden=true;$("#oAl").hidden=true;return}const late=mins(c.debut)>120;const ok=t<=10&&!late;
-  r.hidden=false;r.className="res "+(ok?"ok":"bad");r.textContent=ok?"✓ Conforme : 10 °C ou moins en moins de 2 h":late?"⚠️ Plus de 2 heures en cellule":"⚠️ Plus de 10 °C à la sortie";$("#oAl").hidden=ok});
+/* Heure tapée dans la fenêtre : Date, null si pas demandée, false (avec un message) si elle n'est pas possible */
+function sortieSaisie(c,oblige){const i=$("#oH");if(!oblige&&$("#oHl").hidden)return null;
+  const d=vraieSortie(c,i.value);if(!d){toast("À quelle heure est-il sorti ?");i.focus();return false}
+  if(d>new Date()){toast("Cette heure n'est pas possible");i.focus();return false}return d}
+function avisSortie(){const go=$("#oGo");if(!go)return;const c=S.d.refroid.find(x=>x.id===go.dataset.id);const t=parseT($("#oT").value);const r=$("#oR");
+  if(t==null||!c){r.hidden=true;$("#oAl").hidden=true;return}const vs=$("#oHl").hidden?null:vraieSortie(c,$("#oH").value);const late=(vs?minEntre(c,vs):mins(c.debut))>120;const ok=t<=10&&!late;
+  r.hidden=false;r.className="res "+(ok?"ok":"bad");r.textContent=ok?"✓ Conforme : 10 °C ou moins en moins de 2 h":late?"⚠️ Plus de 2 heures en cellule":"⚠️ Plus de 10 °C à la sortie";$("#oAl").hidden=ok}
+document.addEventListener("input",e=>{if(e.target.id==="oT"||e.target.id==="oH")avisSortie()});
 
 /* ---------- Petites fenêtres ---------- */
 function openSheet(html,after){closeSheet();const m=document.createElement("div");m.className="sheet";m.innerHTML=`<div class="box" role="dialog">${html}</div>`;
@@ -598,7 +627,7 @@ function drawHist(){
     if(FULL){const [a,b]=bornes(H.k);const inP=s=>{const j=iso(new Date(s));return j>=a&&j<=b};
       ev=ev.concat((H.d.nettoyage||[]).filter(n=>inP(n.le)).map(n=>({le:n.le,h:`<div class="hrow"><span class="h">${hm(n.le)}</span><span class="t"><b>🧽 ${esc(n.nom)} nettoyé</b><small>${esc(NOMS[n.par]||n.par||"")}</small></span></div>`})),
         H.d.huile.filter(x=>inP(x.le)).map(x=>({le:x.le,h:`<div class="hrow"><span class="h">${hm(x.le)}</span><span class="t"><b>🍟 Friteuse ${x.friteuse} : huile changée</b><small>${esc(NOMS[x.par]||x.par||"")}</small></span></div>`})),
-        H.d.refroid.filter(c=>inP(c.debut)).map(c=>({le:c.debut,h:`<div class="hrow"><span class="h">${hm(c.debut)}</span><span class="t"><b>❄️ ${esc(c.produit)} en cellule</b><small>${fr1(+c.t_debut)} → ${c.fin?fr1(+c.t_fin)+" à "+hm(c.fin):"en cours"} · ${esc(NOMS[c.par_debut]||c.par_debut||"")}${c.action?" · Action : "+esc(c.action):""}${origine(c)?" · "+esc(origine(c)):""}</small></span>${c.fin?`<span class="v ${c.ok?"ok":"bad"}">${c.ok?"✓":"✗"}</span>`:""}</div>`})))}
+        H.d.refroid.filter(c=>inP(c.debut)).map(c=>({le:c.debut,h:`<div class="hrow"><span class="h">${hm(c.debut)}</span><span class="t"><b>❄️ ${esc(c.produit)} en cellule</b><small>${fr1(+c.t_debut)} → ${c.fin?fr1(+c.t_fin)+" à "+hm(c.fin):"en cours"} · ${esc(NOMS[c.par_debut]||c.par_debut||"")}${c.action?" · Action : "+esc(c.action):""}${origine(c)?" · "+esc(origine(c)):""}${sortieC(c)?" · "+esc(sortieC(c)):""}</small></span>${c.fin?`<span class="v ${c.ok?"ok":"bad"}">${c.ok?"✓":"✗"}</span>`:""}</div>`})))}
     ev.sort((a,b)=>String(b.le).localeCompare(String(a.le)));
     if(!ev.length)return `<div class="empty">Rien d'enregistré sur cette période.</div>`;
     let out="",cur="";ev.forEach(x=>{const j=new Date(x.le).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});if(j!==cur){cur=j;out+=`<div class="hday">${esc(j)}</div>`}out+=x.h});return out};
@@ -648,7 +677,7 @@ async function makePdf(debut,fin,label,mensuel,btn){
       const rf=d.refroid.filter(c=>inP(c.debut)).sort((a,b)=>a.debut.localeCompare(b.debut));
       lines.push(["h","Refroidissements en cellule (63 °C → 10 °C en 2 h maximum)"]);if(!rf.length)lines.push(["r","Aucun refroidissement noté.","","","",""]);
       rf.forEach(c=>{const m=c.fin?Math.round((new Date(c.fin)-new Date(c.debut))/60000):null;
-        lines.push(["r",new Date(c.debut).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" "+hm(c.debut),c.produit+(c.quantite?" ("+c.quantite+")":""),fr1(+c.t_debut)+" → "+(c.fin?fr1(+c.t_fin)+" en "+dur(m)+(c.ok?" · conforme":" · NON conforme"):"en cours"),NOMS[c.par_debut]||c.par_debut||"",[origine(c),c.action?"Action : "+c.action:""].filter(Boolean).join(" — ")])});
+        lines.push(["r",new Date(c.debut).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" "+hm(c.debut),c.produit+(c.quantite?" ("+c.quantite+")":""),fr1(+c.t_debut)+" → "+(c.fin?fr1(+c.t_fin)+" en "+dur(m)+(c.ok?" · conforme":" · NON conforme"):"en cours"),NOMS[c.par_debut]||c.par_debut||"",[origine(c),sortieC(c),c.action?"Action : "+c.action:""].filter(Boolean).join(" — ")])});
     }
     const PER=24;const pages=[];for(let i=0;i<lines.length;i+=PER)pages.push(lines.slice(i,i+PER));
     const n0=mensuel?1:0;

@@ -26,6 +26,11 @@ Tous les textes visibles sont en français.
 ## Cellule : corriger un nom (22/12/2026)
 - ✏️ à côté de chaque produit (en cours et derniers refroidissements) → RPC `hyg_refroid_renommer`. Les relevés restent verrouillés (`_hyg_fige`) : la correction s'ajoute dans `hyg_refroid_noms`, `hyg_etat` renvoie le dernier nom + `produit_origine` (affiché dans l'historique et le PDF). Pas de suppression.
 
+## Cellule : sortie oubliée, vraie heure (23/12/2026)
+- Fenêtre « Sortie » : « J'ai oublié de le noter : il est sorti plus tôt » → vraie heure. Horloge à côté des derniers refroidissements : même correction après coup.
+- RPC `hyg_refroid_sortie_corriger` → la correction s'ajoute dans `hyg_refroid_sorties` (signée, horodatée, verrouillée) ; `hyg_etat` renvoie l'heure corrigée, `fin_origine` et la conformité recalculée. Le relevé d'origine n'est jamais modifié.
+- La mention « Heure de sortie corrigée par … (notée en retard, à …) » reste visible dans la liste, l'historique et le PDF du contrôle : ne pas la cacher.
+
 ## Événements : calendrier fluide et gros « + » (23/12/2026)
 - **Appui sur un jour** (`openDay`/`closeDay`, `S.jour`) : plus de fenêtre ; le mois se replie sur la semaine (`plier`), le détail glisse dessous, la page remonte au même rythme (`monter`). « Voir tout le mois » redéplie. Flèches = semaine si un jour est ouvert, mois sinon.
 - **Tourner la page** : jour, semaine et mois suivent le doigt (`geste`, `fige`, `tourne`, copies `.fantome`). `dessine()` ne refait le calendrier que si son contenu change (sinon tout saute). `body{overflow-anchor:none}` évite un à-coup : ne pas l'enlever.
