@@ -197,11 +197,6 @@
   .npan .ni .ic{position:relative}
   .npan .ni.new b{font-weight:700}
   .npan .ni.new .ic::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#d63a2a;box-shadow:0 0 0 2px var(--surface,#fff)}
-  /* Coup de couteau pour effacer une notification (comme « Commande effectuée ») */
-  .ncut{position:relative;pointer-events:none}
-  .ncut>.niw{position:absolute;inset:0;transition:transform .32s cubic-bezier(.5,0,.75,0),opacity .32s ease-in}
-  .ncut .knife{position:absolute;left:0;top:0;width:64px;height:64px;z-index:3;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
-  .ncut svg.slash{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible}
   .npan .ne{text-align:center;color:var(--muted,#6f695d);padding:30px 16px 40px;font-size:16px;line-height:1.45}
   .npan .ne b{display:block;font-size:44px;margin-bottom:8px}
   /* Barre d'onglets en bas (refonte 2026-11-14) : une bulle flottante, comme sur l'iPhone ; une seule pastille glisse sous l'onglet ouvert.
@@ -383,26 +378,16 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
     if(!r.ok)throw new Error("net");const t=await r.text();return t?JSON.parse(t):null}
   const ESC=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
   const NK=()=>"2b-notifs-"+get();
-  /* Le couteau tranche la ligne en diagonale, les deux morceaux s'écartent, la liste se resserre */
+  /* Notification effacée : elle glisse et s'estompe, les suivantes remontent */
   function cut(block){return new Promise(res=>{
     if(!block||matchMedia("(prefers-reduced-motion: reduce)").matches){block&&block.remove();res();return}
-    const r=block.getBoundingClientRect(),W=r.width,H=r.height,L=Math.hypot(W,H);
-    const wrap=document.createElement("div");wrap.className="ncut";wrap.style.height=H+"px";
-    const a=block.cloneNode(true),b=block.cloneNode(true);
-    a.style.clipPath="polygon(0 0,100% 0,100% 100%)";b.style.clipPath="polygon(0 0,0 100%,100% 100%)";
-    const sl=document.createElementNS("http://www.w3.org/2000/svg","svg");sl.setAttribute("class","slash");sl.setAttribute("viewBox",`0 0 ${W} ${H}`);sl.setAttribute("preserveAspectRatio","none");
-    sl.innerHTML=`<line x1="0" y1="0" x2="${W}" y2="${H}" stroke="currentColor" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}"/>`;
-    const k=document.createElement("div");k.className="knife";
-    k.innerHTML=`<svg viewBox="0 0 64 64"><path d="M6 6 L40 30 L34 36 Z" fill="#e8ecef" stroke="#8a9299" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 6 L40 30" stroke="#fff" stroke-width="1.5"/><rect x="36" y="31" width="22" height="9" rx="3.5" transform="rotate(38 36 31)" fill="#5a3a22"/><circle cx="44" cy="40" r="1.4" fill="#d9b48a"/><circle cx="50" cy="44.6" r="1.4" fill="#d9b48a"/></svg>`;
-    block.replaceWith(wrap);wrap.append(b,a,sl,k);
-    const ang=Math.atan2(H,W)*180/Math.PI;
-    k.animate([{transform:`translate(-44px,-44px) rotate(${ang-38}deg)`},{transform:`translate(${W-8}px,${H-8}px) rotate(${ang-38}deg)`}],{duration:280,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"});
-    sl.querySelector("line").animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:280,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"});
-    setTimeout(()=>{const dx=Math.sin(ang*Math.PI/180)*40,dy=Math.cos(ang*Math.PI/180)*40;
-      a.style.transform=`translate(${dx}px,${-dy}px) rotate(3deg)`;a.style.opacity="0";b.style.transform=`translate(${-dx}px,${dy}px) rotate(-3deg)`;b.style.opacity="0";
-      sl.style.transition="opacity .2s";sl.style.opacity="0";k.style.transition="opacity .15s";k.style.opacity="0"},280);
-    setTimeout(()=>{wrap.style.transition="height .22s ease,margin .22s ease";wrap.style.height="0px";wrap.style.marginBottom="-8px"},580);
-    setTimeout(()=>{wrap.remove();res()},820)})}
+    // le panneau est accroché en bas : on mesure d'avance de combien il raccourcit (dh) et de combien les suivantes remontent (h)
+    const c="cubic-bezier(.32,.72,0,1)",liste=block.parentElement,boite=liste.parentElement,suite=[];for(let x=block.nextElementSibling;x;x=x.nextElementSibling)suite.push(x);
+    const pos=()=>suite[0]?suite[0].getBoundingClientRect().top-boite.getBoundingClientRect().top:0,h0=boite.offsetHeight,s0=pos(),sc=liste.scrollTop;block.style.display="none";
+    const dh=h0-boite.offsetHeight,h=s0-pos();block.style.display="";liste.scrollTop=sc;
+    block.style.pointerEvents="none";block.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateX(48px)"}],{duration:200,easing:"ease-in",fill:"forwards"});
+    const va=(x,d)=>x.animate([{transform:"translateY(0)"},{transform:`translateY(${d}px)`}],{duration:280,delay:90,easing:c,fill:"forwards"}),a=suite.map(x=>va(x,-h));if(dh)a.push(va(boite,dh));
+    Promise.race([Promise.all(a.map(x=>x.finished.catch(()=>{}))),new Promise(r=>setTimeout(r,a.length?800:200))]).then(()=>{block.remove();a.forEach(x=>x.cancel());res()})})}
   /* ---------- Notes adressées (« Pour qui ? » dans Événements) ----------
      Une note cochée pour quelqu'un s'affiche en grand à l'ouverture de l'appli, jusqu'à « J'ai vu ».
      L'auteur voit ensuite « ✓ Vu par … » sur la note. */
@@ -473,7 +458,9 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
       this.list=this.list.filter(n=>n.id!==id);this.save();this.badge();
       call("notifs_effacer",{p_profil:get(),p_id:id}).catch(()=>{});
       try{navigator.vibrate&&navigator.vibrate(15)}catch{}
-      await cut(w);if(!this.list.length)this.draw()},
+      await cut(w);if(this.list.length)return;
+      const b=document.querySelector(".npan .nbx"),h=b?b.offsetHeight:0;this.draw();const d=b?b.offsetHeight-h:0;
+      if(d>0&&!matchMedia("(prefers-reduced-motion: reduce)").matches)b.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:280,easing:"cubic-bezier(.32,.72,0,1)"})},
     ago(s){const m=Math.round((Date.now()-new Date(s))/60000);if(m<1)return "à l'instant";if(m<60)return `il y a ${m} min`;const h=Math.round(m/60);if(h<24)return `il y a ${h} h`;
       const j=Math.round(h/24);return j===1?"hier":`il y a ${j} jours`},
     draw(){const m=document.querySelector(".npan");if(!m)return;const k=this.unread();
