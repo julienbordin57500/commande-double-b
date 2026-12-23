@@ -334,22 +334,22 @@ mark{background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:
 .secsw button .e{font-size:22px}
 .secsw button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--fg)}
 .secsw .n{min-width:24px;height:24px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:13px;display:inline-grid;place-items:center;padding:0 7px}
-/* Courses du moment : une ligne discrète dans « À commander », la liste s'ouvre en fenêtre */
-.crow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:12px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
-.crow svg{flex:none;color:var(--muted)}
-.crow .cn{margin-left:auto;color:var(--muted);font-weight:500}
-.cadd{display:flex;gap:8px}
-.cadd input{flex:1;min-width:0;height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--sunken);color:var(--fg);font:inherit;font-size:17px;padding:0 12px}
-.cadd .btn{width:auto;flex:none;height:52px;padding:0 16px}
-.clist{display:grid}
-.cit{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;font-size:17px;text-align:left;cursor:pointer}
-.cit:last-child{border-bottom:0}
-.cit .rd{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
-.cit .rd svg{width:15px;height:15px}
-.cit .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-.cit small{color:var(--muted);font-size:13px}
-.cit[aria-pressed="true"] .rd{background:var(--accent);border-color:var(--accent);color:#1d1b17}
-.cit[aria-pressed="true"] .nm{text-decoration:line-through;color:var(--muted)}
+/* Liste de courses (préfixe co- : .crow et .clist servent déjà à la comparaison des prix) */
+.tabs{grid-template-columns:1fr 1.45fr 1.15fr}
+.tabs button{font-size:15px;gap:6px;padding:0 4px;white-space:nowrap}
+.co-add{display:flex;gap:8px;margin-top:16px}
+.co-add input{flex:1;min-width:0;height:54px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:inherit;font-size:17px;padding:0 14px}
+.co-add .btn{flex:none;height:54px}
+.co-box{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--relief,none)}
+.co-h{padding:12px 16px 4px;font-size:14px;font-weight:600;color:var(--muted)}
+.co-it{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 10px 8px 16px;border-top:1px solid var(--line)}
+.co-h+.co-it{border-top:0}
+.co-nm{flex:1;min-width:0;padding:6px 0;border:0;background:none;color:var(--fg);font:inherit;font-size:17px;font-weight:600;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.co-nm small,.cmd-item .name .co-par{color:var(--muted);font-size:13px;font-weight:500;margin-left:6px}
+.co-it input{flex:1;min-width:0;height:44px;border:1.5px solid var(--accent);border-radius:12px;background:var(--sunken);color:var(--fg);font:inherit;font-size:17px;padding:0 12px}
+.co-it .ib{width:44px;height:44px}
+.co-it .btn{height:44px;padding:0 14px}
+.co-go{width:100%;height:56px;margin-top:14px;font-size:17px}
 /* Boutons ✏️ ✖️ sur chaque article */
 .item .name>span:first-child,.cmd-item .name>span:first-child{flex:1 1 120px;min-width:0}
 .ib{flex:none;width:38px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted);padding:0}
@@ -466,6 +466,7 @@ mark{background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:
   <div class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="liste" aria-selected="true">Produits</button>
     <button role="tab" data-tab="commande" aria-selected="false">À commander <span class="badge" id="badge" hidden></span></button>
+    <button role="tab" data-tab="courses" aria-selected="false">Courses <span class="badge" id="coBadge" hidden></span></button>
   </div>
 
   <section id="view-liste">
@@ -494,7 +495,11 @@ mark{background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:
     </div>
   </section>
 
-  <section id="view-commande" hidden><button type="button" class="crow" id="coursesRow"></button><div id="commande"></div>
+  <section id="view-courses" hidden>
+    <form class="co-add" id="coAdd" autocomplete="off"><input id="coNom" maxlength="200" enterkeyhint="done" placeholder="ex. piles, persil" aria-label="À acheter"><button class="btn" type="submit">Ajouter</button></form>
+    <div id="coListe"></div>
+  </section>
+  <section id="view-commande" hidden><div id="coCmd"></div><div id="commande"></div>
     <div class="links"><button class="linkbtn" id="histBtn" type="button">🕘 Historique des commandes</button></div></section>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -582,7 +587,7 @@ async function refresh(){
     const d=await rpc("etat");if(S.pending>0||S.busy)return;
     useData(d);store.set("commande2b-cache",JSON.stringify(d));
     setSync("À jour","ok");
-    rpc("courses_liste").then(l=>{if(Array.isArray(l)&&!S.pending&&!OUT.length)setCourses(l)}).catch(()=>{});
+    rpc("courses_liste").then(l=>{if(Array.isArray(l)&&!S.pending&&!S.busy&&!OUT.length)setCourses(l)}).catch(()=>{});
     const a=document.activeElement;if(!(a&&(a.matches(".qty")||a.matches(".unit")))&&!document.querySelector(".sheet"))render();
   }catch(e){
     if(e.code==="28000"){store.del(CK);S.code=null;showGate("Le code a changé. Entre le nouveau code.");return}
@@ -717,7 +722,7 @@ function supList(){return allSups().filter(f=>(S.supSec[f]||"cuisine")===S.sec||
 function itemsOf(f){return [...S.items.values()].filter(p=>p.fournisseur===f&&inSec(p)).sort((a,b)=>a.ordre-b.ordre||a.nom.localeCompare(b.nom,"fr"))}
 function render(){
   const sups=supList();const all=[...S.items.values()];const mine=all.filter(inSec);const n=mine.filter(p=>p.acommander).length;
-  const b=$("#badge");b.hidden=!n;b.textContent=n;
+  majBadge();
   ["cuisine","boissons"].forEach(sec=>{const k=all.filter(p=>(p.section||"cuisine")===sec&&p.acommander).length;const el=$(sec==="cuisine"?"#nCuisine":"#nBoissons");el.hidden=!k;el.textContent=k});
   document.querySelectorAll("[data-sec]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sec===S.sec));
   $("#addTitle").textContent="Ajouter un produit — "+SECN[S.sec];
@@ -789,34 +794,49 @@ function noteSheet(p){
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fin(inp.value)}});
 }
 
-/* Courses du moment : liste provisoire partagée, sans fournisseur, jamais dans les produits. Touché = acheté :
-   l'article reste barré tant que la fenêtre est ouverte (retoucher pour annuler), puis disparaît. */
+/* Liste de courses : provisoire, partagée, sans fournisseur, jamais dans les produits. On la prépare dans l'onglet Courses
+   (ajouter, corriger, retirer), « Valider » l'envoie dans « À commander » pour toute l'équipe ; « Acheté » la vide. */
 let COURSES=[];try{COURSES=JSON.parse(store.get("commande2b-courses")||"[]")}catch{COURSES=[]}
+let coEdit=null;   // article en cours de correction : la liste n'est pas redessinée pendant ce temps
+function majBadge(){const n=[...S.items.values()].filter(p=>inSec(p)&&p.acommander).length+COURSES.filter(c=>c.v).length;const b=$("#badge");b.hidden=!n;b.textContent=n}
 function setCourses(l){COURSES=l;store.set("commande2b-courses",JSON.stringify(l));drawCourses()}
+const coPar=c=>c.par?esc(cap1(c.par)):"";
 function drawCourses(){
-  const n=COURSES.length;
-  $("#coursesRow").innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Courses du moment<span class="cn">${n?n+" ›":"Ajouter ›"}</span>`;
-  const m=$(".sheet.courses");if(m)m.maj()}
-function openCourses(){
-  const m=document.createElement("div");m.className="sheet courses";const faits=new Map();   // achetés pendant que la fenêtre est ouverte
-  m.innerHTML=`<div class="box" role="dialog" aria-label="Courses du moment"><h3>Courses du moment</h3>
-    <form class="cadd" autocomplete="off"><input id="cNom" maxlength="200" enterkeyhint="done" placeholder="ex. piles, persil" aria-label="À acheter"><button class="btn" type="submit">Ajouter</button></form>
-    <div class="clist"></div></div>`;
-  m.maj=()=>{const ids=new Set(COURSES.map(c=>c.id)),l=[...COURSES,...[...faits.values()].filter(c=>!ids.has(c.id))];
-    m.querySelector(".clist").innerHTML=l.length?l.map(c=>`<button type="button" class="cit" data-c="${esc(c.id)}" aria-pressed="${!ids.has(c.id)}"><span class="rd" aria-hidden="true">${CHECK}</span><span class="nm">${esc(c.nom)}</span>${c.par?`<small>${esc(cap1(c.par))}</small>`:""}</button>`).join("")
-      :`<div class="sub" style="margin:4px 0">Rien à acheter. Touche un article une fois acheté, il disparaît.</div>`};
-  document.body.appendChild(m);m.maj();const inp=m.querySelector("#cNom");
-  m.querySelector("form").addEventListener("submit",e=>{e.preventDefault();
-    // « piles, persil » = deux articles ; « 1,5 L de lait » reste entier
-    const noms=inp.value.split(/,(?!\d)|\n/).map(x=>cap1(x.trim()).slice(0,80)).filter(Boolean);inp.value="";inp.focus();if(!noms.length)return;
-    const neufs=noms.map(nom=>({id:crypto.randomUUID(),nom,par:profil()}));setCourses([...COURSES,...neufs]);
-    neufs.forEach(c=>send("course_ajouter",{p_id:c.id,p_nom:c.nom,p_par:c.par}).catch(()=>{}))});
-  m.addEventListener("click",e=>{if(e.target===m){m.remove();return}
-    const b=e.target.closest("[data-c]");if(!b)return;const id=b.dataset.c,c=COURSES.find(x=>x.id===id);
-    if(c){faits.set(id,c);setCourses(COURSES.filter(x=>x.id!==id))}else if(faits.has(id)){const f=faits.get(id);faits.delete(id);setCourses([...COURSES,f])}else return;
-    if(navigator.vibrate)navigator.vibrate(8);send("course_faite",{p_id:id,p_fait:!!c}).catch(()=>{})});
-}
-$("#coursesRow").onclick=openCourses;drawCourses();
+  majBadge();const att=COURSES.filter(c=>!c.v),val=COURSES.filter(c=>c.v);
+  const b=$("#coBadge");b.hidden=!att.length;b.textContent=att.length;
+  if(!coEdit){
+    const it=c=>`<div class="co-it" data-co="${esc(c.id)}"><button type="button" class="co-nm" data-coed>${esc(c.nom)}${c.par?`<small>${coPar(c)}</small>`:""}</button><button type="button" class="ib" data-coed aria-label="Modifier ${esc(c.nom)}">${PEN}</button><button type="button" class="ib x" data-codel aria-label="Retirer ${esc(c.nom)}">${CROSS}</button></div>`;
+    $("#coListe").innerHTML=(att.length?`<div class="co-box"><div class="co-h">À valider</div>${att.map(it).join("")}</div><button type="button" class="btn co-go" id="coGo">Valider la liste (${att.length})</button>`:"")
+      +(val.length?`<div class="co-box"><div class="co-h">Validé, dans « À commander »</div>${val.map(it).join("")}</div>`:"")
+      ||`<div class="empty"><strong>Liste de courses vide</strong>Écris ce qu'il faut acheter, puis valide : toute l'équipe le verra dans « À commander ».</div>`}
+  if(!S.busy)$("#coCmd").innerHTML=val.length?`<section class="cmd-sup" data-open="true" style="--c:var(--accent)"><header style="cursor:default"><span class="cnom"><h2>Liste de courses</h2><span>${val.length} article${val.length>1?"s":""}</span></span></header><div class="cmd-body">${val.map(c=>`<div class="cmd-item"><div class="name"><span>${esc(c.nom)}</span>${c.par?`<small class="co-par">${coPar(c)}</small>`:""}</div><button type="button" class="okc" data-cook="${esc(c.id)}" aria-label="${esc(c.nom)} est acheté"><span class="ring">${CHECK}</span>Acheté</button></div>`).join("")}</div></section>`:""}
+function coFin(garder){   // fin de correction : enregistre si le nom a changé
+  if(!coEdit)return;const id=coEdit,inp=$("#coListe input"),n=inp?inp.value.trim().replace(/\s+/g," ").slice(0,80):"";coEdit=null;
+  const c=COURSES.find(x=>x.id===id);
+  if(garder&&c&&n&&n!==c.nom){setCourses(COURSES.map(x=>x.id===id?{...x,nom:n}:x));send("course_modifier",{p_id:id,p_nom:n}).then(()=>toast("Modifié ✓")).catch(()=>{})}
+  else drawCourses()}
+$("#coAdd").addEventListener("submit",e=>{e.preventDefault();const inp=$("#coNom");
+  // « piles, persil » = deux articles ; « 1,5 L de lait » reste entier
+  const noms=inp.value.split(/,(?!\d)|\n/).map(x=>cap1(x.trim()).slice(0,80)).filter(Boolean);inp.value="";inp.focus();if(!noms.length)return;coFin(true);
+  const neufs=noms.map(nom=>({id:crypto.randomUUID(),nom,par:profil(),v:false}));setCourses([...COURSES,...neufs]);
+  neufs.forEach(c=>send("course_ajouter",{p_id:c.id,p_nom:c.nom,p_par:c.par}).catch(()=>{}))});
+$("#coListe").addEventListener("keydown",e=>{if(!e.target.matches("input"))return;if(e.key==="Enter"){e.preventDefault();coFin(true)}else if(e.key==="Escape")coFin(false)});
+$("#coListe").addEventListener("click",e=>{
+  if(e.target.closest("[data-cosave]")){coFin(true);return}
+  if(e.target.closest("#coGo")){coFin(true);const ids=COURSES.filter(c=>!c.v).map(c=>c.id);if(!ids.length)return;
+    setCourses(COURSES.map(c=>({...c,v:true})));if(navigator.vibrate)navigator.vibrate(12);
+    send("courses_valider",{p_ids:ids}).then(()=>toast("Liste envoyée dans « À commander » ✓")).catch(()=>{});return}
+  const l=e.target.closest("[data-co]");if(!l)return;const id=l.dataset.co;
+  if(e.target.closest("[data-codel]")){coFin(true);const c=COURSES.find(x=>x.id===id);setCourses(COURSES.filter(x=>x.id!==id));
+    send("course_faite",{p_id:id,p_fait:true}).then(()=>toast((c?c.nom:"Article")+" retiré")).catch(()=>{});return}
+  if(e.target.closest("[data-coed]")){coFin(true);const c=COURSES.find(x=>x.id===id),r=$(`#coListe [data-co="${CSS.escape(id)}"]`);if(!c||!r)return;coEdit=id;
+    r.innerHTML=`<input maxlength="80" enterkeyhint="done" aria-label="Corriger ${esc(c.nom)}" value="${esc(c.nom)}"><button type="button" class="btn" data-cosave>OK</button>`;
+    const i=r.querySelector("input");i.focus();i.setSelectionRange(i.value.length,i.value.length)}});
+$("#coCmd").addEventListener("click",async e=>{const b=e.target.closest("[data-cook]");if(!b||b.classList.contains("on"))return;
+  const id=b.dataset.cook,c=COURSES.find(x=>x.id===id),row=b.closest(".cmd-item"),vite=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  b.classList.add("on");S.busy=true;await new Promise(r=>setTimeout(r,vite?0:260));row.style.height=row.offsetHeight+"px";row.classList.add("gone");await new Promise(r=>setTimeout(r,vite?0:320));
+  S.busy=false;setCourses(COURSES.filter(x=>x.id!==id));send("course_faite",{p_id:id,p_fait:true}).then(()=>toast((c?c.nom:"Article")+" : acheté ✓")).catch(()=>{})});
+drawCourses();
 
 /* Petites fenêtres (confirmations, choix) : gros boutons, rien de caché */
 function ask(title,text,buttons){return new Promise(res=>{
@@ -1314,7 +1334,7 @@ $("#invite").onclick=async()=>{
 };
 $("#logout").onclick=()=>{store.del(CK);S.code=null;clearInterval(pollT);showGate()};
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
-  const tab=b.dataset.tab;["liste","commande"].forEach(t=>$("#view-"+t).hidden=t!==tab);
+  const tab=b.dataset.tab;["liste","commande","courses"].forEach(t=>$("#view-"+t).hidden=t!==tab);
   document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));window.scrollTo({top:0});
 });
 /* Depuis l'écran « Aujourd'hui » : ouvrir directement « À commander » */
