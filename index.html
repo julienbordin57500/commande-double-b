@@ -334,6 +334,22 @@ mark{background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:
 .secsw button .e{font-size:22px}
 .secsw button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--fg)}
 .secsw .n{min-width:24px;height:24px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:13px;display:inline-grid;place-items:center;padding:0 7px}
+/* Courses du moment : une ligne discrète dans « À commander », la liste s'ouvre en fenêtre */
+.crow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:12px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.crow svg{flex:none;color:var(--muted)}
+.crow .cn{margin-left:auto;color:var(--muted);font-weight:500}
+.cadd{display:flex;gap:8px}
+.cadd input{flex:1;min-width:0;height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--sunken);color:var(--fg);font:inherit;font-size:17px;padding:0 12px}
+.cadd .btn{width:auto;flex:none;height:52px;padding:0 16px}
+.clist{display:grid}
+.cit{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.cit:last-child{border-bottom:0}
+.cit .rd{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
+.cit .rd svg{width:15px;height:15px}
+.cit .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.cit small{color:var(--muted);font-size:13px}
+.cit[aria-pressed="true"] .rd{background:var(--accent);border-color:var(--accent);color:#1d1b17}
+.cit[aria-pressed="true"] .nm{text-decoration:line-through;color:var(--muted)}
 /* Boutons ✏️ ✖️ sur chaque article */
 .item .name>span:first-child,.cmd-item .name>span:first-child{flex:1 1 120px;min-width:0}
 .ib{flex:none;width:38px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted);padding:0}
@@ -478,7 +494,7 @@ mark{background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:
     </div>
   </section>
 
-  <section id="view-commande" hidden><div id="commande"></div>
+  <section id="view-commande" hidden><button type="button" class="crow" id="coursesRow"></button><div id="commande"></div>
     <div class="links"><button class="linkbtn" id="histBtn" type="button">🕘 Historique des commandes</button></div></section>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -566,6 +582,7 @@ async function refresh(){
     const d=await rpc("etat");if(S.pending>0||S.busy)return;
     useData(d);store.set("commande2b-cache",JSON.stringify(d));
     setSync("À jour","ok");
+    rpc("courses_liste").then(l=>{if(Array.isArray(l)&&!S.pending&&!OUT.length)setCourses(l)}).catch(()=>{});
     const a=document.activeElement;if(!(a&&(a.matches(".qty")||a.matches(".unit")))&&!document.querySelector(".sheet"))render();
   }catch(e){
     if(e.code==="28000"){store.del(CK);S.code=null;showGate("Le code a changé. Entre le nouveau code.");return}
@@ -771,6 +788,35 @@ function noteSheet(p){
   m.addEventListener("click",e=>{if(e.target===m)return fin();const b=e.target.closest("[data-a]");if(!b)return;fin(b.dataset.a==="ok"?inp.value:b.dataset.a==="del"?"":undefined)});
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fin(inp.value)}});
 }
+
+/* Courses du moment : liste provisoire partagée, sans fournisseur, jamais dans les produits. Touché = acheté :
+   l'article reste barré tant que la fenêtre est ouverte (retoucher pour annuler), puis disparaît. */
+let COURSES=[];try{COURSES=JSON.parse(store.get("commande2b-courses")||"[]")}catch{COURSES=[]}
+function setCourses(l){COURSES=l;store.set("commande2b-courses",JSON.stringify(l));drawCourses()}
+function drawCourses(){
+  const n=COURSES.length;
+  $("#coursesRow").innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Courses du moment<span class="cn">${n?n+" ›":"Ajouter ›"}</span>`;
+  const m=$(".sheet.courses");if(m)m.maj()}
+function openCourses(){
+  const m=document.createElement("div");m.className="sheet courses";const faits=new Map();   // achetés pendant que la fenêtre est ouverte
+  m.innerHTML=`<div class="box" role="dialog" aria-label="Courses du moment"><h3>Courses du moment</h3>
+    <form class="cadd" autocomplete="off"><input id="cNom" maxlength="200" enterkeyhint="done" placeholder="ex. piles, persil" aria-label="À acheter"><button class="btn" type="submit">Ajouter</button></form>
+    <div class="clist"></div></div>`;
+  m.maj=()=>{const ids=new Set(COURSES.map(c=>c.id)),l=[...COURSES,...[...faits.values()].filter(c=>!ids.has(c.id))];
+    m.querySelector(".clist").innerHTML=l.length?l.map(c=>`<button type="button" class="cit" data-c="${esc(c.id)}" aria-pressed="${!ids.has(c.id)}"><span class="rd" aria-hidden="true">${CHECK}</span><span class="nm">${esc(c.nom)}</span>${c.par?`<small>${esc(cap1(c.par))}</small>`:""}</button>`).join("")
+      :`<div class="sub" style="margin:4px 0">Rien à acheter. Touche un article une fois acheté, il disparaît.</div>`};
+  document.body.appendChild(m);m.maj();const inp=m.querySelector("#cNom");
+  m.querySelector("form").addEventListener("submit",e=>{e.preventDefault();
+    // « piles, persil » = deux articles ; « 1,5 L de lait » reste entier
+    const noms=inp.value.split(/,(?!\d)|\n/).map(x=>cap1(x.trim()).slice(0,80)).filter(Boolean);inp.value="";inp.focus();if(!noms.length)return;
+    const neufs=noms.map(nom=>({id:crypto.randomUUID(),nom,par:profil()}));setCourses([...COURSES,...neufs]);
+    neufs.forEach(c=>send("course_ajouter",{p_id:c.id,p_nom:c.nom,p_par:c.par}).catch(()=>{}))});
+  m.addEventListener("click",e=>{if(e.target===m){m.remove();return}
+    const b=e.target.closest("[data-c]");if(!b)return;const id=b.dataset.c,c=COURSES.find(x=>x.id===id);
+    if(c){faits.set(id,c);setCourses(COURSES.filter(x=>x.id!==id))}else if(faits.has(id)){const f=faits.get(id);faits.delete(id);setCourses([...COURSES,f])}else return;
+    if(navigator.vibrate)navigator.vibrate(8);send("course_faite",{p_id:id,p_fait:!!c}).catch(()=>{})});
+}
+$("#coursesRow").onclick=openCourses;drawCourses();
 
 /* Petites fenêtres (confirmations, choix) : gros boutons, rien de caché */
 function ask(title,text,buttons){return new Promise(res=>{
