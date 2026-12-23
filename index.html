@@ -1051,6 +1051,7 @@ function openEdit(id){
     <div class="field"><label for="eNom">Nom</label><input id="eNom" maxlength="80" value="${esc(p.nom)}"></div>
     <div class="field"><label for="eFour">Fournisseur</label><select id="eFour">${allSups().map(f=>`<option${f===p.fournisseur?" selected":""}>${esc(f)}</option>`).join("")}</select></div>
     <div class="field"><label>Partie</label><div class="seg"><button type="button" data-es="cuisine" aria-pressed="${sec==="cuisine"}">🍳 Cuisine</button><button type="button" data-es="boissons" aria-pressed="${sec==="boissons"}">🍸 Bar &amp; Salle</button></div></div>
+    <div class="field"><label for="eNote">Note</label><input id="eNote" maxlength="120" enterkeyhint="done" placeholder="ex. pour l'apéro de samedi" value="${esc(p.note||"")}">${p.acommander?"":`<div class="sub" style="margin:6px 0 0">Avec une note, l'article passe dans « À commander ».</div>`}</div>
     <div class="acts"><button class="btn" type="button" id="eSave">Enregistrer</button><button class="btn soft" type="button" id="eCancel">Annuler</button></div></div>`;
   document.body.appendChild(m);
   m.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{sec=b.dataset.es;m.querySelectorAll("[data-es]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
@@ -1058,9 +1059,14 @@ function openEdit(id){
   $("#eSave").onclick=()=>{
     const nom=$("#eNom").value.trim(),f=$("#eFour").value;if(!nom){$("#eNom").focus();return}
     const champs={};if(nom!==p.nom)champs.nom=nom;if(f!==p.fournisseur)champs.fournisseur=f;if(sec!==(p.section||"cuisine"))champs.section=sec;
+    // Note : même règle que noteSheet ; sur un article pas coché, elle le met dans « À commander » (quantité habituelle comprise)
+    const note=$("#eNote").value.trim();
+    if(note!==(p.note||"")){champs.note=note;p.note=note||null;
+      if(note&&!p.acommander){p.acommander=true;champs.acommander=true;
+        if(p.qte==null&&p.qh&&+p.qh.q>0){p.qte=+p.qh.q;champs.qte=p.qte;if(p.qh.u){p.unite=p.qh.u;champs.unite=p.qh.u}}}}
     close();if(!Object.keys(champs).length)return;
     Object.assign(p,{nom,fournisseur:f,section:sec});render();
-    send("maj_produit",{p_id:p.id,p_champs:champs}).then(()=>toast(sec!==S.sec?`Déplacé dans ${SECN[sec]}`:"Article modifié")).catch(()=>{});
+    send("maj_produit",{p_id:p.id,p_champs:champs}).then(()=>toast(champs.section&&sec!==S.sec?`Déplacé dans ${SECN[sec]}`:champs.acommander?"Note ajoutée, article à commander ✓":"Article modifié")).catch(()=>{});
   };
 }
 
