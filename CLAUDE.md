@@ -26,6 +26,12 @@ Tous les textes visibles sont en français.
 ## Cellule : corriger un nom (22/12/2026)
 - ✏️ à côté de chaque produit (en cours et derniers refroidissements) → RPC `hyg_refroid_renommer`. Les relevés restent verrouillés (`_hyg_fige`) : la correction s'ajoute dans `hyg_refroid_noms`, `hyg_etat` renvoie le dernier nom + `produit_origine` (affiché dans l'historique et le PDF). Pas de suppression.
 
+## Événements : calendrier fluide et gros « + » (23/12/2026)
+- **Appui sur un jour** (`openDay`/`closeDay`, `S.jour`) : plus de fenêtre ; le mois se replie sur la semaine (`plier`), le détail glisse dessous, la page remonte au même rythme (`monter`). « Voir tout le mois » redéplie. Flèches = semaine si un jour est ouvert, mois sinon.
+- **Tourner la page** : jour, semaine et mois suivent le doigt (`geste`, `fige`, `tourne`, copies `.fantome`). `dessine()` ne refait le calendrier que si son contenu change (sinon tout saute). `body{overflow-anchor:none}` évite un à-coup : ne pas l'enlever.
+- **Gros « + »** rond en bas à droite (`#plus`, `menuPlus`) : Privatisation, Traiteur extérieur, Soirée à thème, Pense-bête ; jour ouvert = ajout pour ce jour-là. Remplace « Nouvel événement », les deux boutons du jour et le formulaire Pense-bête du bas (la liste des notes à venir reste, cachée s'il n'y en a pas).
+- Fiches : elles redescendent en se fermant (`ferme`, `.sortie`). Version d'avant : commit `1fc5452`.
+
 ## Techno
 - HTML/CSS/JS pur, un fichier par page, sans framework, sans build, sans npm.
 - Données : Supabase (projet `kokjumjhpasxxxrpspng`), uniquement via des fonctions RPC protégées par le code d'équipe

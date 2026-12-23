@@ -19,7 +19,7 @@ if(d)try{e.viewTransition.types.add(d)}catch(x){}else e.viewTransition.skipTrans
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
-/* Layout : en-tête commun ; bouton « Nouvel événement », calendrier du mois, détail du jour choisi, prochains événements. */
+/* Layout : en-tête commun ; calendrier du mois, détail du jour choisi, prochains événements, pense-bête ; gros « + » rond pour tout ajouter. */
 :root{
   --bg:#f4f2ec; --surface:#ffffff; --sunken:#f9f7f2; --line:#e6e1d5; --fg:#1d1b17; --muted:#6f695d;
   --accent:#f2a516; --accent-ink:#2a1d00; --accent-soft:#fdf1d6; --go:#2f7d4f; --danger:#c23a2b;
@@ -60,8 +60,6 @@ header.top{display:flex;align-items:center;gap:14px}
 .btn.soft{background:var(--sunken);border:1px solid var(--line);color:var(--fg)}
 .btn.danger{background:var(--danger);color:#fff}
 .btn:disabled{opacity:.55}
-.new{width:100%;height:62px;font-size:18px;margin-top:16px;border-radius:16px}
-.new span{font-size:24px;line-height:1}
 
 /* Calendrier */
 .cal{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px}
@@ -84,6 +82,58 @@ header.top{display:flex;align-items:center;gap:14px}
 @media (min-width:560px){.day{min-height:78px}.day .t{height:auto;line-height:1.3;font-size:11px;font-weight:600;color:#fff;padding:1px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600;margin-top:10px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
+
+/* Appui sur un jour (comme le calendrier de l'iPhone) : le mois se replie sur la semaine du jour choisi,
+   et le détail du jour glisse dessous. .cal.jour = replié. Hauteur et décalage posés par plier(). */
+.cal{--gl:.46s cubic-bezier(.32,.72,0,1)}
+body{overflow-anchor:none}   /* sinon le navigateur recale la page pendant que le mois se replie : à-coup */
+.gridw,.jourc{position:relative}
+.gridw{overflow:hidden;overflow:clip;touch-action:pan-y;margin-top:6px;transition:height var(--gl)}
+.gridw .grid{margin-top:0;position:relative;transition:transform var(--gl)}
+.gridw.sec,.gridw.sec .grid{transition:none}
+.day{transition:background-color .22s,border-color .22s,opacity .22s;touch-action:pan-y}
+.day:focus-visible{outline-offset:-3px}
+.cal.jour .day.out{opacity:1}
+.calbtns{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.calbtns .todayb{margin:0}
+.calbtns .moisb{display:inline-flex;align-items:center;gap:5px;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.moisb svg{width:15px;height:15px}
+.cal.jour .calbtns .todayb{height:42px}
+.legend{overflow:hidden;max-height:90px;transition:max-height var(--gl),margin-top var(--gl),opacity .2s}
+.cal.jour .legend{max-height:0;margin-top:0;opacity:0}
+.jourw{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--gl)}
+.jourw>.jourc{min-height:0;overflow:hidden;opacity:0;transform:translateY(18px);transition:opacity .2s,transform var(--gl)}
+.cal.jour .jourw{grid-template-rows:1fr}
+.cal.jour .jourc{opacity:1;transform:none;transition:opacity .3s .1s,transform var(--gl)}
+.jourp{padding:14px 4px 6px;touch-action:pan-y}
+.jourp h3{font-size:19px;font-weight:700;text-align:center}
+.jourp h3 small{display:block;font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.gridw,.gridw .grid,.day,.legend,.jourw,.jourw>.jourc,.cal.jour .jourc{transition:none}}
+
+/* Page voisine (jour, semaine ou mois) qui entre ou sort pendant qu'on tourne */
+.fantome{position:absolute!important;top:0;left:0;width:100%;pointer-events:none}
+
+/* Gros « + » : tout s'ajoute par là (privatisation, traiteur, soirée à thème, pense-bête) */
+.plus{--bas:calc(84px + env(safe-area-inset-bottom,0px));position:fixed;z-index:17;right:max(16px,calc(50vw - 380px));bottom:var(--bas);width:66px;height:66px;padding:0;border:0;border-radius:50%;
+  display:grid;place-items:center;background:var(--accent);color:#1c1c1c;box-shadow:0 4px 0 #c98a12,0 14px 24px -12px rgba(40,25,5,.6);transition:background-color .25s,color .25s,box-shadow .25s,scale .16s}
+.plus:not(:disabled):active{scale:.93}
+.plus svg{width:32px;height:32px;transition:transform .42s cubic-bezier(.3,1.35,.5,1)}
+.plus[aria-expanded="true"]{background:#1c1c1c;color:#fff6e6;box-shadow:0 4px 0 #000,0 14px 24px -12px rgba(0,0,0,.6)}
+.plus[aria-expanded="true"] svg{transform:rotate(45deg)}
+.ajout{position:fixed;inset:0;z-index:16;visibility:hidden;transition:visibility 0s .24s}
+.ajout.on{visibility:visible;transition:none}
+.ajout .voile{position:absolute;inset:0;background:rgba(20,14,5,.8);opacity:0;transition:opacity .24s;touch-action:none}
+.ajout.on .voile{opacity:1}
+.choix{position:absolute;right:max(16px,calc(50vw - 380px));bottom:calc(168px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 190px);overflow:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+.choix h2{color:#fff6e6;font-size:20px;font-weight:700;padding:0 4px 2px}
+.choix button{display:flex;align-items:center;gap:12px;width:100%;flex:none;min-height:70px;padding:10px 14px 10px 12px;border:0;border-radius:18px;background:var(--surface);color:var(--fg);text-align:left}
+.choix b{display:block;font-size:17px;font-weight:700}
+.choix small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:1px}
+.choix i{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;font-style:normal;color:var(--c);background:var(--cs)}
+.choix h2,.choix button{opacity:0;transform:translateY(30px) scale(.94);transform-origin:100% 100%;transition:opacity .16s,transform .2s}
+.ajout.on .choix h2,.ajout.on .choix button{opacity:1;transform:none;transition:opacity .22s var(--d),transform .46s cubic-bezier(.25,1.15,.4,1) var(--d)}
+@media (prefers-reduced-motion:reduce){.plus svg,.ajout .voile,.ajout.on .choix h2,.ajout.on .choix button,.choix h2,.choix button{transition:none}}
 
 /* Jour choisi et liste */
 .panel{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px}
@@ -109,11 +159,6 @@ header.top{display:flex;align-items:center;gap:14px}
 .ev .date{font-size:13px;font-weight:700;color:var(--fg)}
 .empty{color:var(--muted);text-align:center;padding:16px 8px;font-size:15px}
 .addday{width:100%;margin-top:12px}
-.dayacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dayacts .btn{height:56px;font-size:15px;padding:0 8px}
-.sheet .ph{display:flex;align-items:center;gap:8px}
-.sheet .ph h3{flex:1;text-align:center;font-size:20px}
-.sheet .ph h3 small{display:block;font-family:var(--body);font-size:13px;font-weight:600;color:var(--muted)}
 .hint{margin:4px 0 0;color:var(--muted);font-size:14px}
 .nform{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .nform textarea{min-height:64px;border:1.5px solid var(--line);border-radius:14px;background:var(--sunken);padding:10px 12px;width:100%;font-size:17px;resize:vertical}
@@ -131,11 +176,11 @@ header.top{display:flex;align-items:center;gap:14px}
 .nform label{font-size:12px;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0;display:flex;flex-direction:column;gap:4px;min-width:0}
 
 /* Fiche client */
-.sheet{position:fixed;inset:0;background:rgba(10,8,4,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet .box{background:var(--surface);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
-@media (min-width:600px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
-.sheet h3{font-size:22px;font-weight:700}
-.sheet .sub{color:var(--muted);font-size:14px;margin-top:-6px}
+.sheet,.sortie{position:fixed;inset:0;background:rgba(10,8,4,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet .box,.sortie .box{background:var(--surface);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+@media (min-width:600px){.sheet,.sortie{align-items:center}.sheet .box,.sortie .box{border-radius:22px}}
+.sheet h3,.sortie h3{font-size:22px;font-weight:700}
+.sheet .sub,.sortie .sub{color:var(--muted);font-size:14px;margin-top:-6px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field label{font-size:13px;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0}
 .field label em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600}
@@ -182,17 +227,16 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
     <div class="titles"><h1>Événements</h1><p>Privatisations, traiteur et soirées à thème, visibles par toute l'équipe.</p></div>
   </header>
 
-  <button class="btn new" id="newBtn" type="button"><span>＋</span> Nouvel événement</button>
-
   <section class="cal" aria-label="Calendrier">
     <div class="calhead">
       <button class="arrow" id="mPrev" aria-label="Mois précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
       <h2 id="mName">&nbsp;</h2>
       <button class="arrow" id="mNext" aria-label="Mois suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
-    <button class="todayb" id="today" type="button">Revenir à aujourd'hui</button>
+    <div class="calbtns"><button class="todayb moisb" id="moisB" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Voir tout le mois</button><button class="todayb" id="today" type="button">Revenir à aujourd'hui</button></div>
     <div class="dow"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
-    <div class="grid" id="grid"></div>
+    <div class="gridw" id="gridw"><div class="grid" id="grid"></div></div>
+    <div class="jourw"><div class="jourc" id="jourC" inert><div class="jourp" id="jourP" role="region" aria-label="Détail du jour"></div></div></div>
     <div class="legend"><span><i style="background:var(--priv)"></i>Privatisation</span><span><i style="background:var(--trait)"></i>Traiteur</span><span><i style="background:var(--theme)"></i>Soirée à thème</span><span><i style="background:var(--note)"></i>Note</span><span><i style="background:var(--muted);opacity:.45"></i>Pâle = en option</span></div>
   </section>
 
@@ -201,18 +245,23 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
     <div class="list" id="upList"></div>
   </section>
 
-  <section class="panel" aria-label="Pense-bête">
-    <h3 style="font-size:19px;font-weight:800">📌 Pense-bête</h3>
-    <p class="hint">Une info pour un jour précis : penser à une commande, un commercial qui passe, une livraison…</p>
-    <div class="nform">
-      <textarea id="nText" maxlength="300" placeholder="ex. Le commercial Sysco passe à 10 h"></textarea>
-      <div class="row2"><label>Jour<input id="nJour" type="date"></label><label>Heure (facult.)<input id="nHeure" type="time"></label></div>
-      <div class="pq" id="nPour"></div>
-      <button class="btn" id="nAdd" type="button">Ajouter la note</button>
-    </div>
+  <section class="panel" id="noteP" aria-label="Pense-bête" hidden>
+    <h3 style="font-size:19px;font-weight:700">📌 Pense-bête</h3>
     <div class="list" id="noteList"></div>
   </section>
 </div>
+
+<div class="ajout" id="ajout" role="dialog" aria-labelledby="ajoutT" inert>
+  <div class="voile" id="voile"></div>
+  <div class="choix">
+    <h2 id="ajoutT" style="--d:.12s">Ajouter</h2>
+    <button type="button" data-plus="privatisation" style="--d:.09s;--c:var(--priv);--cs:var(--priv-soft)"><i>🏠</i><span><b>Privatisation</b><small>Le restaurant réservé pour un groupe</small></span></button>
+    <button type="button" data-plus="traiteur" style="--d:.06s;--c:var(--trait);--cs:var(--trait-soft)"><i>🚚</i><span><b>Traiteur extérieur</b><small>Une prestation en dehors du restaurant</small></span></button>
+    <button type="button" data-plus="theme" style="--d:.03s;--c:var(--theme);--cs:var(--theme-soft)"><i>🎉</i><span><b>Soirée à thème</b><small>Moules-frites, paella, grenouilles…</small></span></button>
+    <button type="button" data-plus="note" style="--d:0s;--c:var(--note);--cs:var(--note-soft)"><i>📌</i><span><b>Pense-bête</b><small>Une commande, un commercial qui passe…</small></span></button>
+  </div>
+</div>
+<button class="plus" id="plus" type="button" aria-label="Ajouter" aria-expanded="false" aria-controls="ajout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -242,7 +291,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const longDay=d=>cap(d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
 const shortDay=d=>cap(d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}));
 const now=new Date();const TODAY=iso(now);
-const S={y:now.getFullYear(),m:now.getMonth(),sel:TODAY,evs:[],up:[]};
+const S={y:now.getFullYear(),m:now.getMonth(),sel:TODAY,evs:[],up:[],jour:false};   // jour : le calendrier est replié sur la semaine de S.sel, son détail affiché dessous
 
 /* ---------- Libellés ---------- */
 const TYPES={privatisation:{l:"Privatisation",e:"🏠"},traiteur:{l:"Traiteur",e:"🚚"},theme:{l:"Soirée à thème",e:"🎉"},note:{l:"Note",e:"📌"}};
@@ -254,30 +303,45 @@ const NOMS={julien:"Julien",eric:"Eric",thierry:"Thierry",claire:"Claire"};
 
 /* ---------- Chargement ----------
    On charge les 6 semaines visibles du calendrier + les 4 prochains mois pour « À venir ». */
-function range(){const first=new Date(S.y,S.m,1);const start=new Date(first);start.setDate(1-((first.getDay()+6)%7));const end=new Date(start);end.setDate(start.getDate()+41);return [start,end]}
+function range(y=S.y,m=S.m){const first=new Date(y,m,1);const start=new Date(first);start.setDate(1-((first.getDay()+6)%7));const end=new Date(start);end.setDate(start.getDate()+41);return [start,end]}
 async function load(){
   const [a,b]=range();const upEnd=new Date(now);upEnd.setMonth(upEnd.getMonth()+6);const ck="evenements2b-cache-"+iso(a);
   if(!S.evs.length){try{const c=JSON.parse(localStorage.getItem(ck)||"null");if(c){S.evs=c.e;S.up=c.u;render()}}catch{}}
   try{
     const [evs,up]=await Promise.all([rpc("evenements_liste",{p_debut:iso(a),p_fin:iso(b)}),rpc("evenements_liste",{p_debut:TODAY,p_fin:iso(upEnd)})]);
-    S.evs=evs||[];S.up=(up||[]).filter(e=>e.statut!=="annule");try{localStorage.setItem(ck,JSON.stringify({e:S.evs,u:S.up}))}catch{}setSync("À jour","ok");render();refreshDay();
+    S.evs=evs||[];S.up=(up||[]).filter(e=>e.statut!=="annule");try{localStorage.setItem(ck,JSON.stringify({e:S.evs,u:S.up}))}catch{}setSync("À jour","ok");render();
   }catch(e){if(lost(e))return;setSync("Hors ligne","err");render()}
 }
 setInterval(()=>{if(document.visibilityState==="visible"&&!document.querySelector(".sheet"))load()},20000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load()});
 
 /* ---------- Affichage ---------- */
-const byDay=d=>S.evs.filter(e=>e.jour===d);
-function render(){
-  $("#mName").textContent=new Date(S.y,S.m,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-  const [a]=range();let html="";
-  for(let i=0;i<42;i++){const d=new Date(a);d.setDate(a.getDate()+i);const k=iso(d);const evs=byDay(k).filter(e=>e.statut!=="annule");
-    const cls=["day",d.getMonth()!==S.m?"out":"",k===TODAY?"today":"",k===S.sel?"sel":""].join(" ");
+// pendant qu'un autre mois se charge, on montre déjà ce qu'on connaît (S.up = tout ce qui est à venir)
+const byDay=d=>{const l=S.evs.filter(e=>e.jour===d);return l.length||d<TODAY?l:S.up.filter(e=>e.jour===d)};
+/* Le calendrier n'est redessiné que si son contenu a changé : sinon rien ne peut glisser (tout sautait d'un coup) */
+let gHTML="",jHTML="";
+function casesHTML(debut,n,mois){let html="";
+  for(let i=0;i<n;i++){const d=new Date(debut);d.setDate(debut.getDate()+i);const k=iso(d);const evs=byDay(k).filter(e=>e.statut!=="annule");
+    const cls=["day",d.getMonth()!==mois?"out":"",k===TODAY?"today":""].join(" ");
     const tags=evs.slice(0,2).map(e=>`<span class="t ${e.type} ${e.statut==="option"?"option":""}">${esc(e.client)}</span>`).join("");
     html+=`<button class="${cls}" data-d="${k}" aria-label="${esc(longDay(d))}${evs.length?`, ${evs.length} événement${evs.length>1?"s":""}`:""}"><span class="n">${d.getDate()}</span><span class="tags">${tags}</span>${evs.length>2?`<span class="more">+${evs.length-2}</span>`:""}</button>`}
-  $("#grid").innerHTML=html;
+  return html}
+function dessine(){
+  const vu=S.jour?parse(S.sel):new Date(S.y,S.m,1);
+  $("#mName").textContent=vu.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+  const html=casesHTML(range()[0],42,S.m);
+  if(html!==gHTML){gHTML=html;$("#grid").innerHTML=html}
+  const sem=lundi(S.sel);
+  document.querySelectorAll("#grid .day").forEach(b=>{b.classList.toggle("sel",b.dataset.d===S.sel);b.inert=S.jour&&lundi(b.dataset.d)!==sem});
+  $(".cal").classList.toggle("jour",S.jour);$("#jourC").inert=!S.jour;$("#moisB").hidden=!S.jour;
+  $("#mPrev").setAttribute("aria-label",S.jour?"Semaine précédente":"Mois précédent");$("#mNext").setAttribute("aria-label",S.jour?"Semaine suivante":"Mois suivant");
+  if(S.jour){const j=jourHTML(S.sel);if(j!==jHTML){jHTML=j;$("#jourP").innerHTML=j}}
+}
+function render(){
+  dessine();if(S.jour)plier(false);
   const evs=S.up.filter(e=>e.type!=="note"),notes=S.up.filter(e=>e.type==="note");
   $("#upList").innerHTML=evs.length?evs.slice(0,8).map(e=>card(e,true)).join(""):`<div class="empty">Aucune privatisation ni prestation à venir.</div>`;
+  $("#noteP").hidden=!notes.length;
   $("#noteList").innerHTML=notes.length?notes.slice(0,12).map(e=>card(e,true)).join(""):"";
 }
 function card(e,withDate){
@@ -301,37 +365,112 @@ function card(e,withDate){
 }
 
 /* ---------- Navigation ---------- */
-function goMonth(delta){const d=new Date(S.y,S.m+delta,1);S.y=d.getFullYear();S.m=d.getMonth();
-  S.sel=(S.y===now.getFullYear()&&S.m===now.getMonth())?TODAY:iso(d);render();load()}
-$("#mPrev").onclick=()=>goMonth(-1);$("#mNext").onclick=()=>goMonth(1);
-$("#today").onclick=()=>{S.y=now.getFullYear();S.m=now.getMonth();S.sel=TODAY;render();load()};
+const premier=(y,m)=>{const d=new Date(y,m,1);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()?TODAY:iso(d)};   // jour choisi quand on arrive sur un mois
+function goMonth(delta,dx=0){const g=$("#grid"),f=fige(g),d=new Date(S.y,S.m+delta,1);S.y=d.getFullYear();S.m=d.getMonth();
+  S.sel=premier(S.y,S.m);render();tourne(g,f,Math.sign(delta),dx);load()}
+const fleche=s=>S.jour?changeJour(7*s):goMonth(s);
+$("#mPrev").onclick=()=>fleche(-1);$("#mNext").onclick=()=>fleche(1);
+$("#today").onclick=()=>{if(S.jour){openDay(TODAY);return}const n=(now.getFullYear()-S.y)*12+now.getMonth()-S.m;if(n)goMonth(n);else{S.sel=TODAY;render();load()}};
 $("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;openDay(b.dataset.d)});
 document.addEventListener("click",e=>{const c=e.target.closest("[data-ev]");if(!c)return;const ev=[...S.evs,...S.up].find(x=>x.id===c.dataset.ev);if(!ev)return;
-  const dm=document.querySelector(".sheet.daysheet");if(dm)dm.remove();ev.type==="note"?openNote(ev):openForm(ev)});
-$("#newBtn").onclick=()=>openForm(null,S.sel<TODAY?TODAY:S.sel);
-
-/* Fenêtre du jour : ce qui est prévu, avec ajout direct */
-let DAY=null;
-function openDay(k){
-  const d=parse(k);S.sel=k;if(d.getMonth()!==S.m||d.getFullYear()!==S.y){S.y=d.getFullYear();S.m=d.getMonth();load()}render();
-  let m=document.querySelector(".sheet.daysheet");
-  if(!m){m=document.createElement("div");m.className="sheet daysheet";document.body.appendChild(m);
-    m.addEventListener("click",e=>{if(e.target===m){m.remove();DAY=null}})}
-  DAY=k;
-  const list=byDay(k);
-  m.innerHTML=`<div class="box" role="dialog" aria-label="${esc(longDay(d))}">
-    <div class="ph"><button class="arrow" data-dd="-1" aria-label="Jour précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <h3>${esc(longDay(d))}<small>${k===TODAY?"Aujourd'hui":"&nbsp;"}</small></h3>
-      <button class="arrow" data-dd="1" aria-label="Jour suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
-    <div class="list" style="margin-top:0">${list.length?list.map(e=>card(e,false)).join(""):`<div class="empty">Rien de prévu ce jour-là.</div>`}</div>
-    <div class="dayacts"><button class="btn" type="button" data-add="ev">＋ Événement</button><button class="btn soft" type="button" data-add="note">📌 Note</button></div>
-    <button class="btn soft" type="button" data-close>Fermer</button></div>`;
-  m.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{const x=parse(DAY);x.setDate(x.getDate()+(+b.dataset.dd));openDay(iso(x))});
-  m.querySelector("[data-close]").onclick=()=>{m.remove();DAY=null};
-  m.querySelector('[data-add="ev"]').onclick=()=>{m.remove();DAY=null;openForm(null,k)};
-  m.querySelector('[data-add="note"]').onclick=()=>{m.remove();DAY=null;openNote(null,k)};
+  ev.type==="note"?openNote(ev):openForm(ev)});
+/* Gros « + » : on choisit quoi ajouter ; si un jour est ouvert, c'est pour ce jour-là */
+function menuPlus(on){
+  if(on)$("#ajoutT").textContent=S.jour?"Ajouter le "+parse(S.sel).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):"Ajouter";
+  $("#ajout").classList.toggle("on",on);$("#ajout").inert=!on;
+  $("#plus").setAttribute("aria-expanded",on);$("#plus").setAttribute("aria-label",on?"Fermer":"Ajouter");
 }
-function refreshDay(){if(DAY&&document.querySelector(".sheet.daysheet")&&document.querySelectorAll(".sheet").length===1)openDay(DAY)}
+$("#plus").onclick=()=>menuPlus($("#plus").getAttribute("aria-expanded")!=="true");
+$("#voile").onclick=()=>menuPlus(false);
+$("#voile").addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+addEventListener("keydown",e=>{if(e.key==="Escape")menuPlus(false)});
+$("#ajout").addEventListener("click",e=>{const b=e.target.closest("[data-plus]");if(!b)return;menuPlus(false);
+  const j=S.jour||S.sel>=TODAY?S.sel:TODAY,t=b.dataset.plus;t==="note"?openNote(null,j):openForm(null,j,t)});
+
+/* Détail du jour : le mois se replie sur la semaine, le jour glisse dessous */
+const lundi=k=>{const d=parse(k);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const CALME=matchMedia("(prefers-reduced-motion:reduce)");
+const DOUX="cubic-bezier(.32,.72,0,1)";
+const anime=(el,im,ms)=>{if(!CALME.matches&&el.animate)return el.animate(im,{duration:ms,easing:DOUX})};
+function jourHTML(k){const list=byDay(k);
+  return `<h3>${esc(longDay(parse(k)))}<small>${k===TODAY?"Aujourd'hui":"&nbsp;"}</small></h3>
+    <div class="list">${list.length?list.map(e=>card(e,false)).join(""):`<div class="empty">Rien de prévu ce jour-là.</div>`}</div>`}
+/* Tourner la page : fige() garde une copie de l'ancien contenu, tourne() la fait sortir pendant que le nouveau entre.
+   dx = où le doigt a laissé la page (0 si on a appuyé). Que des translations : le téléphone n'a rien à recalculer. */
+function fige(el){el.parentElement.querySelectorAll(".fantome").forEach(x=>x.remove());el.getAnimations?.().forEach(a=>a.cancel());
+  if(CALME.matches||!el.animate)return null;const f=el.cloneNode(true);f.removeAttribute("id");f.style.translate="";return voisine(f)}
+const voisine=f=>{f.classList.add("fantome");f.inert=true;f.setAttribute("aria-hidden","true");return f};
+function tourne(el,f,sens,dx=0){if(!f)return;const p=el.parentElement,W=p.clientWidth+16;p.append(f);
+  anime(f,[{translate:dx+"px 0"},{translate:-sens*W+"px 0"}],440).onfinish=()=>f.remove();
+  anime(el,[{translate:dx+sens*W+"px 0"},{translate:"0 0"}],440)}
+/* Remonter la page au même rythme que le mois se replie (un seul mouvement, pas deux) */
+function monter(y1){
+  const w=$("#gridw"),y0=scrollY,h0=w.getBoundingClientRect().height,h1=parseFloat(w.style.height),fin=performance.now()+700;let stop=false;
+  if(CALME.matches||h0-h1<1){scrollTo(0,y1);return}
+  const arret=()=>stop=true;["touchstart","wheel"].forEach(t=>addEventListener(t,arret,{passive:true,once:true}));
+  const pas=()=>{if(stop)return;const q=Math.min(1,(h0-w.getBoundingClientRect().height)/(h0-h1));scrollTo(0,y0+(y1-y0)*q);
+    if(q<1&&performance.now()<fin)requestAnimationFrame(pas)};requestAnimationFrame(pas)}
+/* Pose la hauteur visible du calendrier : une semaine (replié) ou tout le mois. doux=false : sans glisser */
+function plier(doux,ouvert=S.jour){
+  const w=$("#gridw"),g=$("#grid"),b=g.querySelector(`[data-d="${S.sel}"]`);
+  const h=ouvert&&b?b.offsetHeight:g.offsetHeight,y=ouvert&&b?b.offsetTop:0,but=h+"/"+y;
+  if(but===plier.but)return;plier.but=but;
+  if(doux&&!w.style.height){w.style.height=w.offsetHeight+"px";void w.offsetHeight}
+  w.classList.toggle("sec",!doux);w.style.height=h+"px";g.style.transform=`translateY(${-y}px)`;
+  if(!doux){void w.offsetHeight;w.classList.remove("sec")}
+  clearTimeout(plier.t);if(!ouvert)plier.t=setTimeout(()=>{w.style.height="";g.style.transform="";plier.but=""},500);
+}
+function openDay(k,dxJour=0,dxSem=0){
+  const avant=S.sel,deja=S.jour,sens=k<avant?-1:1,p=$("#jourP"),g=$("#grid"),h0=p.offsetHeight;
+  if(deja&&k===avant)return;
+  const sem=deja&&lundi(k)!==lundi(avant),fp=deja?fige(p):null,fg=sem?fige(g):null;
+  S.sel=k;S.jour=true;
+  const [a,b]=range();let autre=false;
+  if(k<iso(a)||k>iso(b)){const d=parse(k);S.y=d.getFullYear();S.m=d.getMonth();autre=true}
+  dessine();
+  if(!deja){plier(true);monter(Math.max(0,$(".cal").getBoundingClientRect().top+scrollY-12-(parseFloat(getComputedStyle(document.body).paddingTop)||0)))}
+  else{
+    if(sem){plier(false);tourne(g,fg,sens,dxSem)}
+    tourne(p,fp,sens,dxJour);
+    const h1=p.offsetHeight;if(h1!==h0)anime($("#jourC"),[{height:h0+"px"},{height:h1+"px"}],440);
+  }
+  if(autre)load();
+}
+const plusJours=(k,n)=>{const x=parse(k);x.setDate(x.getDate()+n);return iso(x)};
+const changeJour=(n,dxJour,dxSem)=>openDay(plusJours(S.sel,n),dxJour,dxSem);
+function closeDay(){
+  if(!S.jour)return;const d=parse(S.sel),autre=d.getMonth()!==S.m||d.getFullYear()!==S.y;
+  S.jour=false;if(autre){S.y=d.getFullYear();S.m=d.getMonth()}
+  dessine();if(autre)plier(false,true);plier(true);if(autre)load();
+}
+$("#moisB").onclick=closeDay;
+addEventListener("resize",()=>{if(S.jour)plier(false)});
+/* Glisser du doigt : le jour, la semaine ou le mois suit le doigt, avec la page d'à côté déjà dessinée.
+   voisin(sens) = cette page d'à côté ; aller(sens,dx) = y aller vraiment. */
+function geste(el,voisin,aller){
+  const p=el.parentElement;let g=null,fini=0;
+  p.addEventListener("touchstart",e=>{g=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,ok:false,f:{},h:[]}:null},{passive:true});
+  p.addEventListener("touchmove",e=>{if(!g)return;const X=e.touches[0].clientX-g.x,Y=e.touches[0].clientY-g.y;
+    if(!g.ok){if(Math.abs(Y)>8&&Math.abs(Y)>=Math.abs(X)){g=null;return}if(Math.abs(X)<8)return;g.ok=true;g.x+=Math.sign(X)*8;fige(el)}
+    g.h=g.h.filter(m=>e.timeStamp-m.t<100);g.h.push({t:e.timeStamp,x:X});
+    const dx=g.dx=e.touches[0].clientX-g.x,s=dx<0?1:-1,W=p.clientWidth+16;
+    if(!g.f[s]){g.f[s]=voisine(voisin(s));p.append(g.f[s])}
+    el.style.translate=dx+"px 0";for(const k in g.f)g.f[k].style.translate=dx+k*W+"px 0"},{passive:true});
+  const lache=()=>{if(!g)return;const {dx,ok,h,f}=g;g=null;if(!ok)return;fini=Date.now();
+    const a=h[0],b=h.at(-1),v=b.t>a.t?(b.x-a.x)/(b.t-a.t):0,lance=Math.abs(v)>.3;   // vitesse du doigt au moment de lâcher (px/ms)
+    const s=dx<0?1:-1,W=p.clientWidth+16;el.style.translate="";
+    if(lance?v*dx>0&&Math.abs(dx)>14:Math.abs(dx)>W*.35){Object.values(f).forEach(x=>x.remove());aller(s,dx)}
+    else{anime(el,[{translate:dx+"px 0"},{translate:"0 0"}],300);
+      for(const k in f){const x=f[k],a=anime(x,[{translate:dx+k*W+"px 0"},{translate:k*W+"px 0"}],300);if(a)a.onfinish=()=>x.remove();else x.remove()}}};
+  p.addEventListener("touchend",lache);p.addEventListener("touchcancel",lache);
+  p.addEventListener("click",e=>{if(Date.now()-fini<350){e.stopPropagation();e.preventDefault()}},true);
+}
+const page=(cls,html,sel)=>{const f=document.createElement("div");f.className=cls;f.innerHTML=html;f.querySelector(`[data-d="${sel}"]`)?.classList.add("sel");return f};
+geste($("#jourP"),s=>page("jourp",jourHTML(plusJours(S.sel,s))),(s,dx)=>changeJour(s,dx,0));
+geste($("#grid"),s=>{
+  if(S.jour){const k=plusJours(S.sel,7*s);return page("grid",casesHTML(parse(lundi(k)),7,parse(k).getMonth()),k)}
+  const d=new Date(S.y,S.m+s,1);return page("grid",casesHTML(range(d.getFullYear(),d.getMonth())[0],42,d.getMonth()),premier(d.getFullYear(),d.getMonth()))
+},(s,dx)=>S.jour?changeJour(7*s,0,dx):goMonth(s,dx));
 
 /* « Pour qui ? » : la note s'affiche en grand chez chaque personne cochée, jusqu'à « J'ai vu » */
 const pourHTML=sel=>`<span>Pour qui ? <em style="text-transform:none;font-weight:600;letter-spacing:0">(facult. : la personne devra appuyer sur « J'ai vu »)</em></span><div class="pqs">${Object.entries(NOMS).map(([k,n])=>`<button type="button" data-p="${k}" aria-pressed="${(sel||[]).includes(k)}">${n}</button>`).join("")}</div>`;
@@ -340,21 +479,12 @@ document.addEventListener("click",e=>{const b=e.target.closest(".pq [data-p]");i
 const heureVu=t=>{const d=new Date(t);const j=iso(d)===TODAY?"":shortDay(d)+" ";return j+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ")};
 function vusHTML(e){if(!e.pour||!e.pour.length)return "";const v=e.vus||{};
   return `<span class="vus">${e.pour.map(p=>v[p]?`<span class="v">✓ Vu par ${esc(NOMS[p]||p)} · ${esc(heureVu(v[p]))}</span>`:`<span class="a">⏳ ${esc(NOMS[p]||p)} n'a pas encore vu</span>`).join("")}</span>`}
-$("#nPour").innerHTML=pourHTML([]);
 
 /* Pense-bête : une note rattachée à un jour */
 async function saveNote(id,champs){
   try{await rpc("evenement_enregistrer",{p_id:id,p_champs:{...champs,par:who()}});await load();return true}
   catch(err){if(!lost(err))toast("Pas enregistré : vérifie la connexion");return false}
 }
-$("#nJour").value=TODAY;
-$("#nAdd").onclick=async()=>{
-  const t=$("#nText").value.trim(),j=$("#nJour").value;if(!t){toast("Écris la note");$("#nText").focus();return}if(!j){toast("Choisis le jour");return}
-  $("#nAdd").disabled=true;
-  const pr=pourLire($("#nPour"));
-  if(await saveNote(null,{type:"note",client:t,jour:j,heure:$("#nHeure").value,cree_par:who(),pour:pr})){$("#nText").value="";$("#nHeure").value="";$("#nPour").innerHTML=pourHTML([]);toast(pr.length?`Note envoyée à ${pr.map(p=>NOMS[p]).join(", ")} ✓`:"Note ajoutée ✓")}
-  $("#nAdd").disabled=false;
-};
 function openNote(ev,day){
   const isNew=!ev;const e=ev||{jour:day||TODAY};
   const m=document.createElement("div");m.className="sheet";
@@ -366,27 +496,35 @@ function openNote(ev,day){
     <div class="acts"><button class="btn" type="button" id="oSave">${isNew?"Ajouter la note":"Enregistrer"}</button>
       ${isNew?"":`<button class="btn danger" type="button" id="oDel">Supprimer la note</button>`}
       <button class="btn soft" type="button" id="oCancel">Annuler</button></div></div>`;
-  document.body.appendChild(m);const close=()=>m.remove();
+  document.body.appendChild(m);const close=()=>ferme(m);
   m.addEventListener("click",x=>{if(x.target===m)close()});$("#oCancel").onclick=close;
   if(isNew)setTimeout(()=>$("#oText").focus(),200);
   $("#oSave").onclick=async()=>{const t=$("#oText").value.trim(),j=$("#oJour").value;if(!t){toast("Écris la note");return}if(!j){toast("Choisis le jour");return}
     const ch={type:"note",client:t,jour:j,heure:$("#oHeure").value,pour:pourLire($("#oPour"))};if(isNew)ch.cree_par=who();
-    if(await saveNote(isNew?null:e.id,ch)){close();toast(isNew?"Note ajoutée ✓":"Note enregistrée ✓")}};
+    if(await saveNote(isNew?null:e.id,ch)){close();toast(!isNew?"Note enregistrée ✓":ch.pour.length?`Note envoyée à ${ch.pour.map(p=>NOMS[p]).join(", ")} ✓`:"Note ajoutée ✓")}};
   if(!isNew)$("#oDel").onclick=async()=>{
     const ok=await ask("Supprimer cette note ?",esc(e.client),[{label:"Oui, supprimer",value:true,cls:"danger"},{label:"Annuler",value:false,cls:"soft"}]);if(!ok)return;
     try{await rpc("evenement_supprimer",{p_id:e.id});close();await load();toast("Note supprimée")}catch(err){if(!lost(err))toast("Pas supprimée : vérifie la connexion")}};
 }
 
+/* Fermer une fiche en douceur : son contenu passe dans une copie sans importance (.sortie) qui redescend */
+function ferme(m){
+  const box=m.querySelector(".box");if(!m.isConnected||!box||CALME.matches||!box.animate){m.remove();return}
+  const y=box.scrollTop,bas=innerHeight-box.getBoundingClientRect().top,s=document.createElement("div");s.className="sortie";s.inert=true;s.append(box);
+  s.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));m.remove();document.body.append(s);box.scrollTop=y;
+  box.animate([{transform:"none"},{transform:`translateY(${bas}px)`}],{duration:260,easing:"cubic-bezier(.4,0,.8,.4)",fill:"forwards"});
+  s.animate([{backgroundColor:"rgba(10,8,4,.55)"},{backgroundColor:"rgba(10,8,4,0)"}],{duration:260,fill:"forwards"}).onfinish=()=>s.remove();
+}
 /* ---------- Fiche client ---------- */
 function ask(title,text,buttons){return new Promise(res=>{
   const m=document.createElement("div");m.className="sheet";
   m.innerHTML=`<div class="box" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${text?`<div class="sub" style="margin-top:0">${text}</div>`:""}<div class="acts">${buttons.map((b,i)=>`<button class="btn ${b.cls||""}" type="button" data-i="${i}">${esc(b.label)}</button>`).join("")}</div></div>`;
-  document.body.appendChild(m);const close=v=>{m.remove();res(v)};
+  document.body.appendChild(m);const close=v=>{ferme(m);res(v)};
   m.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)close(buttons[+b.dataset.i].value);else if(e.target===m)close(null)});
 })}
 const num=v=>{v=String(v||"").replace(/\s|€/g,"").replace(",",".");if(v==="")return "";const n=parseFloat(v);return isNaN(n)||n<0?null:n};
-function openForm(ev,day){
-  const isNew=!ev;const e=ev||{type:"privatisation",statut:"option",jour:day||TODAY};
+function openForm(ev,day,ty){
+  const isNew=!ev;const e=ev||{type:ty||"privatisation",statut:"option",jour:day||TODAY};
   let type=e.type,statut=e.statut;
   const m=document.createElement("div");m.className="sheet";
   m.innerHTML=`<div class="box" role="dialog" aria-label="Fiche client">
@@ -425,7 +563,7 @@ function openForm(ev,day){
       <button class="btn soft" type="button" id="fCancel">Annuler</button>
     </div></div>`;
   document.body.appendChild(m);
-  const close=()=>m.remove();m.addEventListener("click",x=>{if(x.target===m)close()});$("#fCancel").onclick=close;
+  const close=()=>ferme(m);m.addEventListener("click",x=>{if(x.target===m)close()});$("#fCancel").onclick=close;
   // Soirée à thème : pas de client à appeler ni de prix (son chiffre = le soir de ce jour-là)
   const showLieu=()=>{$("#fLieuF").hidden=type!=="traiteur";const th=type==="theme";
     m.querySelectorAll(".paye").forEach(x=>x.hidden=th);$("#fThemeH").hidden=!th;
