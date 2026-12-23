@@ -517,6 +517,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 const fold=s=>s.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae");
 const norm=s=>fold(String(s)).replace(/[^a-z0-9]+/g," ").trim();
+const cap1=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
 const fmt=n=>String(Math.round(n*1000)/1000).replace(".",",");
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2400)}
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -1049,7 +1050,6 @@ $("#addForm").addEventListener("submit",async e=>{
 });
 
 /* Ajout express depuis la recherche : on choisit juste le fournisseur, l'article est créé (et coché « Commander » si on le laisse) */
-const cap1=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
 function quickAdd(nom){
   if(!nom)return;const sec=S.sec,mine=supList(),others=allSups().filter(f=>!mine.includes(f));
   const choix=[];let cmd=true,cmdTouche=false;   // fournisseurs choisis (dans l'ordre) ; « À commander » coché d'office pour un seul fournisseur
