@@ -29,6 +29,13 @@ const TABLES: [string, string, string, string][] = [
   ["Hygiène huile", "hyg_huile", "", ""],
   ["Hygiène nettoyage", "hyg_nettoyage", "", ""],
   ["Hygiène refroidissement", "hyg_refroid", "", ""],
+  ["Cellule noms corrigés", "hyg_refroid_noms", "", "id"],
+  ["Cellule sorties corrigées", "hyg_refroid_sorties", "", "id"],
+  ["Devis et menus", "propositions", "", "cree_le"],
+  ["Factures", "factures", "", "cree_le"],
+  ["Liste de courses", "courses", "", "cree_le"],
+  ["Borne commandes", "borne_commandes", "", "cree_le"],
+  ["Borne réglages", "borne_reglages", "", ""],
   ["Fidélité clients", "fid_clients", "", "cree_le"],
   ["Fidélité tampons", "fid_mouvements", "", ""],
   ["Fidélité SMS", "fid_sms", "", ""],
@@ -69,7 +76,8 @@ function aplatir(table: string, rs: Record<string, unknown>[]) {
 const moisFr = (d: Date) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", month: "long", year: "numeric" }).format(d);
 const jourParis = (d = new Date()) => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 
-async function sauvegarder() {
+// essai = true : fabrique le fichier et rend le bilan, sans envoyer de mail
+async function sauvegarder(essai = false) {
   const wb = XLSX.utils.book_new(), bilan: string[] = [], err: string[] = [];
   for (const [nom, table, filtre, tri] of TABLES) {
     try {
@@ -87,6 +95,7 @@ async function sauvegarder() {
     <p style="color:#71695a;font-size:13px">${bilan.join(" · ")}</p>
     ${err.length ? `<p style="color:#c23a2b;font-size:13px">Pas sauvegardé : ${err.join(" · ")}</p>` : ""}
     <p>Garde ce mail : en cas de souci avec l'appli, rien n'est perdu.</p><p>L'appli du Double B</p></div>`;
+  if (essai) return { ok: !err.length, essai: true, taille_ko: Math.round(b64.length * 0.75 / 1024), bilan, erreurs: err };
   const cle = await secret("brevo"); if (!cle) throw new Error("Clé Brevo absente");
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST", headers: { "api-key": cle, "Content-Type": "application/json", accept: "application/json" },
@@ -101,5 +110,5 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 Deno.serve(async (req) => {
   const c = await secret("cron");
   if (!c || req.headers.get("x-cle") !== c) return json({ error: "refusé" }, 401);
-  try { return json(await sauvegarder()); } catch (e) { return json({ error: (e as Error).message }, 500); }
+  try { return json(await sauvegarder(new URL(req.url).searchParams.has("essai"))); } catch (e) { return json({ error: (e as Error).message }, 500); }
 });

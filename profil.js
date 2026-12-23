@@ -117,17 +117,6 @@
   .pick .card.cur{border-color:#f2a516;box-shadow:0 0 0 4px rgba(242,165,22,.25)}
   .pick .card:active{transform:scale(.97)}
   .pick .cancel{margin-top:22px;height:50px;border-radius:14px;border:1px solid var(--line,#e6e1d5);background:var(--surface,#fff);font:inherit;font-weight:600;padding:0 22px;color:var(--fg,#1d1b17)}
-  .tour{position:fixed;inset:0;z-index:60;background:rgba(10,8,4,.6);display:flex;align-items:center;justify-content:center;padding:20px;animation:pIn .25s ease-out}
-  .tour .tb{background:var(--surface,#fff);color:var(--fg,#1d1b17);border-radius:26px;max-width:420px;width:100%;padding:26px 22px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;font-family:"Figtree",system-ui,sans-serif}
-  .tour .em{font-size:64px;line-height:1}
-  .tour h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:26px;font-weight:700;margin:0}
-  .tour p{margin:0;font-size:18px;line-height:1.45;color:var(--muted,#6f695d)}
-  .tour .dots{display:flex;gap:7px;justify-content:center;margin:4px 0}
-  .tour .dots i{width:9px;height:9px;border-radius:50%;background:var(--line,#e6e1d5)}
-  .tour .dots i.on{background:#f2a516;width:24px;border-radius:5px}
-  .tour .tbtn{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
-  .tour button{height:56px;border-radius:16px;border:0;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
-  .tour .nx{background:#f2a516;color:#2a1d00} .tour .sk{background:var(--sunken,#f9f7f2);color:var(--fg,#1d1b17);border:1px solid var(--line,#e6e1d5)}
   @keyframes pIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.pick{animation:none}}
 
@@ -350,23 +339,12 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
     b.querySelector(".gear").onclick=()=>reglages();
     Notifs.badge();Notifs.start();Notes.start();Push.sync();
   }
-  /* Mini visite guidée : une seule fois par téléphone */
-  function tour(){
-    try{if(localStorage.getItem("2b-visite"))return;localStorage.setItem("2b-visite","1")}catch{return}
-    const nom=AV[get()]?AV[get()].nom:"";
-    const S=[["👋",`Bienvenue ${nom} !`,"Voici l'appli du Double B. Elle a 4 parties, en haut de l'écran. On fait le tour en 30 secondes."],
-      ["🛒","Commande","Appuie sur + à côté de ce qui manque, encore + pour en ajouter. Tout se retrouve dans « À commander ». En haut, choisis Cuisine ou Bar & Salle."],
-      ["📄","Menus & devis","Colle un menu : il se met tout seul dans la belle trame. Les forfaits apéritifs et les devis sont prêts à envoyer."],
-      ["📊","Chiffres","Chaque jour : clients sur place, à emporter et CA du midi et du soir. Les totaux se calculent tout seuls. Dans « Coût des plats », tu vois ce que coûte chaque plat."],
-      ["📅","Événements","Privatisations, traiteur, soirées à thème et petites notes, dans un calendrier que toute l'équipe voit."],
-      ["🛎️","La sonnette","En haut à droite : quand quelqu'un ajoute un événement, un petit chiffre rouge apparaît. Touche-la pour voir quoi."],
-      ["✅","C'est parti !","Tout s'enregistre tout seul. Tu peux changer de profil à tout moment, tout en haut."]];
-    let i=0;const m=document.createElement("div");m.className="tour";m.setAttribute("role","dialog");m.setAttribute("aria-label","Visite guidée");
-    const draw=()=>{const [e,t,p]=S[i];m.innerHTML=`<div class="tb"><div class="em" aria-hidden="true">${e}</div><h3>${t}</h3><p>${p}</p>
-      <div class="dots">${S.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>
-      <div class="tbtn">${i<S.length-1?`<button class="sk" type="button" data-t="skip">Passer</button><button class="nx" type="button" data-t="next">Suivant</button>`:`<button class="nx" type="button" data-t="skip" style="grid-column:1/-1">Commencer</button>`}</div></div>`};
-    draw();document.body.appendChild(m);
-    m.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;if(b.dataset.t==="next"){i++;draw()}else m.remove()});
+  /* Visite de bienvenue : une seule fois par téléphone, ou depuis Paramètres. Le tuto animé est dans visite.js, chargé à la demande */
+  function tour(revoir){
+    if(!revoir)try{if(localStorage.getItem("2b-visite"))return;localStorage.setItem("2b-visite","1")}catch{return}
+    const go=()=>window.Visite.ouvrir({nom:AV[get()]?AV[get()].nom:"",avatar:AV[get()]?avatar(get(),36):"",ic:IC,tabs:TABS});
+    if(window.Visite){go();return}
+    const x=document.createElement("script");x.src="visite.js";x.onload=go;document.head.appendChild(x);
   }
   /* ---------- Notifications internes (pas d'alerte sur le téléphone) ----------
      Un ajout dans Événements, un événement confirmé ou annulé, et un rappel la veille.
@@ -649,6 +627,40 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
   @media (max-width:360px){.opill{width:74px}}`;
   document.head.appendChild(ostyle);
 
+  /* ---------- Fermeture en douceur, partout ----------
+     Quand une page retire une fenêtre (m.remove()), une copie inerte prend sa place le temps de redescendre. La vraie fenêtre disparaît
+     tout de suite : rien ne change pour le code des pages. La copie vit dans un « shadow root » (avec les mêmes styles) : aucun
+     querySelector de la page ne la voit, donc ni doublon d'identifiant, ni page figée trop longtemps. */
+  const FEN=".sheet,.modal,.npan,.pick,.xconf,.ouvx,.nvu,.tour",DOUX="cubic-bezier(.4,0,.2,1)",retire=Element.prototype.remove;
+  const calme=matchMedia("(prefers-reduced-motion: reduce)"),styles=new WeakMap();let tiree=null;
+  const feuilles=()=>[...document.querySelectorAll("style")].map(x=>{let f=styles.get(x);if(!f){f=new CSSStyleSheet();f.replaceSync(x.textContent);styles.set(x,f)}return f});
+  function doux(m){
+    if(calme.matches||document.hidden||m.hidden||!m.isConnected||!m.animate||!("adoptedStyleSheets" in Document.prototype))return;
+    const cs=getComputedStyle(m),box=m.querySelector(":scope>.box,:scope>.sh,:scope>.pbox,:scope>.nbx,:scope>.ob,:scope>.b,:scope>.nvb"),r=(box||m).getBoundingClientRect();
+    if(cs.display==="none"||!r.width)return;
+    const c=m.cloneNode(true),A=[m,...m.querySelectorAll("*")],B=[c,...c.querySelectorAll("*")],defile=[];
+    A.forEach((x,i)=>{if(x.scrollTop||x.scrollLeft)defile.push([B[i],x.scrollTop,x.scrollLeft]);   // ce qui était tapé, coché ou défilé reste tel quel
+      if(/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName)&&x.type!=="file"){B[i].value=x.value;if("checked" in x)B[i].checked=x.checked}
+      else if(x.tagName==="CANVAS")try{B[i].getContext("2d").drawImage(x,0,0)}catch{}
+      else if(x.tagName==="IFRAME"){B[i].removeAttribute("srcdoc");B[i].removeAttribute("src")}});
+    const hote=document.createElement("div"),ombre=hote.attachShadow({mode:"open"}),h=document.documentElement.cloneNode(false),b=document.body.cloneNode(false);
+    hote.className="part-doux";hote.inert=true;hote.setAttribute("aria-hidden","true");
+    h.style.cssText=b.style.cssText="display:contents!important";b.append(c);h.append(b);ombre.append(h);
+    try{const fixe=new CSSStyleSheet();fixe.replaceSync("*,*::before,*::after{animation:none!important;transition:none!important}");ombre.adoptedStyleSheets=[...feuilles(),fixe]}catch{return}
+    c.style.pointerEvents="none";document.body.append(hote);defile.forEach(([x,t,l])=>{x.scrollTop=t;x.scrollLeft=l});
+    const cb=box?B[A.indexOf(box)]:c,plein=!box||(r.height>=innerHeight-2&&r.width>=innerWidth-2)||box.classList.contains("sh"),bas=!plein&&r.bottom>=innerHeight-3,o={duration:420,easing:DOUX,fill:"forwards"};
+    let fin;
+    if(plein)fin=c.animate([{transform:"none",opacity:1},{transform:"translateY(40px)",opacity:0}],{...o,duration:300});
+    else{
+      if(tiree&&m.contains(tiree))cb.style.visibility="hidden";   // déjà descendue avec le doigt : seul le voile s'efface
+      else if(bas)cb.animate([{transform:"none"},{transform:`translateY(${Math.ceil(innerHeight-r.top)+30}px)`}],o);
+      else cb.animate([{transform:"none",opacity:1},{transform:"translateY(10px) scale(.96)",opacity:0}],{...o,duration:280});
+      fin=c.animate([{backgroundColor:cs.backgroundColor},{backgroundColor:"rgba(10,8,4,0)"}],{...o,easing:"ease-out"})}
+    const ote=()=>retire.call(hote);fin.onfinish=ote;setTimeout(ote,900);
+  }
+  Element.prototype.remove=function(){if(this.matches(FEN))try{doux(this)}catch{}retire.call(this)};
+  (window.requestIdleCallback||(f=>setTimeout(f,600)))(()=>{try{feuilles()}catch{}});   // styles prêts d'avance : la première fermeture est aussi fluide
+
   /* ---------- Fenêtre ouverte = arrière-plan figé ----------
      Sur iPhone, « overflow:hidden » ne suffit pas : arrivé en haut ou en bas d'une fiche (ou en touchant une zone qui ne défile
      pas), le doigt faisait défiler la page derrière. Tant qu'une fenêtre est ouverte, on fige la page à sa place
@@ -713,15 +725,17 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
     const row=(k,t,d)=>`<label class="rgl"><span class="rgt"><b>${t}</b><small>${d}</small></span><span class="rgs"><input type="checkbox" data-k="${k}"${p[k]?" checked":""} aria-label="${t}"><i></i></span></label>`;
     m.innerHTML=`<div class="nbx" role="dialog" aria-label="Paramètres"><div class="nh"><h3>Paramètres</h3><button class="nx" type="button" data-x aria-label="Fermer">✕</button></div>
       <div class="rgb"><h4>🔔 Notifications sur ce téléphone</h4><div id="rgEtat" style="display:flex;flex-direction:column;gap:8px"></div>
-      ${row("hygiene","🌡️ Relevés d'hygiène","À 14 h et à 21 h, seulement si les températures ne sont pas notées. Jamais quand c'est fermé.")}
+      ${row("hygiene","🌡️ Relevés d'hygiène","À 14 h et à 21 h, seulement si les températures ne sont pas notées. Et quand un produit en cellule approche des 2 heures.")}
       ${row("evenements","📅 Événements","La veille à 10 h : privatisation ou traiteur prévu le lendemain.")}
       ${row("bilan","📊 Bilan de la semaine","Le lundi à 8 h : le chiffre, les clients et la meilleure journée de la semaine passée.")}
-      <p class="rgn" id="rgMsg">Une seule notification par contrôle ou par événement. Rien pour les commandes.</p></div></div>`;
+      <p class="rgn" id="rgMsg">Une seule notification par contrôle ou par événement. Rien pour les commandes.</p>
+      <button class="rgbt soft" type="button" data-visite>Revoir la visite de bienvenue</button></div></div>`;
     document.body.appendChild(m);
     const msg=t=>{const el=m.querySelector("#rgMsg");el.textContent=t};
     const etat=async()=>{m.querySelector("#rgEtat").innerHTML=ETAT[await Push.etat()]};etat();
     m.addEventListener("click",async e=>{
       if(e.target===m||e.target.closest("[data-x]")){m.remove();return}
+      if(e.target.closest("[data-visite]")){m.remove();tour(true);return}
       const on=e.target.closest("[data-on]");
       if(on){on.disabled=true;on.textContent="Un instant…";
         try{const ok=await Push.activer();await etat();msg(ok?"C'est activé ✓ Touche « Envoyer une notification d'essai » pour vérifier.":"Pas autorisé : rien ne sera envoyé sur ce téléphone.")}
@@ -748,14 +762,14 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
   document.addEventListener("touchmove",e=>{if(!dg)return;dg.dy=Math.max(0,e.touches[0].clientY-dg.y);if(dg.dy>6){dg.box.style.transition="none";dg.box.style.transform=`translateY(${dg.dy}px)`}},{passive:true});
   const dgEnd=()=>{if(!dg)return;const {box,dy,t}=dg;dg=null;if(dy<=6)return;
     if(dy>120||(dy>45&&Date.now()-t<260)){box.style.transition="transform .18s ease-in";box.style.transform="translateY(105%)";
-      setTimeout(()=>{const back=box.parentElement;box.style.transition="";box.style.transform="";if(back)back.dispatchEvent(new MouseEvent("click",{bubbles:true}))},175)}
+      setTimeout(()=>{const back=box.parentElement;box.style.transition="";box.style.transform="";if(back){tiree=box;back.dispatchEvent(new MouseEvent("click",{bubbles:true}));tiree=null}},175)}
     else{box.style.transition="transform .22s cubic-bezier(.2,.85,.25,1)";box.style.transform="";setTimeout(()=>{box.style.transition=""},240)}};
   document.addEventListener("touchend",dgEnd,{passive:true});document.addEventListener("touchcancel",dgEnd,{passive:true});
   /* Un chiffre qui monte en douceur jusqu'à sa valeur (premier affichage seulement) */
   window.countUp=(el,to,fmt,ms=750)=>{if(!el||!isFinite(to))return;
     if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=fmt(to);return}
     const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=fmt(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};el.textContent=fmt(0);requestAnimationFrame(step)};
-  window.Profil={reglages,push:Push,ouverture:Ouverture,saved,get,ensure,avatar,notifs:Notifs,noms:Object.fromEntries(Object.entries(AV).map(([k,v])=>[k,v.nom]))};
+  window.Profil={doux,reglages,push:Push,ouverture:Ouverture,saved,get,ensure,avatar,notifs:Notifs,noms:Object.fromEntries(Object.entries(AV).map(([k,v])=>[k,v.nom]))};
   let hasCode=false;try{hasCode=!!localStorage.getItem("commande2b-code")}catch{}
   if(hasCode)nav();
   if(hasCode&&!document.getElementById("gate"))ensure();   // l'écran Commande l'appelle lui-même après le code

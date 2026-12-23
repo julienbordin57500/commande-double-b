@@ -1646,7 +1646,7 @@ function openPlat(pl){
 }
 function closePlat(force){
   if(!force&&E&&E.dirty){askBox("Quitter sans enregistrer ?","Les changements de ce plat seront perdus.","Quitter",()=>closePlat(true));return}
-  $("#sheet").hidden=true;$("#sheet").innerHTML="";document.documentElement.style.overflow="";E=null;renderPlats();
+  window.Profil?.doux($("#sheet"));$("#sheet").hidden=true;$("#sheet").innerHTML="";document.documentElement.style.overflow="";E=null;renderPlats();
 }
 function askBox(title,text,yes,fn){
   const m=document.createElement("div");m.className="modal";

@@ -201,11 +201,11 @@ body{overflow-anchor:none}   /* sinon le navigateur recale la page pendant que l
 @media (prefers-reduced-motion:reduce){.reste{transition:none}}
 
 /* Fiche client */
-.sheet,.sortie{position:fixed;inset:0;background:rgba(10,8,4,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet .box,.sortie .box{background:var(--surface);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
-@media (min-width:600px){.sheet,.sortie{align-items:center}.sheet .box,.sortie .box{border-radius:22px}}
-.sheet h3,.sortie h3{font-size:22px;font-weight:700}
-.sheet .sub,.sortie .sub{color:var(--muted);font-size:14px;margin-top:-6px}
+.sheet{position:fixed;inset:0;background:rgba(10,8,4,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{background:var(--surface);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+@media (min-width:600px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
+.sheet h3{font-size:22px;font-weight:700}
+.sheet .sub{color:var(--muted);font-size:14px;margin-top:-6px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field label{font-size:13px;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0}
 .field label em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600}
@@ -541,14 +541,8 @@ function openNote(ev,day){
     try{await rpc("evenement_supprimer",{p_id:e.id});close();await load();toast("Note supprimée")}catch(err){if(!lost(err))toast("Pas supprimée : vérifie la connexion")}};
 }
 
-/* Fermer une fiche en douceur : son contenu passe dans une copie sans importance (.sortie) qui redescend */
-function ferme(m){
-  const box=m.querySelector(".box");if(!m.isConnected||!box||CALME.matches||!box.animate){m.remove();return}
-  const y=box.scrollTop,bas=innerHeight-box.getBoundingClientRect().top,s=document.createElement("div");s.className="sortie";s.inert=true;s.append(box);
-  s.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));m.remove();document.body.append(s);box.scrollTop=y;
-  box.animate([{transform:"none"},{transform:`translateY(${bas}px)`}],{duration:260,easing:"cubic-bezier(.4,0,.8,.4)",fill:"forwards"});
-  s.animate([{backgroundColor:"rgba(10,8,4,.55)"},{backgroundColor:"rgba(10,8,4,0)"}],{duration:260,fill:"forwards"}).onfinish=()=>s.remove();
-}
+/* Fermer une fiche : la descente en douceur est commune à toute l'appli (doux, dans profil.js) */
+const ferme=m=>m.remove();
 /* ---------- Fiche client ---------- */
 function ask(title,text,buttons){return new Promise(res=>{
   const m=document.createElement("div");m.className="sheet";

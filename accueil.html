@@ -394,7 +394,8 @@ function drawHier(month){
 /* Hygiène : Julien et Eric voient tout ; Claire et Thierry la vitrine */
 const ME=(window.Profil&&Profil.get())||"";const FULL=!["claire","thierry"].includes(ME);
 const NAPP=FULL?7:1,MOMENT=now.getHours()<15?"matin":"soir";
-function popHyg(faits){let k="hygpop-"+TODAY+"-"+MOMENT;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch{}
+function popHyg(faits){if(document.querySelector(".pick,.tour")){setTimeout(()=>popHyg(faits),700);return}   // visite de bienvenue en cours : on attend la fin
+  let k="hygpop-"+TODAY+"-"+MOMENT;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch{}
   if(document.querySelector(".hpop"))return;const f=document.createElement("div");f.className="hpop";f.setAttribute("role","alertdialog");f.setAttribute("aria-modal","true");
   f.innerHTML=`<div class="hb"><div class="hi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg></div><b>Relevés ${MOMENT==="matin"?"du matin":"du soir"} à faire</b><p>${Math.min(faits,NAPP)} sur ${NAPP} faits pour l'instant. Ça prend deux minutes.</p><a href="hygiene.html">Faire les relevés</a><button type="button">Plus tard</button></div>`;
   const ferme=()=>{f.classList.add("part");setTimeout(()=>f.remove(),300)};
