@@ -82,6 +82,10 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .hero .opill.on small{color:#8fe0b0}
 .hero .opill.on small::before{background:#6fd39a;box-shadow:0 0 0 4px rgba(111,211,154,.22)}
 .ouvn{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;color:var(--hero-muted)}
+.vacp{grid-column:1/-1;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--hero-line);background:var(--hero-glass);color:var(--hero-fg);font:inherit;text-align:left;cursor:pointer}
+.vacp i{flex:none;width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.vacp svg{width:21px;height:21px}
+.vacp b,.vacp small{display:block}.vacp b{font-size:17px;font-weight:700;line-height:1.25}.vacp small{font-size:14px;font-weight:600;color:var(--hero-muted)}
 .goal{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;padding-top:14px;border-top:1px solid var(--hero-line)}
 .goal{min-height:122px}
 .gsk{display:block;height:14px;border-radius:7px;background:rgba(255,255,255,.1)}
@@ -297,7 +301,7 @@ const prenom=(window.Profil&&Profil.noms[Profil.get()])||"";
 const h=now.getHours();
 $("#hi").textContent=`${h>=18||h<5?"Bonsoir":"Bonjour"}${prenom?" "+prenom:""} 👋`;
 const jour=cap(now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}));
-$("#date").innerHTML=`<b>${esc(jour)}</b> · ${h<15?"bon service !":h<18?"bonne fin de journée !":"bon service ce soir !"}`;
+$("#date").innerHTML=`<b>${esc(jour)}</b> · <span id="dateV">${h<15?"bon service !":h<18?"bonne fin de journée !":"bon service ce soir !"}</span>`;
 /* Touche de saison (2026-11-14) : un petit mot les jours spéciaux, et quelques flocons / feuilles / pétales qui tombent quelques secondes */
 const SAISON=(()=>{const m=now.getMonth()+1,d=now.getDate();
   const noel=Math.round((new Date(now.getFullYear(),11,25)-new Date(now.getFullYear(),m-1,d))/864e5);
@@ -422,17 +426,23 @@ function drawHyg(d,frais){
   if(anomalie)mini.push(`<span class="bad">⚠️ Température trop haute</span>`);
   if(mini.length)h+=`<div class="mini">${mini.join("")}</div>`;
   $("#hyg").innerHTML=h;
-  if(frais&&!tous&&!ferme&&!(OUV===null||OUV===undefined))setTimeout(()=>popHyg(faits),500);
+  if(frais&&!tous&&!ferme&&!(OUV===null||OUV===undefined))setTimeout(()=>{if(OUV.ouvert(TODAY,MOMENT==="matin"?"midi":"soir"))popHyg(faits)},500);   // revérifié : les horaires ont pu arriver entre-temps
 }
 
 /* Ouverture : aujourd'hui, modifiable d'un geste ; « Changer les jours » pour la suite et la semaine habituelle */
 let HYG=null;
 function drawOuv(){if(!OUV){$("#ouvP").hidden=true;$("#ouvGo").hidden=true;return}
   const x=OUV.jour(TODAY);
-  $("#ouvT").textContent=!x.midi&&!x.soir?"Fermé aujourd'hui":"Aujourd'hui";
-  $("#ouvP").innerHTML=OUV.pills(x,`data-j="${TODAY}"`)+(x.ev?`<p class="ouvn">🎉 ${esc(x.ev)}</p>`:"");
+  // Vacances (24/12/2026) : à la place de Midi / Soir, le jour de reprise ; un service rouvert exprès réaffiche les pastilles
+  const vac=!x.midi&&!x.soir&&OUV.vacances(TODAY);
+  $("#ouvT").textContent=vac?"En vacances":!x.midi&&!x.soir?"Fermé aujourd'hui":"Aujourd'hui";
+  if(vac){const r=OUV.rouvre(vac.reprise),n=OUV.ecartJ(TODAY,r);
+    $("#ouvP").innerHTML=`<button type="button" class="vacp"><i>${OUV.parasol}</i><span><b>Reprise ${esc(OUV.longJ(r))}</b><small>${n>1?`dans ${n} jours`:"c'est demain"}</small></span></button>`}
+  else $("#ouvP").innerHTML=OUV.pills(x,`data-j="${TODAY}"`)+(x.ev?`<p class="ouvn">🎉 ${esc(x.ev)}</p>`:"");
+  $("#dateV").textContent=vac?"bonnes vacances !":h<15?"bon service !":h<18?"bonne fin de journée !":"bon service ce soir !";
+  if(!OUV.ouvert(TODAY,MOMENT==="matin"?"midi":"soir"))document.querySelector(".hpop")?.remove();   // on vient de fermer : plus de relevés à réclamer
   drawHyg(HYG)}
-$("#ouvP").addEventListener("click",e=>{const p=e.target.closest(".opill");if(!p)return;const x=OUV.jour(TODAY);const v={midi:x.midi,soir:x.soir};v[p.dataset.s]=!v[p.dataset.s];OUV.changer(TODAY,v.midi,v.soir);drawOuv()});
+$("#ouvP").addEventListener("click",e=>{if(e.target.closest(".vacp")){OUV.ouvrir();return}const p=e.target.closest(".opill");if(!p)return;const x=OUV.jour(TODAY);const v={midi:x.midi,soir:x.soir};v[p.dataset.s]=!v[p.dataset.s];OUV.changer(TODAY,v.midi,v.soir);drawOuv()});
 $("#ouvGo").onclick=()=>OUV&&OUV.ouvrir();
 document.addEventListener("2b-horaires",drawOuv);
 

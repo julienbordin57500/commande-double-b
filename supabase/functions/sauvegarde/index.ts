@@ -18,6 +18,7 @@ const TABLES: [string, string, string, string][] = [
   ["Objectifs", "objectifs", "", "cle"],
   ["Événements", "evenements", "", "jour"],
   ["Jours d'ouverture changés", "ouvertures", "", "jour"],
+  ["Vacances", "vacances", "", "debut"],
   ["Semaine habituelle", "config", "cle=eq.horaires", ""],
   ["Commandes passées", "commandes", "", "le"],
   ["Produits", "produits", "", "ordre"],

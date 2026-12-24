@@ -550,22 +550,31 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
 
   /* ---------- Jours d'ouverture ----------
      Semaine habituelle (par défaut : fermé samedi, dimanche et lundi soir) + changements au jour près, modifiables par tous
-     à tout moment. Un événement (privatisation, traiteur) ouvre son service tout seul. Quand c'est fermé, l'appli ne rappelle
+     à tout moment. Un événement (privatisation, traiteur) ouvre son service tout seul. Mode vacances (24/12/2026) : tout est
+     fermé du premier jour à la veille de la reprise, puis la semaine habituelle revient seule. Quand c'est fermé, l'appli ne rappelle
      ni les relevés d'hygiène ni les chiffres. La base décide (_ouvert) ; ici une copie gardée sur le téléphone. */
   const SEM0={"1":{midi:true,soir:false},"2":{midi:true,soir:true},"3":{midi:true,soir:true},"4":{midi:true,soir:true},"5":{midi:true,soir:true},"6":{midi:false,soir:false},"7":{midi:false,soir:false}};
   const JN=["","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
   const isoJ=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const dowJ=j=>String(new Date(j+"T12:00:00").getDay()||7);
-  const Ouverture={d:null,
+  const plusJ=(j,n)=>{const d=new Date(j+"T12:00:00");d.setDate(d.getDate()+n);return isoJ(d)};
+  const ecartJ=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+  const longJ=j=>new Date(j+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}).replace(/ 1 /," 1er ");
+  const SOLEIL=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a9 9 0 0 1 9 8.5H3A9 9 0 0 1 12 4Z"/><path d="M12 4c-2.4 2-3.6 4.8-3.6 8.5M12 4c2.4 2 3.6 4.8 3.6 8.5M12 2.5V4M12 12.5V19a2 2 0 0 0 4 0"/></svg>`;   // parasol
+  const Ouverture={d:null,longJ,ecartJ,parasol:SOLEIL,
     lire(){if(!this.d){try{this.d=JSON.parse(localStorage.getItem("2b-horaires")||"null")}catch{}}return this.d},
     garder(){try{localStorage.setItem("2b-horaires",JSON.stringify(this.d))}catch{}document.dispatchEvent(new CustomEvent("2b-horaires"))},
     async load(){try{const d=await call("horaires_etat",{});if(d&&d.jours){this.d=d;this.garder()}}catch{}return this.d},
     sem(){const d=this.lire();return (d&&d.semaine)||SEM0},
     jour(j){const d=this.lire();const x=d&&d.jours&&d.jours.find(r=>r.jour===j);if(x)return x;
-      const s=this.sem()[dowJ(j)]||{midi:true,soir:true};return {jour:j,midi:s.midi,soir:s.soir,x_midi:null,x_soir:null,ev:null}},
+      const s=this.vacances(j)?{midi:false,soir:false}:this.sem()[dowJ(j)]||{midi:true,soir:true};return {jour:j,midi:s.midi,soir:s.soir,x_midi:null,x_soir:null,ev:null}},
     ouvert(j,service){return !!this.jour(j)[service]},
+    // les vacances en cours ce jour-là ; les prochaines ; le vrai jour de réouverture (si la reprise tombe un jour fermé d'habitude)
+    vacances(j){const d=this.lire();return (d&&d.vacances||[]).find(v=>j>=v.debut&&j<v.reprise)||null},
+    aVenir(){const d=this.lire(),a=isoJ(new Date());return (d&&d.vacances||[]).filter(v=>v.reprise>a)},
+    rouvre(r){for(let i=0;i<14;i++){const j=plusJ(r,i),s=this.sem()[dowJ(j)];if(!s||s.midi||s.soir)return j}return r},
     // le dernier jour où l'on était ouvert, avant la date donnée (pour « Hier » : vendredi quand on est lundi)
-    dernierOuvert(avant){const d=new Date(avant+"T12:00:00");for(let i=1;i<=8;i++){d.setDate(d.getDate()-1);const x=this.jour(isoJ(d));if(x.midi||x.soir)return isoJ(d)}return null},
+    dernierOuvert(avant){const d=new Date(avant+"T12:00:00");for(let i=1;i<=40;i++){d.setDate(d.getDate()-1);const x=this.jour(isoJ(d));if(x.midi||x.soir)return isoJ(d)}return null},
     async changer(j,midi,soir){const x=this.jour(j),avant={...x};Object.assign(x,{midi,soir,x_midi:midi,x_soir:soir});
       const d=this.lire();if(d&&d.jours&&!d.jours.includes(x))d.jours.push(x);this.garder();
       try{await call("ouverture_jour",{p_jour:j,p_midi:midi,p_soir:soir,p_par:get()});await this.load()}
@@ -573,19 +582,44 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
     async remettre(j){try{await call("ouverture_jour",{p_jour:j,p_midi:null,p_soir:null});await this.load()}catch{this.toast("Pas enregistré : vérifie la connexion")}},
     async semaine(s){const d=this.lire()||{},avant=d.semaine;d.semaine=s;this.d=d;this.garder();
       try{await call("horaires_semaine",{p_semaine:s});await this.load()}catch{d.semaine=avant;this.garder();this.toast("Pas enregistré : vérifie la connexion")}},
+    async poser(debut,reprise,id,fermerEv){try{const r=await call("vacances_poser",{p_debut:debut,p_reprise:reprise,p_id:id||null,p_fermer_ev:fermerEv??null,p_par:get()});
+      if(r&&r.ok)await this.load();return r||{erreur:"reseau"}}catch{return {erreur:"reseau"}}},
+    async arreter(id){try{await call("vacances_arreter",{p_id:id});await this.load();return true}catch{this.toast("Pas enregistré : vérifie la connexion");return false}},
+    // petite question par-dessus (même fenêtre que « Enregistrer avant de fermer ? ») : rend la clé du bouton touché, ou null
+    question(titre,texte,choix){return new Promise(ok=>{const m=document.createElement("div");m.className="xconf";m.setAttribute("role","alertdialog");
+      m.innerHTML=`<div class="b"><b>${titre}</b><p>${texte}</p>${choix.map(([k,t,c])=>`<button type="button" class="${c}" data-q="${k}">${t}</button>`).join("")}<button type="button" class="n" data-q="">Retour</button></div>`;
+      m.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b&&e.target!==m)return;m.remove();ok(b&&b.dataset.q||null)});document.body.appendChild(m)})},
     toast(t){const el=document.createElement("div");el.className="ouvt";el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)},
     // petites pastilles Midi / Soir : vert = ouvert, gris barré = fermé
     pills(x,attr){return ["midi","soir"].map(s=>`<button type="button" class="opill${x[s]?" on":""}" ${attr} data-s="${s}" aria-pressed="${!!x[s]}" aria-label="${s==="midi"?"Midi":"Soir"} : ${x[s]?"ouvert":"fermé"}">${s==="midi"?"☀️ Midi":"🌙 Soir"}<small>${x[s]?"ouvert":"fermé"}</small></button>`).join("")},
+    // Bloc « Mode vacances » en haut de la fenêtre : V = formulaire ouvert (dates tapées), sinon le bouton ou les vacances prévues
+    resume(V){const n=ecartJ(V.debut||V.reprise,V.reprise);if(!V.debut||!V.reprise||!(n>0))return {ko:"Le jour de reprise doit être après le premier jour fermé."};
+      if(V.reprise<=isoJ(new Date()))return {ko:"Le jour de reprise est déjà passé."};if(n>120)return {ko:"C'est trop long : 4 mois au maximum."};
+      const r=this.rouvre(V.reprise);return {ok:`Fermé du <b>${longJ(V.debut)}</b> au <b>${longJ(plusJ(V.reprise,-1))}</b>, soit ${n} jour${n>1?"s":""}. Réouverture <b>${longJ(r)}</b>.${r!==V.reprise?` Le ${longJ(V.reprise)}, c'est fermé d'habitude.`:""}`}},
+    blocVac(V){
+      if(V){const s=this.resume(V);return `<div class="ovac form"><div class="ovt"><i>${SOLEIL}</i><b>${V.id?"Changer les dates":"Mode vacances"}</b></div>
+          <div class="ovd"><label>Premier jour fermé<input type="date" data-v="debut" value="${V.debut}"></label><label>On reprend le<input type="date" data-v="reprise" value="${V.reprise}"></label></div>
+          <div class="ovc">${[1,2,3].map(n=>`<button type="button" data-sem="${n}" aria-pressed="${ecartJ(V.debut,V.reprise)===n*7}">${n} semaine${n>1?"s":""}</button>`).join("")}</div>
+          <p class="ovr${s.ko?" ko":""}" aria-live="polite">${s.ko||s.ok}</p>
+          <button type="button" class="ovgo" data-vac="ok"${s.ko?" disabled":""}>${V.id?"Enregistrer ces dates":"Fermer pendant ces dates"}</button>
+          <button type="button" class="ovn" data-vac="non">Annuler</button></div>`}
+      const a=isoJ(new Date()),L=this.aVenir();
+      return L.map(v=>{const now=v.debut<=a;return `<div class="ovac on"><div class="ovt"><i>${SOLEIL}</i><b>${now?"En vacances":"Vacances prévues"}</b></div>
+          <p class="ovr">Fermé du <b>${longJ(v.debut)}</b> au <b>${longJ(plusJ(v.reprise,-1))}</b>. Réouverture <b>${longJ(this.rouvre(v.reprise))}</b>.</p>
+          <div class="ovb"><button type="button" data-vac="mod" data-id="${v.id}">Changer les dates</button><button type="button" data-vac="stop" data-id="${v.id}">${now?"Reprendre plus tôt":"Annuler"}</button></div></div>`}).join("")
+        +`<button type="button" class="ovac ovo" data-vac="new"><i>${SOLEIL}</i><span><b>${L.length?"Prévoir d'autres vacances":"Mode vacances"}</b><small>Fermer plusieurs jours d'un coup</small></span><em aria-hidden="true">›</em></button>`},
     ouvrir(){
+      let V=null,envoi=false;
       const m=document.createElement("div");m.className="ouvx";document.documentElement.style.overflow="hidden";
       const fermer=()=>{m.remove();document.documentElement.style.overflow=""};
       const draw=()=>{const auj=new Date();const L=[];
         for(let i=0;i<21;i++){const d=new Date(auj);d.setDate(d.getDate()+i);const j=isoJ(d),x=this.jour(j);
           const lab=i===0?"Aujourd'hui":i===1?"Demain":d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
-          const modif=x.x_midi!=null||x.x_soir!=null;
-          L.push(`<div class="orow${modif?" mod":""}${d.getDay()===1&&i?" sep":""}"><span class="od"><b>${ESC(lab)}</b>${x.ev?`<small>🎉 ${ESC(x.ev)}</small>`:modif?`<small>changé pour ce jour</small>`:""}</span>${this.pills(x,`data-j="${j}"`)}${modif?`<button type="button" class="orz" data-reset="${j}" aria-label="Revenir à l'habitude pour ce jour">↺</button>`:`<span class="orz0"></span>`}</div>`)}
+          const modif=x.x_midi!=null||x.x_soir!=null,vac=this.vacances(j);
+          L.push(`<div class="orow${modif?" mod":""}${d.getDay()===1&&i?" sep":""}"><span class="od"><b>${ESC(lab)}</b>${x.ev?`<small>🎉 ${ESC(x.ev)}</small>`:modif?`<small>changé pour ce jour</small>`:vac?`<small>vacances</small>`:""}</span>${this.pills(x,`data-j="${j}"`)}${modif?`<button type="button" class="orz" data-reset="${j}" aria-label="Revenir à l'habitude pour ce jour">↺</button>`:`<span class="orz0"></span>`}</div>`)}
         const S=this.sem();
         m.innerHTML=`<div class="ob" role="dialog" aria-label="Jours d'ouverture"><div class="oh"><b>Jours d'ouverture</b><button type="button" class="ox" aria-label="Fermer">✕</button></div>
+          ${this.blocVac(V)}
           <p class="op">Touche <b>Midi</b> ou <b>Soir</b> pour ouvrir ou fermer. Quand c'est fermé, l'appli ne rappelle ni les relevés d'hygiène ni les chiffres.</p>
           <h4>Les 3 prochaines semaines</h4><div class="olist">${L.join("")}</div>
           <h4>Semaine habituelle</h4><p class="op">Elle s'applique à toutes les semaines, sauf aux jours changés au-dessus.</p>
@@ -596,10 +630,32 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
       document.addEventListener("2b-horaires",()=>{if(m.isConnected)redraw()});
       m.addEventListener("click",async e=>{const t=e.target;
         if(t===m||t.closest(".ox,.ofin")){fermer();return}
+        const sm=t.closest("[data-sem]");if(sm){V.reprise=plusJ(V.debut||isoJ(new Date()),7*sm.dataset.sem);V.debut=V.debut||isoJ(new Date());redraw();return}
+        const vb=t.closest("[data-vac]");if(vb){const k=vb.dataset.vac,v=this.aVenir().find(x=>String(x.id)===vb.dataset.id);
+          if(k==="new"){const a=isoJ(new Date()),L=this.aVenir(),d=L.length?L.map(x=>x.reprise).sort().pop():a;V={id:null,debut:d,reprise:plusJ(d,7)};redraw()}
+          else if(k==="mod"&&v){V={id:v.id,debut:v.debut,reprise:v.reprise};redraw()}
+          else if(k==="non"){V=null;redraw()}
+          else if(k==="stop"&&v){const now=v.debut<=isoJ(new Date());
+            const r=await this.question(now?"Reprendre dès aujourd'hui ?":"Annuler ces vacances ?",now?"Les horaires habituels reviennent tout de suite. Pour un autre jour, touche plutôt « Changer les dates ».":"Tous ces jours reprennent les horaires habituels.",[["oui",now?"Oui, on reprend aujourd'hui":"Oui, annuler ces vacances","s"]]);
+            if(r&&await this.arreter(v.id)){redraw();this.toast(now?"C'est noté, on reprend aujourd'hui":"Vacances annulées")}}
+          else if(k==="ok"&&!envoi){envoi=true;vb.disabled=true;vb.textContent="Un instant…";
+            let r=await this.poser(V.debut,V.reprise,V.id);
+            if(r.evenements){const q=await this.question("Il y a des réservations ces jours-là",r.evenements.map(e=>`${ESC({privatisation:"Privatisation",traiteur:"Traiteur",theme:"Soirée à thème"}[e.type]||"Événement")}${e.client?` ${ESC(e.client)}`:""}, ${longJ(e.jour)}`).join("<br>"),[["garder","Garder ces services ouverts","s"],["fermer","Fermer aussi ces jours","y"]]);
+              r=q?await this.poser(V.debut,V.reprise,V.id,q==="fermer"):null}
+            envoi=false;
+            if(r&&r.ok){const f=plusJ(V.reprise,-1);V=null;this.toast(`C'est noté, fermé jusqu'au ${longJ(f)}`)}
+            else if(r)this.toast({chevauche:"Ces dates touchent d'autres vacances : change plutôt leurs dates",dates:"Vérifie les dates",introuvable:"Ces vacances n'existent plus"}[r.erreur]||"Pas enregistré : vérifie la connexion");
+            redraw()}
+          return}
         const r=t.closest("[data-reset]");if(r){await this.remettre(r.dataset.reset);redraw();return}
         const p=t.closest(".opill");if(!p)return;const s=p.dataset.s;
         if(p.dataset.j){const x=this.jour(p.dataset.j);const v={midi:x.midi,soir:x.soir};v[s]=!v[s];this.changer(p.dataset.j,v.midi,v.soir);redraw()}
         else if(p.dataset.dow){const S=JSON.parse(JSON.stringify(this.sem()));S[p.dataset.dow][s]=!S[p.dataset.dow][s];this.semaine(S);redraw()}});
+      // dates tapées : on ne redessine que la phrase, sinon le calendrier du téléphone se refermerait
+      m.addEventListener("input",e=>{const i=e.target.closest("[data-v]");if(!i||!V)return;const n=ecartJ(V.debut||V.reprise,V.reprise);V[i.dataset.v]=i.value;
+        if(i.dataset.v==="debut"&&i.value&&n>0&&V.reprise<=i.value){V.reprise=plusJ(i.value,n);m.querySelector('[data-v="reprise"]').value=V.reprise}
+        const s=this.resume(V),r=m.querySelector(".ovac.form .ovr");r.innerHTML=s.ko||s.ok;r.classList.toggle("ko",!!s.ko);m.querySelector(".ovgo").disabled=!!s.ko;
+        m.querySelectorAll("[data-sem]").forEach(b=>b.setAttribute("aria-pressed",!!(V.debut&&V.reprise)&&ecartJ(V.debut,V.reprise)===7*b.dataset.sem))});
     }};
   const ostyle=document.createElement("style");ostyle.textContent=`
   .opill{flex:none;width:84px;height:48px;border-radius:13px;border:1.5px solid var(--line,#e6e1d5);background:var(--sunken,#f9f7f2);color:var(--muted,#6f695d);font:inherit;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:pointer;transition:background .15s,border-color .15s}
@@ -623,7 +679,28 @@ html.masque-ca :is(#kpis .kpi:first-child b,.goal .gbig b,.goal .gbig small,.gyr
   .orz,.orz0{flex:none;width:34px;height:34px}
   .orz{border-radius:10px;border:1px solid var(--line,#e6e1d5);background:var(--surface,#fff);color:var(--muted,#6f695d);font:inherit;font-size:17px;font-weight:700}
   .ofin{height:52px;border-radius:15px;border:1px solid var(--line,#e6e1d5);background:var(--sunken,#f9f7f2);color:var(--fg,#1d1b17);font:inherit;font-weight:700;font-size:16px;margin-top:6px}
-  .ouvt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:95;background:var(--fg,#1d1b17);color:var(--bg,#fff);padding:11px 16px;border-radius:12px;font-weight:600}
+  /* Mode vacances */
+  .ovac{border:1px solid var(--line,#e6e1d5);border-radius:18px;background:var(--surface,#fff);padding:14px;display:flex;flex-direction:column;gap:12px;color:var(--fg,#1d1b17);font:inherit;text-align:left}
+  .ovac.on,.ovac.form{background:var(--accent-soft,#fdf1d6);border-color:color-mix(in srgb,var(--accent,#f2a516) 55%,transparent)}
+  .ovac i{flex:none;width:40px;height:40px;border-radius:12px;background:var(--accent,#f2a516);color:var(--accent-ink,#2a1d00);display:grid;place-items:center}
+  .ovac i svg{width:22px;height:22px}
+  .ovt{display:flex;align-items:center;gap:12px}
+  .ovt b,.ovo b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:18px;font-weight:700}
+  .ovo{flex-direction:row;align-items:center;cursor:pointer;width:100%}
+  .ovo span{flex:1;min-width:0}.ovo b,.ovo small{display:block}.ovo small{color:var(--muted,#6f695d);font-size:14px}.ovo em{font-style:normal;font-size:22px;color:var(--muted,#6f695d)}
+  .ovd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .ovd label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--muted,#6f695d)}
+  .ovd input{width:100%;min-width:0;height:50px;box-sizing:border-box;border-radius:13px;border:1.5px solid var(--line,#e6e1d5);background:var(--surface,#fff);color:var(--fg,#1d1b17);font:inherit;font-size:16px;font-weight:600;padding:0 8px;-webkit-appearance:none;appearance:none}
+  .ovc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ovc button,.ovb button{height:44px;border-radius:13px;border:1.5px solid var(--line,#e6e1d5);background:var(--surface,#fff);color:var(--fg,#1d1b17);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .ovc button[aria-pressed="true"]{border-color:var(--fg,#1d1b17);background:var(--fg,#1d1b17);color:var(--bg,#fff)}
+  .ovb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ovr{margin:0;font-size:16px;line-height:1.4}.ovr.ko{color:#c23a2b;font-weight:600}
+  @media (prefers-color-scheme:dark){.ovr.ko{color:#ff9a8c}}
+  .ovgo{height:54px;border-radius:15px;border:0;background:var(--accent,#f2a516);color:var(--accent-ink,#2a1d00);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+  .ovgo:disabled{opacity:.45}
+  .ovn{height:44px;border:0;background:transparent;color:var(--muted,#6f695d);font:inherit;font-weight:700;font-size:15px;cursor:pointer;margin:-6px 0 -4px}
+  .ouvt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:95;background:var(--fg,#1d1b17);color:var(--bg,#fff);padding:11px 16px;border-radius:12px;font-weight:600;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center}
   @media (max-width:360px){.opill{width:74px}}`;
   document.head.appendChild(ostyle);
 
