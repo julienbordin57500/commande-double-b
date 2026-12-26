@@ -626,7 +626,7 @@ function showGate(msg){document.documentElement.classList.remove("has-code");doc
 $("#gateForm").addEventListener("submit",async e=>{
   e.preventDefault();const c=$("#gateCode").value.trim();if(!c)return;S.code=c;
   try{const ok=await rpc("verifier");if(ok){store.set(CK,c);showApp()}else showGate("Code incorrect. Vérifie avec le gérant.")}
-  catch{showGate("Pas de connexion internet. Réessaie dans un instant.")}
+  catch(e){showGate(e.code==="P0001"?e.message:"Pas de connexion internet. Réessaie dans un instant.")}
 });
 function useData(d){
   S.items=new Map(d.produits.map(p=>[p.id,{...p,section:p.section||"cuisine",qte:p.qte==null?null:+p.qte}]));

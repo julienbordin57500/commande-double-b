@@ -363,7 +363,7 @@ document.addEventListener("touchend",()=>sonPret(),{once:true});document.addEven
 async function entrer(){
   const c=$("#code").value.trim();if(!c)return;CODE=c;$("#err").textContent="";
   try{await charger(true);try{localStorage.setItem("hub2b-code",c)}catch(e){}$("#login").classList.add("cache");$("#app").classList.remove("cache");demarrer()}
-  catch(e){$("#err").textContent=e.code==="28000"?"Ce code n'est pas le bon.":"Pas de connexion. Réessayez."}
+  catch(e){$("#err").textContent=e.code==="28000"?"Ce code n'est pas le bon.":e.code==="P0001"?"Trop d'essais. Réessayez dans 15 minutes.":"Pas de connexion. Réessayez."}
 }
 $("#entrer").onclick=entrer;$("#code").addEventListener("keydown",e=>{if(e.key==="Enter")entrer()});
 
